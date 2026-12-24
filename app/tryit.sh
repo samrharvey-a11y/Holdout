@@ -26,6 +26,6 @@ page "\$('cont').textContent" | tee /tmp/back
 adb exec-out screencap -p > phone-back.png
 grep -q 'day 5' /tmp/back
 # and again a few times, in case it only goes wrong sometimes
-for i in 1 2 3; do adb shell am force-stop $app; open_app 15; done
+for i in 1 2 3 4 5 6; do adb shell am force-stop $app; open_app 15; done
 if adb logcat -d | grep -E 'chromium.*Uncaught|Capacitor/Console.*Uncaught|AndroidRuntime.*FATAL EXCEPTION'; then exit 1; fi
 echo 'the app opens, and its camps survive'
