@@ -3,7 +3,7 @@
 /* what to show, so day one isn't full of things you can't use yet */
 const known=k=>k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
 const jobOn=j=>(!JOBS[j].need||has(JOBS[j].need))&&(j=='crafter'?blds.some(b=>b.t=='hut'||b.t=='smelter'):j=='transporter'?has('carts')||cnt('shed')>0:j=='medic'?has('clinic')||ppl.length>4:true);
-const showB=t=>(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mast'&&(gs.gm=='trek'||gs.last));
+const showB=t=>(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mast'&&(gs.gm=='trek'||gs.last||gs.gm=='story'&&chap().n!='The signal'));
 const bitten=p=>p.bit&&(day>=p.bit||cnt('clinic')>0);
 const someone=(s,j,n)=>ppl.some(p=>p[s+'j']=='rest')?`x:staff:${s}:${j}:${n}`:'x:sheet:people';
 
@@ -25,6 +25,7 @@ function wrongs(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${
  if(day>1&&!any('hut'))add(38,'tech','No research hut, so no new tech','Build one','x:build:hut');else if(cnt('hut')&&!rs.length&&Object.keys(TREE).some(b=>TREE[b].some((t,i)=>!has(t[0])&&open1(b,i)&&can(t[3]))))add(37,'tech','The research hut has nothing to do','Choose','x:sheet:tech');
  if(on('d','transporter')&&!any('shed'))add(33,'shed','Transporters have no cart shed','Build one','x:build:shed');
  const fd=wildDepots().find(b=>sum(b.store)>=depCap(b));if(fd)add(28,'depot','A drop-off is full','Show me',at(fd));
+ if(near()&&gs.r.offer)add(26,'rival',gs.r.n+' is waiting for an answer','See offer','x:sheet:rival');if(near()&&gs.r.held.length)add(58,'rival',gs.r.held[0].name+' is being held at '+gs.r.n,'Help','x:sheet:rival');
  const sq=ppl.find(stuck);if(sq)add(15,'mood',`${sq.name} and ${sq.foe} hate working together`,'Change','x:who:'+sq.nid);
  if(has('carts')&&!wildDepots().length&&day>3)add(10,'scout','No drop-off in the wild. Quarries have the most','Map','x:sheet:map');
  return l.sort((a,b)=>b.n-a.n)}
@@ -43,7 +44,7 @@ const mixed=l=>{const r={};for(const x of l)r[x]=(r[x]||0)+1;return Object.keys(
 const memorial=()=>`<h3>Remembered</h3>`+([...gs.dead].reverse().map(d=>`<div class="ln">${ic(d.b==1?'grave':'back')}<span><b>${d.n}${d.k?` "${d.k}"`:''}</b>, ${TRAIT[d.t][0].toLowerCase()}. ${d.how}.${d.pal?' '+d.pal+'\'s closest friend.':''}<small>${d.b==1||cnt('grave')?'At rest':d.b==2?'Walking with the dead':'Never buried'}</small></span></div>`).join('')||'<p>Nobody yet. Long may it last.</p>');
 Object.assign(VIEWS,{
  dusk(){const e=eat(),st=stands(),g=ppl.filter(p=>p.nj=='gunner'&&!p.patient).length,em=Math.max(0,st-g-bodies().length),hu=ppl.filter(p=>p.patient||p.down),q=noise(),f=res.food/e,rest=wrongs().filter(w=>!['gunner','food','farm','medic','clinic','radio'].includes(w.i)).slice(0,3);
-  return[night?'Night '+day:'Before night '+day,(night?'':raidLine())+
+  return[night?'Night '+day:'Before night '+day,(night?'':raidLine())+(near()&&!night?line('rival',gs.r.help==day?`${gs.r.n} is standing with you tonight, so the attack is a quarter smaller.`:gs.r.offer?`${gs.r.n} is waiting for an answer.`:gs.r.pact?`${gs.r.n} will help tonight.`:gs.r.live&&!gs.r.up?`You've lost touch with ${gs.r.n}.`:`${gs.r.n}: ${gs.r.live?gs.r.news.toLowerCase().replace(/\.$/,''):mood1(gs.r).toLowerCase()}.`,'Visit','x:sheet:rival'):'')+
    line('turret',!st?'You have no stands to shoot from.':em?`${plural(em,'stand')} of ${st} will be empty, even with you on one.`:`All ${st>1?st+' stands':'of your stands'} can be filled.`,!st?'Build one':em&&ppl.some(p=>p.nj=='rest')?'Fill them':'',!st?'x:build:turret':'x:gunners',!st||em)+
    line('food',res.food<e?`Breakfast needs ${e} food and you have ${res.food}. Everyone will be slow tomorrow.`:`Enough food for ${f|0} breakfast${(f|0)==1?'':'s'}.`,res.food<e?'Farming':'',cnt('farm')?someone('d','farmer',ppl.filter(p=>p.dj=='farmer').length+1):'x:build:farm',res.food<e)+
    line('medic',hu.length?`Hurt: ${hu.map(p=>p.name).join(', ')}.`:ppl.length?'Nobody is hurt.':'You\'re on your own.',hu.length&&!cnt('clinic')&&has('clinic')?'Infirmary':'','x:build:clinic',hu.length)+
@@ -64,7 +65,7 @@ function autoPack(){const g={};let r=packCap(ppl)-packUse({},ppl,[]);for(const[k
 function packIn(t){const k=t.dataset.pack,go=ppl.filter(p=>!view.lv.includes(p.nid)),kb=kits().filter(b=>view.kt.includes(idx(b.x,b.z))),cp=packCap(go),was=view.g[k]||0,left=cp-packUse(view.g,go,kb)+was;view.g[k]=clamp(Math.min(+t.value,left),0,res[k]);t.value=view.g[k];t.nextElementSibling.textContent=view.g[k]}
 
 /* every x: button */
-function xDo(k,a,b,c){const redraw=()=>panel=='sheet'?render():hud(),flip=(l,v)=>{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);view.sure=0};
+function xDo(k,a,b,c){if(Object.hasOwn(XTRA,k))return XTRA[k](a,b,c);const redraw=()=>panel=='sheet'?render():hud(),flip=(l,v)=>{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);view.sure=0};
  if(k=='at'){open_(null);camAt={x:+a,z:+b,t:performance.now()+3500};return}
  if(k=='who'){const p=ppl.find(p=>p.nid==a);return p&&sheet({k:'person',p})}
  if(k=='build'){open_(null);btab=B[a].tab;return setMode(a)}
@@ -84,10 +85,10 @@ const sideBtn=()=>gs.gm!='horde'?'':P.horde?btn('x:side:0',ic('people')+' Go bac
 
 /* ---- buttons at the side, and reports that open by themselves. With friends the game can't pause, so they wait to be tapped ---- */
 let popD=0,popN=0;
-function extras(){drawWhy();const e=$('gchip'),t=P.horde?'':gs.gm=='trek'?ic('horse')+(day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due):gs.last?ic('radio')+(lastNight()?'The last night':'Rescue after night '+gs.last):'';e.style.display=t?'':'none';if(e.innerHTML!=t)e.innerHTML=t;
+function extras(){drawWhy();wideExtras();const e=$('gchip'),t=P.horde?'':gs.gm=='story'?ic('quest')+chap().goal()[1]:gs.gm=='trek'?ic('horse')+(day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due):gs.last?ic('radio')+(lastNight()?'The last night':'Rescue after night '+gs.last):'';e.style.display=t?'':'none';if(e.innerHTML!=t)e.innerHTML=t;
  const d=$('dchip'),u=P.horde||night?'':gs.choice?ic('quest')+'Choose one':time>T.day-45?ic('scout')+'Tonight\'s report':'';d.style.display=u?'':'none';if(d.innerHTML!=u)d.innerHTML=u;hordeBar()}
-$('gchip').onclick=()=>gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:gs.choice?'card':'dusk'});
-function popUps(){if(!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
+$('gchip').onclick=()=>gs.gm=='story'?sheet({k:'brief'}):gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:gs.choice?'card':'dusk'});
+function popUps(){farTick();if(over&&!panel&&!pending)return open_('pEnd');if(gs.gm=='story'&&!gs.seen&&!panel&&!net.on&&!over&&opts.pop){gs.seen=1;return sheet({k:'brief'})}if(!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
 $('share').onclick=()=>{const b=$('share'),t=b.txt,ok=s=>{b.textContent=s};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok('Copied. Paste it to a friend'),()=>{$('et').textContent=t;ok('Copy it from above')})};
 
 /* ---- the horde player's controls ---- */

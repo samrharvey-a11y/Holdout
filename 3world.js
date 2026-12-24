@@ -8,7 +8,7 @@ let lev=1,land='forest',wat=new Uint8Array(N*N),nwx='clear',chill=0,quest=null,q
 /* choices kept on this device: difficulty and map for the next camp, and how far through the tutorial you are */
 /* gs = the kind of game being played, see 4story.js */
 let gs=null;
-const opts={diff:1,land:'forest',tips:true,tut:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(['camp','trek','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
+const opts={diff:1,land:'forest',tips:true,tut:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(['camp','story','trek','rival','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
 const keep=()=>{try{localStorage.setItem('holdout-opts',JSON.stringify(opts))}catch(e){}};
 /* hc = hardcore. use = what came in and went out, [today, yesterday], each {wood:[in,out]}. had = the stock last time we looked */
 let hc=false,use=[{},{}],had=null;
@@ -20,7 +20,7 @@ const net={role:null,on:false,links:[],msg:'',code:''},relay=(...a)=>{for(const 
 function asPl(q,f){const o=[P,gear,inp];P=q;gear=q.gear;inp=q.inp;try{return f()}finally{[P,gear,inp]=o}}
 const newPl=(c,x)=>{const p=Object.assign(person(c,x,C+2),{c,x,z:C+2,hp:100,cd:0,out:0,tp:0,pl:1,bag:emptyBag(),gear:{weapon:0,armour:0,bow:0,bag:0,boots:0},inp:{x:0,z:0}});setTool(p,'club');return p};
 const has=k=>!!tech&&tech.has(k),season=()=>gs&&gs.rule=='winter'?3:((day-1)/T.seasonDays|0)%4,winter=()=>season()==3;
-const isWild=b=>hyp(b.x+.5-C,b.z+.5-C)>CAMP[camp].r;
+const isWild=b=>b.t=='span'||hyp(b.x+.5-C,b.z+.5-C)>CAMP[camp].r;
 const blk=(x,z)=>{const b=G[idx(x,z)];return b&&(b.hq||solidT(b.t))?b:null};
 /* nothing walks through water or old walls */
 const hard=i=>wat[i]==1||!!nat[i]&&nat[i].k=='ruin',yld=n=>n.k=='ruin'?'stone':n.k;
@@ -96,11 +96,11 @@ function reset(sv){blank();
  if(sv)load(sv);else fixed('map',genWorld);waterMesh(wat);campMesh();calcFlow();seenDirty=1;say('');if(!sv){headStart();fixed('event',()=>newEvent())}for(const l of net.links)seat(l)}
 function genWorld(){const a0=rnd(0,6.28),L=[['quarry',25],['den',25],['nest',35],['wreck',27],['grove',25],['nest',35],['quarry',33],['den',28],['wreck',33],['nest',35]];
  if(land=='town')L[4][0]=L[9][0]='wreck',L.push(['nest',36]);
- L.forEach(([k,d],i)=>{if(land=='island')d=Math.max(d,30);const a=a0+i*6.283/L.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:4.6,hp:k=='nest'?700:k=='den'?160:0})});
+ if(gs.gm=='rival')L[4]=['rival',29];L.forEach(([k,d],i)=>{if(land=='island')d=Math.max(d,30);const a=a0+i*6.283/L.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:k=='rival'?5:4.6,hp:k=='nest'?700:k=='den'?160:0})});
  for(const q of zones){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)])addNat(x,z,k,0,1)})}
  digWater();if(land=='town')buildTown();const mw=land=='town'?210:370;
  let w=0,s=0,g=0;while((w<mw||s<125)&&g++<2e4){const x=rnd(0,N)|0,z=rnd(0,N)|0,d=hyp(x-C,z-C);if(d<6||nat[idx(x,z)]||wat[idx(x,z)]||zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2))continue;if(w<mw&&rand()<.75){addNat(x,z,'wood');w++}else if(s<125){addNat(x,z,'stone');s++}}
- reveal(C,C,CAMP[1].r+3);for(const q of zones)guards(q)}
+ reveal(C,C,CAMP[1].r+3);for(const q of zones){guards(q);if(q.k=='rival'){q.seen=1;reveal(q.x,q.z,7);q.g.visible=true}}}
 const zoneAt=(x,z,m)=>zones.some(q=>hyp(q.x-x-.5,q.z-z-.5)<q.r+m);
 /* water never covers a place worth visiting, and always leaves three ways across */
 function digWater(){if(land!='river'&&land!='island')return;const a=rnd(0,6.28);
@@ -112,7 +112,7 @@ function buildTown(){for(let g=0,n=0;g<900&&n<34;g++){const w=4+(rand()*4|0),h=4
   const dx=1+(rand()*(w-2)|0),dz=1+(rand()*(h-2)|0);for(let a=0;a<w;a++)for(let c=0;c<h;c++){const edge=!a||!c||a==w-1||c==h-1;if(edge&&!(a==dx||c==dz)&&rand()<.85)addNat(x+a,z+c,'ruin',10)}}}
 function addZone(q){zones.push(q);zoneMesh(q);q.g.visible=!!q.seen}
 function guards(q){const have=zs.filter(z=>z.hz1===q).length,add=(k,n)=>{for(let i=have;i<n;i++){const a=rnd(0,6.28),r=rnd(1.8,q.r+1),[x,z]=dry(q.x+Math.cos(a)*r,q.z+Math.sin(a)*r);addZ(k,x,z,{goal:k=='wolf'?'roam':'guard',hz1:q,hx:x,hz:z})}};
- if(q.dead)return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
+ if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
 function pickSides(){fixed('sides'+day,()=>{const a=SIDES.map(s=>[rand(),s]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),d=hard1();sides=a.slice(0,lastNight()||late()?4:d<4?1:d<8?2:d<13?3:4)})}
 /* things to find each day */
 function clearEvent(){if(event)S.remove(event.g);event=null}
@@ -134,10 +134,10 @@ function save(){if(night&&time>.5||over||god||net.role=='guest')return;const f=(
   zones:zones.map(q=>f(q,'k','x','z','r','hp','seen','dead')),z:zs.filter(z=>!z.dead).map(z=>Object.assign(f(z,'k','x','z','hp','goal','hx','hz','sq','soft','who','nm','col'),{q:zones.indexOf(z.hz1)})),
   b:blds.map(b=>f(b,'t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm')),p:ppl.map(ofP),n:nat.filter(Boolean).map(n=>[n.x,n.z,n.k,n.n,n.rich?1:0])});try{localStorage.setItem(slot(gs.gm),memSave);saveBad=false}catch(e){if(!saveBad)note(NOSAVE,8);saveBad=true}}
 /* what goes with a person or a player when they're saved, or move to a new camp */
-const some=(o,k)=>Object.fromEntries(k.split(' ').map(k=>[k,o[k]])),ofP=p=>some(p,'name trait dj nj sk hp focus patient down x z sq mo nick pal foe bit'),ofPl=q=>some(q,'gear bag hp role roleDay');
-function backP(p){const q=recruit(p.name,p.trait),job=j=>OLDJOB[j]||j;for(const k of['focus','sq','patient','hp','nick','pal','foe','bit'])q[k]=p[k];q.dj=job(p.dj);q.nj=job(p.nj);for(const j in p.sk||{})q.sk[job(j)]=Math.max(q.sk[job(j)]||0,p.sk[j]);if(p.mo!=null)q.mo=p.mo;if(p.down){q.down=p.down;q.x=p.x;q.z=p.z}look(q);return q}
+const some=(o,k)=>Object.fromEntries(k.split(' ').map(k=>[k,o[k]])),ofP=p=>some(p,'name trait dj nj sk hp focus patient down x z sq mo nick pal foe bit vip fol'),ofPl=q=>some(q,'gear bag hp role roleDay');
+function backP(p){const q=recruit(p.name,p.trait),job=j=>OLDJOB[j]||j;for(const k of['focus','sq','patient','hp','nick','pal','foe','bit','vip','fol'])q[k]=p[k];q.dj=job(p.dj);q.nj=job(p.nj);for(const j in p.sk||{})q.sk[job(j)]=Math.max(q.sk[job(j)]||0,p.sk[j]);if(p.mo!=null)q.mo=p.mo;if(p.down){q.down=p.down;q.x=p.x;q.z=p.z}look(q);return q}
 const forget=g=>{delete mem[g];memSave=null;try{localStorage.removeItem(slot(g))}catch(e){}};
 function getSave(g=gs.gm){let t=mem[g];try{t=localStorage.getItem(slot(g))||t}catch(e){}try{const d=t&&JSON.parse(t);return d&&d.v==3?d:null}catch(e){return null}}
-function load(d){({day,time,camp,kills,endless,won,sides,wx,gear,hungry,ruins,res}=d);rs=[].concat(d.rs||[]);hc=!!d.hc;use=d.use||use;time=Math.min(time,T.day-10);P.gear=gear=Object.assign({bow:0},gear);P.role=d.role;P.roleDay=d.roleDay;lev=DIFF[d.lev]?d.lev:1;land=d.land||'forest';if(d.wat)wat=Uint8Array.from(d.wat,Number);nwx=d.nwx||'clear';chill=d.chill||0;quest=d.quest||null;rung=d.rung||0;weary=d.weary||0;glut=d.glut&&!Array.isArray(d.glut)?d.glut:{};gs=d.gs||newGs();if(d.dog)getDog(d.dog.name,d.dog.x,d.dog.z);mates=d.mates||(d.mate?{old:d.mate}:{});
+function load(d){({day,time,camp,kills,endless,won,sides,wx,gear,hungry,ruins,res}=d);rs=[].concat(d.rs||[]);hc=!!d.hc;use=d.use||use;time=Math.min(time,T.day-10);P.gear=gear=Object.assign({bow:0},gear);P.role=d.role;P.roleDay=d.roleDay;lev=DIFF[d.lev]?d.lev:1;land=d.land||'forest';if(d.wat)wat=Uint8Array.from(d.wat,Number);nwx=d.nwx||'clear';chill=d.chill||0;quest=d.quest||null;rung=d.rung||0;weary=d.weary||0;glut=d.glut&&!Array.isArray(d.glut)?d.glut:{};gs={...newGs(),...d.gs};if(d.dog)getDog(d.dog.name,d.dog.x,d.dog.z);mates=d.mates||(d.mate?{old:d.mate}:{});
  tech=new Set(d.tech);/* drop-offs used to be upgraded one at a time */for(const b of d.b)if(b.t=='depot'){if(b.lv>1)tech.add('crates');if(b.lv>2)tech.add('stores');b.lv=1}seen=Uint8Array.from(d.seen,Number);HQ.max=CAMP[camp].hp;HQ.hp=d.hq;[P.x,P.z,P.hp]=d.P;P.bag=d.bag;setTool(P,PTOOL[gear.weapon]);for(const n of d.n)addNat(...n);for(const q of d.zones){addZone(q);if(q.dead)q.m.visible=false}for(const b of d.b)addB(b.t,b.x,b.z,b);for(const p of d.p)backP(p);for(const z of d.z)addZ(z.k,z.x,z.z,{hp:z.hp,goal:z.goal,hx:z.hx,hz:z.hz,sq:z.sq,soft:z.soft,who:z.who,nm:z.nm,col:z.col,hz1:zones[z.q]});for(const p of d.piles)addPile(p.x,p.z,p.s);if(d.ev)newEvent(d.ev);if(d.squads)squads=d.squads.map(s=>({...s,q:zones[s.q]||null,pl:null}))}
 const PTOOL=['club','axe','spear','sword','sword','sword','sword'];

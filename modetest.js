@@ -8,7 +8,7 @@ const url='file://'+__dirname+'/Holdout rough draft.html',tools=()=>ev(()=>{opts
  window.link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);net.on=true;return l}});
 await p.goto(url);await p.waitForTimeout(300);await p.click('#bNew');await p.click('[data-gm=trek]');assert.match(await p.textContent('#newbox'),/Migration[\s\S]*First map/);await p.click('[data-gm=daily]');assert.match(await p.textContent('#newbox'),/Today:/);assert.equal(await p.locator('#newbox select').count(),0);await tools();
 // every mode starts, steps and draws, and has its own save
-await is('modes start',()=>Object.keys(MODE).map(g=>{setup(g,1);run(1);draw(.05);hud();save();return[gs.gm,!!getSave(g)]}),[['camp',true],['trek',true],['horde',true],['daily',true]]);
+await is('modes start',()=>Object.keys(MODE).map(g=>{setup(g,1);run(1);draw(.05);hud();save();return[gs.gm,!!getSave(g)]}),[['camp',true],['story',true],['rival',true],['trek',true],['horde',true],['daily',true]]);
 await is('saves kept apart',()=>{setup('camp');day=7;save();setup('trek');save();return[getSave('camp').day,getSave('trek').day]},[7,1]);
 // a radio mast, a call, one enormous night, and rescue
 await is('rescue',()=>{setup();day=6;hire('rest');const m=addB('mast',C+5,C);const a=attack();ringDo(m,'call');const r=[gs.last];day=7;r.push(attack()>a*2,boss1().length);god=true;time=T.day;run(.1);r.push(night);calm();toSpawn=[];run(1);god=false;r.push(over,$('eh').textContent,$('endless').style.display);$('endless').click();run(1);r.push(over,night,day);return r},[7,true,2,true,true,'You\'ve been rescued','',false,false,8]);

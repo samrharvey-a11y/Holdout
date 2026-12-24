@@ -17,6 +17,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `3world.js` | Map, fog of war, pathfinding, zones, saving |
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
 | `4story.js` | Ways to play, rescue, dawn choices, friendships, noise, the fallen, the dog, Migration, the horde player |
+| `4tour.js` | The campaign: its chapters (`CH`), choices, and who carries on |
+| `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
+| `5wide.js` | Screens for the campaign and the camp next door |
 | `5view.js` | What's wrong, the evening report, packing, map views, pings, the horde player's buttons |
 | `5ui.js` | Panels, tap rings, god mode, build mode, touch and keyboard |
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
@@ -67,6 +70,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `wrongs()` is the one list of problems, for both the What's wrong button and the evening report.
 - The report only says what `know()` allows: 2 = a scout was outside the camp that day, 1 = the dog or the first two days, 0 = nothing.
 - `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one.
+- A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
+- The neighbours live in `gs.r`. Everything you can do to them is in `CMDR`, and `rNo()` says why not. When a friend runs them (`live`), each game runs by itself and the two hosts send each other the messages in `FAR`. Whoever is being robbed decides whether it worked. Offers are taken from your stores at once, and come back if refused or the link drops.
+- `node widetest.js` checks the campaign and the neighbours. `npm i peer`, then `node linktest.js` links two full games. `node testplayer.js 2 12 5` plays campaign chapter 5, and `rival` instead of a number plays Rival camps.
 - The daily uses `fixed(name,fn)`, which swaps `rand` for a seeded one. Anything that must match for everyone has to use `rnd` or `pickR` inside it.
 - Old jobs (smith, researcher, engineer) turn into the new ones through `OLDJOB` when a save loads.
 - A horde player can only send `horde`, `side` and `ping`. If nobody is left in the camp, they go back to it.
@@ -74,6 +80,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Known gaps
 
+- Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
+- A friend's camp is a linked second game. You can't walk into it, and only two camps can link.
+- Nothing stops a friend changing their own game to cheat, but what one message can give or take is capped.
 - Migration, the horde player's points, the daily rules and the last night are tested for working, not for being fair.
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
 - Not tested on a real phone.
@@ -86,5 +95,4 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- A campaign, and rival camps.
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

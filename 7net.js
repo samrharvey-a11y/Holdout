@@ -17,7 +17,7 @@ const CMD={
  bell(){if(bell){bell=0;say('Everyone can stand down.',4)}else if(cnt('bell')){bell=1;rung=1;snd('bell');say('The bell is ringing! Everyone to the defences.',6)}},
  dusk(){if(!night&&time<T.day-T.dusk)time=T.day-T.dusk-.01},
  role:setRole,noquest(){if(quest){questFail()}},
- choose,preset,pet:petDog,trek,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
+ choose,preset,pet:petDog,trek,redo,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
  suggest,research,gear:gearUp,ring:ringDo};
 /* the horde player can't touch the camp */
@@ -29,7 +29,7 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 
 /* ---- host: send only what changed since last time ---- */
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give'],
- p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes'],
+ p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);
@@ -84,7 +84,7 @@ function netTick(){const t=performance.now();if(!net.on||t-(net.at||0)<95)return
  const F=pack();for(const l of net.links){if(t-l.last>1000)l.q.rmv=0;if(free(l.conn))snap(l,F)}}
 
 /* ---- finding each other ---- */
-const status=t=>{net.msg=t;$('jmsg').textContent=t;if(panel=='sheet'&&(view.k=='friend'||view.k=='lost'))render()};
+const status=t=>{net.msg=t;$('jmsg').textContent=t;if(panel=='sheet'&&(view.k=='friend'||view.k=='lost'||view.k=='rival'||view.k=='site'))render()};
 const roomCode=()=>[...crypto.getRandomValues(new Uint32Array(6))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('');
 const recall=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return''}};
 /* who you are, so a host can give you your own things back */
@@ -98,7 +98,7 @@ function hostGame(){P.name=net.name||'Player 1';closePeer();net.role='host';net.
  pr.on('open',()=>{if(net.peer!==pr)return;net.code=code;status(net.on?'Here now: '+friends():'Waiting for friends to join...')});
  pr.on('error',e=>{if(net.peer!==pr)return;if(e.type=='unavailable-id')return hostGame();if(!net.code){closePeer();net.role=null;status(why(e))}});
  pr.on('disconnected',()=>setTimeout(()=>{if(net.peer===pr&&!pr.destroyed)pr.reconnect()},3000));
- pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{},mine=net.links.find(l=>l.key==d.key),no=net.peer!==pr?'closed':d.build!=BUILD||!/^[A-Z]{12}$/.test(d.key)?'build':!mine&&pls.length>=PCOL.length?'full':'';if(no){c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000);return}
+ pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{};if(d.far)return net.peer===pr?farCall(c,d):c.close();const mine=net.links.find(l=>l.key==d.key),no=net.peer!==pr?'closed':d.build!=BUILD||!/^[A-Z]{12}$/.test(d.key)?'build':!mine&&pls.length>=PCOL.length?'full':'';if(no){c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000);return}
   if(mine)drop(mine);
   const l={conn:c,key:d.key,name:clean(d.name),last:performance.now()};seat(l);net.links.push(l);net.on=true;c.on('data',s=>{if(typeof s=='string')fromGuest(l,s)});
   c.on('close',()=>{if(!net.links.includes(l))return;drop(l);say(l.q.name+' has left.',5);status((net.on?'Here now: '+friends()+'. ':'')+l.q.name+' left. They can use the same code to come back.')});say(l.q.name+' has joined.',5);status('Here now: '+friends())}))}

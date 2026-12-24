@@ -31,6 +31,8 @@ const B={
  shed:{n:'Cart shed',tab:'Work',c:{wood:30,stone:15},hp:150,t:7,room:2,need:'carts',d:'Lets transporters bring stock home from wild drop-offs by day. Upgrade it for bigger, faster carts: horses eat food, engines burn fuel.'},
  smelter:{n:'Smelter',tab:'Work',c:{wood:20,stone:40},hp:170,t:8,room:2,need:'smelt',d:'Crafters turn 2 ore and 1 wood into 1 iron. Room for 3. Running it at night is noisy.'},
  mine:{n:'Shaft mine',tab:'Work',c:{wood:60,stone:50,scrap:30},hp:200,t:10,room:1,wild:1,need:'shaft',d:'Iron ore that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'}};
+/* only in the campaign, so its tech doesn't exist */
+B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,need:'none',d:'It keeps the crossing open. If it falls, the bridge is lost.'};
 /* ready-made outposts. r = how far out the walls go */
 const PLAN={post:{n:'Outpost',i:'depot',r:0,d:'A drop-off and a bow stand.'},fort:{n:'Walled outpost',i:'wall',r:3,d:'A drop-off and a bow stand, with walls round them and a gate.'},ring:{n:'Site fort',i:'gate',r:5,d:'Wide enough to go round a quarry or wreck yard. Trees and rocks in the way are left, so clear them for a full wall.'}};
 const armed=b=>b.t=='turret'||b.t=='mortar',solidT=t=>t!='farm'&&t!='trap';
@@ -139,8 +141,8 @@ const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter'
  /* bosses take turns, one every five days */
  ram:{n:'Wallbreaker',c:0x7a6a58,s:2.3,h:9,sp:1,d:20,g:25,b:'It smashes walls and gates four times faster'},caller:{n:'Howler',c:0x8f5f9c,s:2.1,h:7,sp:.9,d:16,g:25,b:'It keeps calling more zombies until it falls'},douse:{n:'Drencher',c:0x4f86a0,s:2.2,h:7.5,sp:1.15,d:34,g:25,b:'It heads for your campfire and drenches it from a distance'},
  /* someone you lost, back in their own clothes */
- back:{n:'Fallen friend',c:0x7f9a72,s:1,h:2,sp:1.7,d:12,g:0},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
-const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win']};
+ back:{n:'Fallen friend',c:0x7f9a72,s:1,h:2,sp:1.7,d:12,g:0},rogue:{n:'Rival fighter',c:0xe0b48c,s:1,h:1.5,sp:2.2,d:11,g:4},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
+const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win'],rival:['Neighbours','Another camp, trying to survive like you'],cabin:['Cabin','Somebody is still in there']};
 const SIDES=['north','east','south','west'],SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog',storm:'Storm',cold:'Cold snap',dry:'Drought'},BOSS=['boss','ram','caller','douse'];
 /* one colour for each player, host first. Add more to let more people join */
 const PCOL=[0xd9623b,0x4f8fd9,0xe0b83c,0x59b39a];
