@@ -1,13 +1,13 @@
 // Browsers play together through a local copy of the matchmaking service: npm i playwright peer, then node mptest.js
 const fs=require('fs'),{chromium}=require('playwright'),assert=require('assert'),{PeerServer}=require('peer');
 (async()=>{const srv=PeerServer({port:9123,host:'127.0.0.1',path:'/'}),b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-try{const errs=[],open=async(n,file='Holdout rough draft.html')=>{const c=await b.newContext({viewport:{width:300,height:420}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.stack.slice(0,300)));await p.addInitScript(()=>{window.peerOpts={host:'127.0.0.1',port:9123,path:'/',config:{iceServers:[]}}});await p.goto('file://'+__dirname+'/'+file);await p.waitForFunction(()=>typeof net!='undefined'&&panel=='pStart');return p};
+try{const errs=[],open=async(n,file='Holdout rough draft.html')=>{const c=await b.newContext({viewport:{width:300,height:420}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.stack.slice(0,300)));await p.addInitScript(()=>{window.peerOpts={host:'127.0.0.1',port:9123,path:'/',config:{iceServers:[]}}});await p.goto('file://'+__dirname+'/'+file);await p.waitForFunction(()=>typeof net!='undefined'&&panel=='pStart');await p.evaluate(()=>{opts.tips=false;keep()});return p};
 const [h,g]=await Promise.all([open('host'),open('guest')]),until=(p,f,a)=>p.waitForFunction(f,a,{timeout:8000,polling:50}).catch(e=>{throw Error('gave up waiting for '+f)}),H=(f,a)=>h.evaluate(f,a),J=(f,a)=>g.evaluate(f,a);
 const joinAs=async(p,code)=>{await p.fill('#jcode',code);await p.click('#bJoin')};
 // the guest has a camp of their own, which must survive
 await J(()=>{reset();day=7;save();localStorage.setItem('own',localStorage.getItem(KEY))});
 await joinAs(g,'abc');assert.match(await g.textContent('#jmsg'),/6 letters/);await joinAs(g,'ZZZZZZ');await until(g,()=>/No camp has that code/.test($('jmsg').textContent));
-await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
+await H(()=>{opts.land='river'});await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
 await h.click('#bMenu');await h.click('[data-a="net:open"]');await h.fill('#hname','Sam<b>');await h.click('[data-a="net:host"]');await until(h,()=>net.code);const code=await H(()=>net.code);
 await joinAs(g,code.toLowerCase());await until(g,()=>net.role=='guest'&&pls.length==2);await until(h,()=>net.on);
 // both see the same world
@@ -31,13 +31,17 @@ await J(()=>sheet({k:'people'}));await g.selectOption('select[data-s=n]','gunner
 // a guest's sliders, squad orders and bell reach the host, and the results come back
 await J(()=>sheet({k:'people'}));await g.locator('[data-staff=patrol]').fill('1');await until(h,()=>ppl[0].dj=='patrol');await J(()=>{open_(null);cmd('squad',0,'follow')});await until(h,()=>squads[0].pl===net.links[0].q);await until(g,()=>squads[0].pl===P&&orderText(squads[0])=='Following you');
 await H(()=>{addB('bell',C-5,C+4)});await until(g,()=>cnt('bell')==1);await g.waitForTimeout(300);await g.click('#bBell');assert.equal(await H(()=>bell),0,'one tap only asks');await g.click('#bBell');await until(h,()=>bell==1);await until(g,()=>bell==1);await H(()=>{CMD.bell();rung=0;rmB(blds.find(b=>b.t=='bell'));CMD.squad(0,'patrol')});
+// water, roles, requests, mood and reviving reach the guest
+const w0=await H(()=>wat.join(''));assert(w0.includes('1'));assert.equal(await J(()=>wat.join('')),w0);await J(()=>sheet({k:'you'}));await g.click('[data-a=rolemedic]');await until(h,()=>net.links[0].q.role=='medic');await until(g,()=>P.role=='medic');await J(()=>{open_(null);cmd('role','nope');cmd('role','__proto__')});
+await H(()=>{newQuest('kill');ppl[0].mo=33});await until(g,()=>quest&&quest.k=='kill'&&ppl[0].mo==33);await J(()=>cmd('noquest'));await until(h,()=>!quest);await until(g,()=>!quest);
+await H(()=>{for(const z of zs)z.dead=2;sweep();clearEvent();hurtP(net.links[0].q,1e4);const q=net.links[0].q;P.x=q.x+1;P.z=q.z});await until(g,()=>P.out>0);const fell=await H(()=>net.links[0].q.x);await until(g,()=>!(P.out>0));assert(Math.abs(await J(()=>P.x)-fell)<.5,'back up where they fell');assert.equal(await H(()=>net.links[0].q.role),'medic');
 await H(()=>learn('stone'));await same('building');
 // nonsense, cheats and HTML from the other side do nothing
 const before=await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length]));await J(()=>{for(const m of[{c:'build',a:['mortar',C+6,C+6]},{c:'build',a:['constructor',1,1]},{c:'build',a:['wall','x',null]},{c:'job',a:[{r:ppl[0].nid},'d','smith']},{c:'job',a:[{r:ppl[0].nid},'d','<b>']},{c:'job',a:[{r:99999},'d','rest']},{c:'toString',a:[]},{c:'ring',a:[{r:1},'nope']},{c:'deal',a:[{r:blds[0].nid},0]},{m:['a',null]},{m:[1e999,0,0,0,0]},null,5])send(m);net.conn.send('{bad')});await g.waitForTimeout(400);
 assert.equal(await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length])),before);assert.equal(await J(()=>parse('{"a":"<img src=x onerror=1>\\"it\'s"}').a),"img src=x onerror=1it's");
 // a night: the guest fights, goes down, and comes back at the fire
 await H(()=>{time=T.day});await until(g,()=>night);await H(()=>{for(let i=0;i<60;i++)spawn('walk',9)});await until(g,()=>zs.length>30);
-await H(()=>hurtP(net.links[0].q,1e4));await until(g,()=>P.out>0&&!P.g.visible);assert.match(await g.textContent('#msg'),/down/);assert.doesNotMatch(await h.textContent('#msg'),/You're down/);
+await H(()=>hurtP(net.links[0].q,1e4));await until(g,()=>P.out>0&&P.act=='down');assert.match(await g.textContent('#msg'),/down/);assert.doesNotMatch(await h.textContent('#msg'),/You're down/);await H(()=>{P.x=C-9;net.links[0].q.out=.5});
 await H(()=>{net.links[0].q.out=.05});await until(g,()=>!(P.out>0)&&hyp(P.x-C,P.z-C-2)<1.5&&P.g.visible);
 const rate=await H(async()=>{let n=0;const c=net.links[0].conn,s=c.send;c.send=function(x){n+=x.length;return s.call(this,x)};await new Promise(r=>setTimeout(r,2000));c.send=s;return n/2048});console.log('night traffic: '+rate.toFixed(0)+' KB a second');
 // losing, then trying again, puts both back in the same camp

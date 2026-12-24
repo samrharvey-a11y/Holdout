@@ -16,10 +16,12 @@ const B={
  trap:{n:'Spike trap',tab:'Defence',c:{wood:8,stone:4},hp:60,t:2,room:0,wild:1,need:'spikes',d:'Hurts every zombie that crosses it, and wears out unless someone repairs it.'},
  mortar:{n:'Mortar',tab:'Defence',c:{wood:25,stone:35,iron:8},hp:160,t:8,room:1,wr:0,wild:1,need:'mortar',d:'Hits groups a long way off, but nothing close. Needs one person.'},
  bell:{n:'Town bell',tab:'Defence',c:{wood:20,stone:10,scrap:5},hp:120,t:5,room:1,d:'Ring it and everyone drops their work to defend the camp. They work at half speed the next day.'},
+ cook:{n:'Cookhouse',tab:'Food',c:{wood:30,stone:20,food:5},hp:140,t:6,room:1,d:'Hot meals lift everyone\'s mood each morning, as long as there\'s enough food. One is enough.'},
  farm:{n:'Farm plot',tab:'Food',c:{wood:6},hp:35,t:2,room:0,d:'Only grows while someone is working it. One farmer to a plot.'},
  pen:{n:'Animal pen',tab:'Food',c:{wood:25,stone:5,food:10},hp:90,t:6,room:1,need:'pens',d:'Animals eat a little food and give back more, if a farmer looks after them each day. Wolves love them.'},
  shelter:{n:'Shelter',tab:'Camp',c:{wood:18,stone:6},hp:140,t:6,room:1,d:'Beds for 2 survivors.'},
  hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. A researcher makes it three times faster.'},
+ grave:{n:'Graveyard',tab:'Camp',c:{wood:8,stone:15},hp:120,t:4,room:1,d:'Somewhere to say goodbye. A death hurts everyone\'s mood half as much. One is enough.'},
  clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt come here to recover, slowly. A medic speeds it up. Beds go in the space around it.'},
  trader:{n:'Trading post',tab:'Camp',c:{wood:30,stone:15},hp:140,t:6,room:1,need:'trade',d:'Swap what you have too much of. Each trade gets dearer the more you use it, and eases a little every morning.'},
  depot:{n:'Drop-off',tab:'Work',c:{wood:15,stone:5},hp:130,t:3,room:1,wild:2,d:'Build it anywhere you have explored. Out in the wild it keeps its own stock until a transporter brings it home. You can build defences around it.'},
@@ -40,6 +42,7 @@ const TRK={dmg:['Damage','+20% damage'],rate:['Speed','+15% fire rate'],range:['
 const trkCost=l=>{const k=l+1,c={wood:12*k,stone:9*k,scrap:3*k};if(k>2)c.iron=5*(k-2);return c};
 const GEAR={weapon:{n:'Weapon',l:['Club','Hatchet','Spear','Sword','Forged blade'],d:'Damage',v:[15,22,32,46,65]},
  armour:{n:'Armour',l:['Work clothes','Padded coat','Leather','Scrap plate','Iron plate'],d:'Health',v:[100,130,165,210,270]},
+ bow:{n:'Ranged',l:['None','Short bow','Hunting bow','Crossbow','Repeating crossbow'],d:'Shot damage',v:[0,11,17,26,40]},
  bag:{n:'Bag',l:['Satchel','Backpack','Big backpack','Frame pack','Pack and sled'],d:'Carries',v:[30,45,65,90,130]},
  boots:{n:'Boots',l:['Old trainers','Walking boots','Light boots','Runner boots','Swift boots'],d:'Speed',v:[4.2,4.55,4.9,5.25,5.7]}};
 const gearCost=l=>[{wood:20,scrap:6},{wood:30,stone:20,scrap:14},{scrap:20,iron:10},{scrap:30,iron:25}][l];
@@ -66,7 +69,7 @@ const SQUAD=[['Red','#e2604a'],['Blue','#6fb0e8'],['Gold','#f0c24b']];
 const TRAIT={sharp:['Sharpshooter','+25% damage on a stand'],green:['Green fingers','Farms 30% faster'],strong:['Strong back','Carries 50% more'],quick:['Quick feet','Moves 20% faster'],tough:['Tough','+40% health'],owl:['Night owl','Never tired from working both shifts'],book:['Bookish','Researches 40% faster'],brawl:['Brawler','+40% damage up close'],eater:['Big eater','Eats 2 extra food'],dark:['Scared of the dark','Works 40% slower at night'],clumsy:['Clumsy','Works 15% slower'],light:['Light eater','Eats 1 less food']};
 
 /* tech you can also research from a building's ring */
-const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks'],clinic:['surgery'],depot:['crates','drill'],shed:['motor']};
+const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks','coats'],clinic:['surgery','first'],bell:['edge','shield'],depot:['crates','drill'],shed:['motor']};
 /* [key, name, what it does, cost, seconds, picture] */
 const TREE={Defence:[
  ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18,'wall'],
@@ -99,10 +102,25 @@ Industry:[
  ['drill','Quarry tools','Rich seams give 50% more',{wood:40,stone:40,scrap:25},32,'drill'],
  ['motor','Engines','Unlocks motor trucks',{iron:20,scrap:30,fuel:8},40,'gear'],
  ['auto','Clockwork loaders','Empty stands fire at 40% speed, using fuel',{iron:25,scrap:35,fuel:8},40,'clockwork'],
- ['flood','Floodlights','+20% range at night, and fog stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight']]};
-const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.3,d:7,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1,d:22,g:4},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
+ ['flood','Floodlights','+20% range at night, and bad weather stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight']],
+Survivors:[
+ ['coats','Padded coats','Survivors have 25% more health',{wood:25,food:15},20,'armour'],
+ ['edge','Sharp spears','Survivors hit 30% harder up close',{stone:25,scrap:10},22,'weapon'],
+ ['first','First aid','The fallen last twice as long, and the hurt recover 50% faster',{food:25,scrap:12},24,'medic'],
+ ['shield','Shields','Soldiers take 30% less damage',{wood:40,iron:6},34,'guard'],
+ ['sbow','Soldier crossbows','Soldiers shoot from 6 squares away, then fight up close',{wood:50,scrap:35,iron:8},40,'xbow'],
+ ['plate','Iron plate','Survivors have 40% more health',{iron:25,scrap:30},44,'smith'],
+ ['steel','Steel swords','Soldiers hit 60% harder up close',{iron:35,scrap:30,fuel:8},55,'dmg']]};
+/* what each player can choose to be good at */
+const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
+/* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */
+const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemies and bosses'},{n:'Normal',z:1,hp:1,d:1,b:1,t:'How the game is meant to be'},{n:'Hard',z:1.35,hp:1.15,d:1.2,b:1.15,t:'Bigger attacks, and tougher enemies'}];
+const LAND={forest:['Forest','Open ground on every side'],river:['River','A river runs past the camp, with three crossings to hold'],town:['Ruined town','Old walls to hide behind or mine for stone and scrap, but little wood'],island:['Island','Water all round, and three bridges in']};
+const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.3,d:7,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1,d:22,g:4},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25,b:'It hits very hard'},
+ /* bosses take turns, one every five days */
+ ram:{n:'Wallbreaker',c:0x7a6a58,s:2.3,h:9,sp:1,d:20,g:25,b:'It smashes walls and gates four times faster'},caller:{n:'Howler',c:0x8f5f9c,s:2.1,h:7,sp:.9,d:16,g:25,b:'It keeps calling more zombies until it falls'},douse:{n:'Drencher',c:0x4f86a0,s:2.2,h:7.5,sp:1.15,d:34,g:25,b:'It heads for your campfire and drenches it from a distance'},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
 const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win']};
-const SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog'};
+const SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog',storm:'Storm',cold:'Cold snap',dry:'Drought'},BOSS=['boss','ram','caller','douse'];
 /* one colour for each player, host first. Add more to let more people join */
 const PCOL=[0xd9623b,0x4f8fd9,0xe0b83c,0x59b39a];
 const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,Quin,Rue,Sol,Tess,Una,Vic,Wren,Zed'.split(',');
