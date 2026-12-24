@@ -52,7 +52,7 @@ function dawn(){const was=day;night=false;time=0;for(const z of zs)if(z.goal=='f
  for(let i=0;i<34;i++){const x=rnd(1,N-1)|0,z=rnd(1,N-1)|0;if(hyp(x-C,z-C)>CAMP[camp].r+1&&!G[idx(x,z)]&&!nat[idx(x,z)]&&!zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2)&&!blds.some(b=>Math.abs(b.x-x)<3&&Math.abs(b.z-z)<3))addNat(x,z,Math.random()<.7?'wood':'stone')}
  for(const q of zones)guards(q);for(const n of nat)if(n&&n.rich)n.n=Math.min(90,n.n+15);newEvent();for(const p of ppl)look(p);snd('dawn');say(txt,10);save()}
 const nests=()=>zones.filter(q=>q.k=='nest'&&!q.dead).length;
-const attack=()=>T.zCount(day)*(pls.length>1?T.friend:1);
+const attack=()=>T.zCount(day)*(1+T.friend*(pls.length-1));
 function dusk(){save();clearEvent();for(const z of zs)if(z.ev&&!z.dead&&pls.every(p=>dist(z,p)>9))z.dead=2;sweep();night=true;flowDirty=true;dirtyT=0;time=0;const f=nests()?.55+.15*nests():1+Math.max(0,day-15)*.04,n=Math.round(attack()*f);toSpawn=[];
  for(let i=0;i<n;i++)toSpawn.push(day>6&&i%7==6?'bloat':day>5&&i%8==7?'brute':day>4&&i%6==5?'spit':day>1&&i%4==3?'run':'walk');
  if(day>2&&(cnt('farm')||cnt('pen')))for(let i=0;i<1+(day/3|0);i++)toSpawn.splice(1+i*2,0,'grub');

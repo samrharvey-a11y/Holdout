@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id),N=80,C=40,rnd=(a,b)=>a+Math.random()*(b-
 const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[0].toUpperCase()+s.slice(1);
 
 /* ================= TUNING: change numbers here ================= */
-/* friend = how many times bigger the night attack is with two players */
-const T={friend:1.5,day:100,dusk:12,night:62,seasonDays:5,
+/* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
+const T={friend:.5,day:100,dusk:12,night:62,seasonDays:5,
   zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:20,cropFood:5,downTime:22,wildRange:7};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
@@ -95,6 +95,8 @@ Industry:[
 const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.3,d:7,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1,d:22,g:4},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
 const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win']};
 const SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog'};
+/* one colour for each player, host first. Add more to let more people join */
+const PCOL=[0xd9623b,0x4f8fd9,0xe0b83c,0x59b39a];
 const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,Quin,Rue,Sol,Tess,Una,Vic,Wren,Zed'.split(',');
 
 /* ================= sound, made on the fly ================= */

@@ -1,23 +1,24 @@
 /* ================= state ================= */
 let G,nat,seen,flow,flowF,flowW,blds,zs,ppl,shots,ruins,zones,piles,res,tech,rs,P,HQ,camp,day,time,night,toSpawn,spawnT,sides,over,endless,won,kills,dirtyT=0,flowDirty,gridV=0,seenDirty,wx,mode=null,panel='pStart',event,boom=[],parts=[],order,gear,hungry,squadT,squad,tt=0,saveT=0,enc=0,log=[];
-/* pls = everyone playing, P = the player this screen (or the current step) belongs to. mate = what a friend had when they left */
-let pls=[],mate=null,nids=1;
-const net={role:null,on:false,mate:null,ev:[],nat:[],seen:[],msg:'',code:''},relay=(...a)=>{if(net.mate&&net.ev.length<200)net.ev.push(a)};
+/* pls = everyone playing, P = the player this screen (or the current step) belongs to. mates = what each friend had, kept for when they come back */
+let pls=[],mates={},nids=1;
+/* links = the host's friends, one each */
+const net={role:null,on:false,links:[],msg:'',code:''},relay=(...a)=>{for(const l of net.links)if(l.ev.length<200)l.ev.push(a)};
 /* run something as another player, then switch back */
 function asPl(q,f){const o=[P,gear,inp];P=q;gear=q.gear;inp=q.inp;try{return f()}finally{[P,gear,inp]=o}}
-const newPl=(c,x)=>{const p=Object.assign(person(c,x,C+2),{c,x,z:C+2,hp:100,cd:0,out:0,tp:0,pl:1,name:'Your friend',bag:emptyBag(),gear:{weapon:0,armour:0,bag:0,boots:0},inp:{x:0,z:0}});setTool(p,'club');return p};
+const newPl=(c,x)=>{const p=Object.assign(person(c,x,C+2),{c,x,z:C+2,hp:100,cd:0,out:0,tp:0,pl:1,bag:emptyBag(),gear:{weapon:0,armour:0,bag:0,boots:0},inp:{x:0,z:0}});setTool(p,'club');return p};
 const has=k=>!!tech&&tech.has(k),season=()=>((day-1)/T.seasonDays|0)%4,winter=()=>season()==3;
 const isWild=b=>hyp(b.x+.5-C,b.z+.5-C)>CAMP[camp].r;
 const blk=(x,z)=>{const b=G[idx(x,z)];return b&&(b.hq||solidT(b.t))?b:null};
 const cen=o=>o.hq?{x:C,z:C}:{x:o.x+.5,z:o.z+.5};
 const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
 function maxHp(b){return B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?2.2:1)*(1+.4*((b.tr&&b.tr.hp)||0))}
-function addNat(x,z,k,n,rich){const i=idx(x,z),g=group(x+.5,z+.5),s=rnd(.88,1.2);mk(g,'N'+k+(rich?'R':''),NATP[k+(rich?'R':'')]);g.scale.setScalar(s);g.rotation.y=rnd(0,6);g.visible=!!seen[i];if(net.mate)net.nat.push([x,z,k,n,rich]);nat[i]={x,z,k,n:n||(rich?90:k=='wood'?12:14),rich,g};flowDirty=true}
-function rmNat(n){if(net.mate)net.nat.push([idx(n.x,n.z)]);S.remove(n.g);nat[idx(n.x,n.z)]=null;flowDirty=true;gridV++}
+function addNat(x,z,k,n,rich){const i=idx(x,z),g=group(x+.5,z+.5),s=rnd(.88,1.2);mk(g,'N'+k+(rich?'R':''),NATP[k+(rich?'R':'')]);g.scale.setScalar(s);g.rotation.y=rnd(0,6);g.visible=!!seen[i];for(const l of net.links)l.nat.push([x,z,k,n,rich]);nat[i]={x,z,k,n:n||(rich?90:k=='wood'?12:14),rich,g};flowDirty=true}
+function rmNat(n){for(const l of net.links)l.nat.push([idx(n.x,n.z)]);S.remove(n.g);nat[idx(n.x,n.z)]=null;flowDirty=true;gridV++}
 function addB(t,x,z,o){const b=Object.assign({t,x,z,lv:1,st:0,cd:0,deals:4,con:0,tr:{}},o);if(t=='turret'&&!b.w)b.w='bow';if(t=='depot'&&!b.store)b.store={wood:0,stone:0,ore:0,fuel:0};if(t=='pen'&&b.n==null){b.n=1;b.care=0}if(t=='gate')b.vert=!!(blk(x,z-1)||blk(x,z+1))&&!(blk(x-1,z)||blk(x+1,z));if(b.hp==null)b.hp=maxHp(b);G[idx(x,z)]=b;bmesh(b);blds.push(b);flowDirty=true;gridV++;return b}
 function rmB(b){S.remove(b.g);G[idx(b.x,b.z)]=null;b.gone=1;blds.splice(blds.indexOf(b),1);flowDirty=true;gridV++}
 const ready=b=>!b.con&&!b.gone;
-function reveal(x,z,r){x|=0;z|=0;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(a*a+c*c>r*r+1)continue;const X=x+a,Z=z+c;if(!inb(X,Z))continue;const i=idx(X,Z);if(!seen[i]){seen[i]=1;seenDirty=1;if(net.mate)net.seen.push(i);if(nat[i])nat[i].g.visible=true}}
+function reveal(x,z,r){x|=0;z|=0;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(a*a+c*c>r*r+1)continue;const X=x+a,Z=z+c;if(!inb(X,Z))continue;const i=idx(X,Z);if(!seen[i]){seen[i]=1;seenDirty=1;for(const l of net.links)l.seen.push(i);if(nat[i])nat[i].g.visible=true}}
  for(const q of zones)if(!q.seen&&hyp(q.x-x,q.z-z)<r+1){q.seen=1;q.g.visible=true;say('Found: '+ZONE[q.k][0]+'. '+ZONE[q.k][1]+'.',6);snd('up')}}
 function paintFog(){seenDirty=0;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const j=((N-1-z)*N+x)*4;fogD[j]=4;fogD[j+1]=6;fogD[j+2]=4;fogD[j+3]=seen[idx(x,z)]?0:222}fogT.needsUpdate=true;miniBase=null}
 let miniBase=null;
@@ -68,11 +69,11 @@ const emptyBag=()=>({wood:0,stone:0,ore:0,fuel:0});
 function blank(){
  if(blds){for(const l of[blds,zs,ppl,nat,zones,piles])for(const o of l)if(o&&o.g)S.remove(o.g);for(const s of shots)S.remove(s.o);for(const q of pls)S.remove(q.g);S.remove(HQ.g);clearEvent()}
  G=Array(N*N).fill(null);nat=Array(N*N).fill(null);seen=new Uint8Array(N*N);flow=new Float32Array(N*N);flowF=new Float32Array(N*N);flowW=new Float32Array(N*N);blds=[];zs=[];ppl=[];shots=[];ruins=[];zones=[];piles=[];tech=new Set();rs=null;log=[];
- res={wood:18,stone:10,food:12,scrap:0,ore:0,iron:0,fuel:0};day=1;time=0;night=false;camp=1;toSpawn=[];over=endless=won=false;kills=0;event=null;order=null;squadT=null;hungry=0;wx='clear';mate=null;pickSides();
+ res={wood:18,stone:10,food:12,scrap:0,ore:0,iron:0,fuel:0};day=1;time=0;night=false;camp=1;toSpawn=[];over=endless=won=false;kills=0;event=null;order=null;squadT=null;hungry=0;wx='clear';mates={};pickSides();
  HQ={hq:1,nid:1,x:C-1,z:C-1,hp:CAMP[1].hp,max:CAMP[1].hp};for(const[x,z]of hq4)G[idx(x,z)]=HQ;
- P=newPl(0xd9623b,C);pls=[P];gear=P.gear;inp=P.inp}
+ P=newPl(PCOL[0],C);P.name=net.name||'Player 1';pls=[P];gear=P.gear;inp=P.inp}
 function reset(sv){blank();
- if(sv)load(sv);else genWorld();campMesh();calcFlow();seenDirty=1;say('');if(!sv)newEvent();if(net.on)addMate()}
+ if(sv)load(sv);else genWorld();campMesh();calcFlow();seenDirty=1;say('');if(!sv)newEvent();for(const l of net.links)seat(l)}
 function genWorld(){const a0=rnd(0,6.28),L=[['quarry',25],['den',25],['nest',35],['wreck',27],['grove',25],['nest',35],['quarry',33],['den',28],['wreck',33],['nest',35]];
  L.forEach(([k,d],i)=>{const a=a0+i*6.283/L.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:4.6,hp:k=='nest'?700:k=='den'?160:0})});
  for(const q of zones){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)])addNat(x,z,k,0,1)})}
@@ -97,10 +98,10 @@ let memSave=null,saveBad=false;const KEY='holdout3',NOSAVE='This browser can\'t 
 function save(){if(night&&time>.5||over||god||net.role=='guest')return;const f=(o,...k)=>{const r={};for(const q of k)r[q]=o[q];return r};
  /* people reload at the fire, so what they carry goes in the pool */
  const pool={...res};for(const p of ppl)for(const b of[p.bag,p.cart])for(const k in b)pool[k]+=b[k];
- memSave=JSON.stringify({v:3,day,time:night?T.day-.5:time,res:pool,tech:[...tech],rs,camp,kills,endless,won,hq:HQ.hp,sides,wx,gear,hungry,P:[P.x,P.z,P.hp],bag:P.bag,mate:net.mate?f(net.mate,'gear','bag','hp'):mate,ruins,seen:Array.from(seen).join(''),ev:event&&f(event,'k','x','z'),piles:piles.map(p=>f(p,'x','z','s')),
+ memSave=JSON.stringify({v:3,day,time:night?T.day-.5:time,res:pool,tech:[...tech],rs,camp,kills,endless,won,hq:HQ.hp,sides,wx,gear,hungry,P:[P.x,P.z,P.hp],bag:P.bag,mates:Object.assign(mates,Object.fromEntries(net.links.map(l=>[l.key,f(l.q,'gear','bag','hp')]))),ruins,seen:Array.from(seen).join(''),ev:event&&f(event,'k','x','z'),piles:piles.map(p=>f(p,'x','z','s')),
   zones:zones.map(q=>f(q,'k','x','z','r','hp','seen','dead')),z:zs.filter(z=>z.goal=='guard'||z.goal=='roam'||z.goal=='wild').map(z=>Object.assign(f(z,'k','x','z','hp','goal','hx','hz','sq'),{q:zones.indexOf(z.hz1)})),
   b:blds.map(b=>f(b,'t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post')),p:ppl.map(p=>f(p,'name','trait','dj','nj','sk','hp','focus','patient','down','x','z')),n:nat.filter(Boolean).map(n=>[n.x,n.z,n.k,n.n,n.rich?1:0])});try{localStorage.setItem(KEY,memSave);saveBad=false}catch(e){if(!saveBad)note(NOSAVE,8);saveBad=true}}
 function getSave(){let t=memSave;try{t=localStorage.getItem(KEY)||t}catch(e){}try{const d=t&&JSON.parse(t);return d&&d.v==3?d:null}catch(e){return null}}
-function load(d){({day,time,camp,kills,endless,won,sides,wx,gear,hungry,ruins,rs,res}=d);time=Math.min(time,T.day-10);P.gear=gear;mate=d.mate||null;
+function load(d){({day,time,camp,kills,endless,won,sides,wx,gear,hungry,ruins,rs,res}=d);time=Math.min(time,T.day-10);P.gear=gear;mates=d.mates||(d.mate?{old:d.mate}:{});
  tech=new Set(d.tech);seen=Uint8Array.from(d.seen,Number);HQ.max=CAMP[camp].hp;HQ.hp=d.hq;[P.x,P.z,P.hp]=d.P;P.bag=d.bag;setTool(P,PTOOL[gear.weapon]);for(const n of d.n)addNat(...n);for(const q of d.zones){addZone(q);if(q.dead)q.m.visible=false}for(const b of d.b)addB(b.t,b.x,b.z,b);for(const p of d.p){const q=recruit(p.name,p.trait);q.sk=p.sk;q.dj=p.dj;q.nj=p.nj;q.focus=p.focus;q.patient=p.patient;q.hp=p.hp;if(p.down){q.down=p.down;q.x=p.x;q.z=p.z}look(q)}for(const z of d.z)addZ(z.k,z.x,z.z,{hp:z.hp,goal:z.goal,hx:z.hx,hz:z.hz,sq:z.sq,hz1:zones[z.q]});for(const p of d.piles)addPile(p.x,p.z,p.s);if(d.ev)newEvent(d.ev)}
 const PTOOL=['club','axe','spear','sword','sword'];

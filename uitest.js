@@ -44,5 +44,7 @@ await ev(()=>godDo('dawn'));
 await ev(()=>{godDo('dusk');step(.02)});assert.equal(await ev(()=>night),true);await ev(()=>{godDo('dawn');fresh();saveT=99;step(.02)});
 assert.equal(await ev(()=>localStorage.getItem(KEY)),real,'save untouched');
 await p.tap('#bGod');await p.tap('[data-a="god:off"]');assert.deepEqual(await ev(()=>[god,gspeed,day,res.wood,res.iron]),[false,1,4,77,0]);
+// each extra player makes the attack bigger, and it all still arrives by half way through the night
+await setup();assert.deepEqual(await ev(()=>{const night9=()=>{night=false;day=9;zs.forEach(z=>z.dead=2);sweep();god=true;dusk();const n=toSpawn.length;while(night&&toSpawn.length)step(.05);god=false;return[n,night&&time<T.night*.55]},link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);return l},a=night9(),x=link(),b=night9(),y=link(),z=link(),c=night9();[x,y,z].forEach(drop);return[a,b,c,pls.length]}),[[20,true],[30,true],[50,true],1]);
 for(const k of['people','you','menu','log','help','map'])await ev(k=>sheet({k}),k);for(const t of ['turret','trader','depot','shed'])await ev(t=>{const x=addB(t,C+4,C+4);sheet({k:'info',b:x});rmB(x)},t);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

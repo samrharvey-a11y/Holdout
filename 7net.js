@@ -1,8 +1,8 @@
-/* ================= playing with a friend =================
-   The host runs the whole game. The guest sends where they walk and what they tap, and draws what the host sends back.
-   PeerJS introduces the two devices, then they talk directly. */
+/* ================= playing with friends =================
+   The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
+   PeerJS introduces the devices, then they talk directly. */
 const BUILD='@BUILD@';
-/* everything a player can change. The guest's go to the host, which checks them */
+/* everything a player can change. A guest's go to the host, which checks them */
 const CMD={
  build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},
  job(p,s,v){if(ppl.includes(p)&&(s=='d'||s=='n')&&Object.hasOwn(JOBS,v)&&JOBS[v].s.includes(s)&&(!JOBS[v].need||has(JOBS[v].need))){p[s+'j']=v;look(p)}},
@@ -19,26 +19,34 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 /* ---- host: send only what changed since last time ---- */
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','aim','kick','m2','hot','shake','give'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv'],
- z:['k','x','z','ry','hp','max','goal','mv','sw','hit'],q:['c','x','z','ry','mv','hp','act','sw','out','bag','gear','tp'],
+ z:['k','x','z','ry','hp','max','goal','mv','sw','hit'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);
 function changes(old,cur){const d={};let any=false;for(const k in cur){const s=str(cur[k]);if((old[k]||'null')!==s){old[k]=s;d[k]=JSON.parse(s);any=true}}return any&&d}
-function snap(){const full=net.full,m={};if(full){net.full=false;net.sent={g:{}};for(const k in KEYS)net.sent[k]=new Map();m.full=1;m.me=net.mate.nid=net.mate.nid||++nids;net.seen=[];for(let i=0;i<N*N;i++)if(seen[i])net.seen.push(i);net.nat=nat.filter(Boolean).map(n=>[n.x,n.z,n.k,n.n,n.rich])}
- m.g=changes(net.sent.g,{day,time,night,camp,over,won,kills,hungry,wx,sides,rs,res,tech:[...tech],hp:HQ.hp,ev:event&&{k:event.k,x:event.x,z:event.z},order:order&&(order.nid=order.nid||++nids),end:over?[$('eh').textContent,$('et').textContent]:null});
+/* the world as text, worked out once a tick and shared by every friend's message */
+function pack(){const id=o=>o.nid=o.nid||++nids,row=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,str(v)]));
+ const F={g:row({day,time,night,camp,over,won,kills,hungry,wx,sides,rs,res,tech:[...tech],hp:HQ.hp,ev:event&&{k:event.k,x:event.x,z:event.z},order:order&&id(order),end:over?[$('eh').textContent,$('et').textContent]:null})};
  const L={b:blds,p:ppl,z:zs.filter(z=>!z.dead&&seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))]),q:pls,a:zones,l:piles};
- for(const k in L){const old=net.sent[k],live=new Set(),ch=[];for(const o of L[k]){const id=o.nid=o.nid||++nids;live.add(id);if(!old.has(id))old.set(id,{});const cur={};for(const f of KEYS[k])cur[f]=o[f];for(const f of REFS)if(o[f])cur[f]=o[f].nid=o[f].nid||++nids;else cur[f]=null;const d=changes(old.get(id),cur);if(d)ch.push([id,d])}
-  const gone=[...old.keys()].filter(id=>!live.has(id));for(const id of gone)old.delete(id);if(ch.length)m[k]=ch;if(gone.length)m[k+'x']=gone}
- for(const k of['nat','seen','ev'])if(net[k].length){m[k]=net[k];net[k]=[]}send(m)}
-function addMate(){const q=newPl(0x4f8fd9,C+1);if(mate){q.gear=mate.gear;q.bag=mate.bag;q.hp=mate.hp||40}q.remote=1;q.rmv=0;pls.push(q);net.mate=q;net.full=true;net.ev=[]}
-function dropMate(){const q=net.mate;net.on=false;net.conn=null;if(!q)return;mate={gear:q.gear,bag:q.bag,hp:q.hp};S.remove(q.g);pls=pls.filter(p=>p!==q);net.mate=null;net.nat=[];net.seen=[];net.ev=[]}
-function fromGuest(s){if(s.length>2000||!net.mate)return;let m;try{m=parse(s)}catch(e){return}if(!m)return;const q=net.mate;
- if(Array.isArray(m.m)&&m.m.every(Number.isFinite)){const[x,z,ry,mv,tp]=m.m;net.last=performance.now();if(tp==q.tp&&!(q.out>0)){q.x=clamp(x,.4,N-.4);q.z=clamp(z,.4,N-.4);q.rmv=mv;if(mv)q.ry=ry}}
+ for(const k in L)F[k]=new Map(L[k].map(o=>{const cur={};for(const f of KEYS[k])cur[f]=o[f];for(const f of REFS)cur[f]=o[f]?id(o[f]):null;return[id(o),row(cur)]}));return F}
+function changes(old,cur){const d={};let any=false;for(const k in cur)if((old[k]||'null')!==cur[k]){old[k]=cur[k];d[k]=JSON.parse(cur[k]);any=true}return any&&d}
+function snap(l,F){const m={};if(l.full){l.full=false;l.sent={g:{}};for(const k in KEYS)l.sent[k]=new Map();m.full=1;m.me=l.q.nid;l.seen=[];for(let i=0;i<N*N;i++)if(seen[i])l.seen.push(i);l.nat=nat.filter(Boolean).map(n=>[n.x,n.z,n.k,n.n,n.rich])}
+ m.g=changes(l.sent.g,F.g);
+ for(const k in KEYS){const old=l.sent[k],ch=[];for(const[id,cur]of F[k]){if(!old.has(id))old.set(id,{});const d=changes(old.get(id),cur);if(d)ch.push([id,d])}
+  const gone=[...old.keys()].filter(id=>!F[k].has(id));for(const id of gone)old.delete(id);if(ch.length)m[k]=ch;if(gone.length)m[k+'x']=gone}
+ for(const k of['nat','seen','ev'])if(l[k].length){m[k]=l[k];l[k]=[]}l.conn.send(JSON.stringify(m))}
+const friends=()=>pls.filter(p=>p.link).map(p=>p.name).join(', ');
+/* give a friend a character: the first free colour, and whatever they had last time */
+function seat(l){const i=PCOL.findIndex(c=>!pls.some(p=>p.c==c)),q=newPl(PCOL[i],C+[0,1,-1,2][i%4]),had=mates[l.key]||mates.old;if(had){q.gear=had.gear;q.bag=had.bag;q.hp=had.hp||40;if(had===mates.old)delete mates.old}
+ q.name=l.name||'Player '+(i+1);q.remote=1;q.rmv=0;q.link=l;pls.push(q);Object.assign(l,{q,full:true,ev:[],nat:[],seen:[]})}
+function drop(l){if(!net.links.includes(l))return;const q=l.q;mates[l.key]={gear:q.gear,bag:q.bag,hp:q.hp};net.links=net.links.filter(x=>x!==l);net.on=net.links.length>0;pls=pls.filter(p=>p!==q);S.remove(q.g);l.conn.close()}
+function fromGuest(l,s){if(s.length>2000||!net.links.includes(l))return;let m;try{m=parse(s)}catch(e){return}if(!m)return;const q=l.q;
+ if(Array.isArray(m.m)&&m.m.every(Number.isFinite)){const[x,z,ry,mv,tp]=m.m;l.last=performance.now();if(tp==q.tp&&!(q.out>0)){q.x=clamp(x,.4,N-.4);q.z=clamp(z,.4,N-.4);q.rmv=mv;if(mv)q.ry=ry}}
  if(!over&&Array.isArray(m.a)&&Object.hasOwn(CMD,m.c)){const all=[HQ,...blds,...ppl,...zones];try{asPl(q,()=>CMD[m.c](...m.a.map(v=>v&&v.r?all.find(o=>o.nid==v.r):v)))}catch(e){console.warn('Ignored a bad message',e)}}}
 
 /* ---- guest: copy the host's world ---- */
 let ids=new Map();
 const FX={say:note,snd,pop,puff,shot:(x,y,z,a,b,l,m,arc,len)=>fire(x,y,z,()=>[a,b],l,MATS[m]||mA,arc,()=>{},len)};
-const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
+const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);q.name=d.name;pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();
  if(m.full){blank();S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
@@ -61,32 +69,37 @@ function fromHost(m){net.last=performance.now();
  if(panel=='sheet'&&performance.now()<net.fresh)render()}
 function guestStep(dt){tt+=dt;P.mv=0;if(!over&&!(P.out>0))walk(dt);const k=Math.min(1,dt*12);for(const o of[...zs,...ppl,...pls])if(o!==P&&o.nx!=null){o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k}stepShots(dt)}
 /* ten times a second. If the line is clogged, wait: the next message carries everything that changed */
-function netTick(){const t=performance.now();if(!net.on||t-(net.at||0)<95)return;const c=net.conn&&net.conn.dataChannel;if(!c||c.bufferedAmount>2e5)return;net.at=t;
- if(net.role=='guest')send({m:[P.x,P.z,P.ry||0,P.mv,P.tp]});else{if(t-net.last>1000)net.mate.rmv=0;snap()}}
+function netTick(){const t=performance.now();if(!net.on||t-(net.at||0)<95)return;net.at=t;const free=c=>c.dataChannel&&c.dataChannel.readyState=='open'&&c.dataChannel.bufferedAmount<2e5;
+ if(net.role=='guest'){if(free(net.conn))send({m:[P.x,P.z,P.ry||0,P.mv,P.tp]});return}
+ const F=pack();for(const l of net.links){if(t-l.last>1000)l.q.rmv=0;if(free(l.conn))snap(l,F)}}
 
 /* ---- finding each other ---- */
 const status=t=>{net.msg=t;$('jmsg').textContent=t;if(panel=='sheet'&&(view.k=='friend'||view.k=='lost'))render()};
 const roomCode=()=>[...crypto.getRandomValues(new Uint32Array(6))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[n%24]).join('');
-/* lets a friend whose connection dropped take their own place back */
-const myKey=roomCode()+roomCode();
+const recall=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return''}};
+/* who you are, so a host can give you your own things back */
+const myKey=/^[A-Z]{12}$/.test(recall('holdout-me'))?recall('holdout-me'):recall('holdout-me',roomCode()+roomCode())||roomCode()+roomCode();
+const clean=n=>String(n||'').replace(/[<>"`&]/g,'').trim().slice(0,12),setName=n=>{net.name=clean(n);recall('holdout-name',net.name)};
+net.name=clean(recall('holdout-name'));$('jname').value=net.name;
 const WHY={'peer-unavailable':'No camp has that code. Check it, and that your friend\'s game is still open.','browser-incompatible':'This browser can\'t play with friends. Try Chrome, Edge, Firefox or Safari.'};
 const why=e=>WHY[e.type]||'Couldn\'t reach the service that connects you. Check your internet and try again.';
 function closePeer(){const p=net.peer;net.peer=null;clearTimeout(net.wait);if(p)p.destroy()}
-function hostGame(){closePeer();net.role='host';net.code='';status('Getting a code...');const code=roomCode(),pr=net.peer=new Peer('holdout-'+code,window.peerOpts);
- pr.on('open',()=>{if(net.peer!==pr)return;net.code=code;if(!net.on)status('Waiting for your friend to join...')});
+function hostGame(){P.name=net.name||'Player 1';closePeer();net.role='host';net.code='';status('Getting a code...');const code=roomCode(),pr=net.peer=new Peer('holdout-'+code,window.peerOpts);
+ pr.on('open',()=>{if(net.peer!==pr)return;net.code=code;status(net.on?'Here now: '+friends():'Waiting for friends to join...')});
  pr.on('error',e=>{if(net.peer!==pr)return;if(e.type=='unavailable-id')return hostGame();if(!net.code){closePeer();net.role=null;status(why(e))}});
  pr.on('disconnected',()=>setTimeout(()=>{if(net.peer===pr&&!pr.destroyed)pr.reconnect()},3000));
- pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{},no=net.peer!==pr?'closed':d.build!=BUILD?'build':net.on&&d.key!=net.key?'full':'';if(no){c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000);return}
-  if(net.on){const o=net.conn;dropMate();o.close()}
-  net.conn=c;net.key=d.key;net.on=true;net.last=performance.now();addMate();c.on('data',s=>{if(net.conn===c&&typeof s=='string')fromGuest(s)});c.on('close',()=>{if(net.conn!==c)return;dropMate();say('Your friend has left.',5);status('Your friend left. They can use the same code to come back.')});say('Your friend has joined.',5);status('Your friend is here.')}))}
-function join(code){code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!=6)return status('A room code is 6 letters.');closePeer();net.code=code;status('Joining...');const pr=net.peer=new Peer('holdout-g-'+myKey+roomCode(),window.peerOpts);
+ pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{},mine=net.links.find(l=>l.key==d.key),no=net.peer!==pr?'closed':d.build!=BUILD||!/^[A-Z]{12}$/.test(d.key)?'build':!mine&&pls.length>=PCOL.length?'full':'';if(no){c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000);return}
+  if(mine)drop(mine);
+  const l={conn:c,key:d.key,name:clean(d.name),last:performance.now()};seat(l);net.links.push(l);net.on=true;c.on('data',s=>{if(typeof s=='string')fromGuest(l,s)});
+  c.on('close',()=>{if(!net.links.includes(l))return;drop(l);say(l.q.name+' has left.',5);status((net.on?'Here now: '+friends()+'. ':'')+l.q.name+' left. They can use the same code to come back.')});say(l.q.name+' has joined.',5);status('Here now: '+friends())}))}
+function join(code){setName($('jname').value);code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!=6)return status('A room code is 6 letters.');closePeer();net.code=code;status('Joining...');const pr=net.peer=new Peer('holdout-g-'+myKey+roomCode(),window.peerOpts);
  const fail=t=>{if(net.peer!==pr)return;closePeer();net.conn=null;net.on=false;status(t);if(net.role=='guest')sheet({k:'lost'})};
  net.wait=setTimeout(()=>fail('Found no way to connect you. A strict home or mobile network can block it, so try another one.'),25000);
  pr.on('error',e=>{if(!net.on)fail(why(e))});
- pr.on('open',()=>{const c=net.conn=pr.connect('holdout-'+code,{reliable:true,metadata:{build:BUILD,key:myKey}});
-  c.on('data',s=>{if(net.peer!==pr||typeof s!='string')return;const m=parse(s);if(m.no)return fail({build:'You have different versions of the game. Use the same file as your friend.',full:'Someone else is already playing in that camp.'}[m.no]||'That camp is closed.');clearTimeout(net.wait);fromHost(m)});
-  c.on('close',()=>fail('The connection to your friend\'s game has gone.'))})}
-function netDo(a){if(a=='open')return sheet({k:'friend'});if(a=='host')return hostGame();if(a=='again')return join(net.code);if(a=='leave')return location.reload();
- if(a=='stop'){const c=net.conn;dropMate();if(c)c.close();closePeer();net.role=null;net.code='';net.msg='';render()}}
+ pr.on('open',()=>{const c=net.conn=pr.connect('holdout-'+code,{reliable:true,metadata:{build:BUILD,key:myKey,name:net.name}});
+  c.on('data',s=>{if(net.peer!==pr||typeof s!='string')return;const m=parse(s);if(m.no)return fail({build:'You have different versions of the game. Refresh the page, or use the same file as the host.',full:'That camp is full.'}[m.no]||'That camp is closed.');clearTimeout(net.wait);fromHost(m)});
+  c.on('close',()=>fail('The connection to the host\'s game has gone.'))})}
+function netDo(a){if(a=='open')return sheet({k:'friend'});if(a=='host'){setName($('hname').value);return hostGame()}if(a=='again')return join(net.code);if(a=='leave')return location.reload();
+ if(a=='stop'){for(const l of[...net.links])drop(l);closePeer();net.role=null;net.code='';net.msg='';render()}}
 $('bJoin').onclick=()=>join($('jcode').value);$('jcode').onkeydown=e=>{if(e.key=='Enter')$('bJoin').click()};
 addEventListener('pagehide',closePeer);

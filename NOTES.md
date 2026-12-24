@@ -6,7 +6,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 - `python3 build.py` joins the source files into `Holdout rough draft.html`, and a copy called `index.html` for GitHub Pages. Edit the sources, never the built file.
 - `npm i playwright` once, then `node testplayer.js 2 14` plays 2 games up to day 14 and prints a line for each day. The scripts expect Chrome at `/usr/bin/google-chrome`, so change `executablePath` for your computer.
-- Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays host and guest in two browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
+- Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays four players and more in separate browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
 
 ## Files
 
@@ -20,9 +20,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
 | `page.html` | Page and styles |
-| `7net.js` | Playing with a friend |
+| `7net.js` | Playing with friends |
 | `three.min.js` | three.js r128 |
-| `peerjs.min.js` | PeerJS 1.5.5, connects two players |
+| `peerjs.min.js` | PeerJS 1.5.5, connects players |
 
 ## Rules worth keeping
 
@@ -32,7 +32,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Raiders on wild buildings are extra. They never reduce the attack on the camp, and they stay until cleared.
 - Removing pays back everything while a building is going up and half once it's built, less any damage. Wild buildings pay back into the nearest drop-off.
 - God mode (Menu) never saves, so the real camp is safe. It can also send any enemy, add survivors, unlock tech and reveal the map.
-- Two players: the host's device runs the game and saves it, the guest's only draws it. Anything a guest can change must go through `CMD` in `7net.js`, and any new field they need to see must be in `KEYS`. Both need the same build. Night attacks are `T.friend` times bigger with two.
+- Up to four players: the host's device runs the game and saves it, a guest's only draws it. Anything a guest can change must go through `CMD` in `7net.js`, and any new field they need to see must be in `KEYS`. Both need the same build. Night attacks grow by `T.friend` for each extra player. `PCOL` in `1data.js` sets the colours and how many can play.
 - Crops only grow while worked.
 - Clearing all three nests wins, then endless.
 - Look: low-poly blocks, dark olive panels, orange accent.
@@ -41,7 +41,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
 - Not tested on a real phone.
-- Two players: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for both.
+- Playing together: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for everyone.
 - Difficulty numbers are in `T` at the top of `1data.js`.
 
 ## Ideas not built yet
