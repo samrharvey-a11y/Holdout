@@ -47,6 +47,6 @@ await is('survivor gear',()=>{setup();const p=hire('patrol'),h=pMax(p),z=addZ('b
 // the screens
 await ev(()=>{setup();addB('hut',C-6,C);hire('rest');newQuest('kill');sheet({k:'you'})});await p.click('[data-a=rolemedic]');await is('role button',()=>P.role,'medic');await p.click('[data-a=slotbow]');await p.click('[data-a=gearbow]');await is('bow bought',()=>gear.bow,1);
 await ev(()=>{open_(null);hud()});await p.click('#qchip');assert.match(await p.textContent('#sbody'),/Kill 15 enemies/);await p.click('[data-a=noquest]');await is('said no',()=>quest,null);
-await ev(()=>sheet({k:'tech',tab:'Survivors'}));await p.click('[data-a=res0]');await is('gear tech',()=>rs.k,'coats');await ev(()=>sheet({k:'person',p:ppl[0]}));assert.match(await p.textContent('#sbody'),/Content, mood/);
+await ev(()=>sheet({k:'tech',tab:'Survivors'}));await p.click('[data-a=res0]');await is('gear tech',()=>rs[0].k,'coats');await ev(()=>sheet({k:'person',p:ppl[0]}));assert.match(await p.textContent('#sbody'),/Content, mood/);
 await is('every screen draws',()=>{for(const l of Object.keys(LAND)){setup(l);for(const w of Object.keys(WX)){wx=w;for(const k of Object.keys(ZK))addZ(k,C+rnd(-6,6),C+6);P.out=l=='town'?5:0;draw(.05);hud()}for(const t of['cook','grave'])openRing({b:addB(t,C+(t=='cook'?5:-5),C)})}return true});
 assert.deepEqual(errs,[]);assert.equal(bad,0);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(String(e.stack).slice(0,900));process.exit(1)})

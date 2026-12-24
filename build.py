@@ -12,6 +12,9 @@ for f in sorted(glob.glob(os.path.join(d,'icons','*'))):
     if n in css:raise SystemExit('Two icons are called '+n+'. Keep one.')
     css[n]='.ic-%s{background-image:url(data:image/%s;base64,%s)}'%(n,MIME[x.lower()],base64.b64encode(open(f,'rb').read()).decode())
 out=rd('page.html').replace('/*ICONS*/','\n'.join(css.values())).replace('/*THREE*/',t).replace('/*PEER*/',rd('peerjs.min.js').replace('</script','<\\/script')).replace('/*GAME*/',g)
+# sounds/chop1.mp3 -> SFX['chop1']
+sfx=','.join('"%s":"%s"'%(os.path.splitext(os.path.basename(f))[0],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob(os.path.join(d,'sounds','*.mp3'))))
+out=out.replace('/*SOUNDS*/',sfx)
 # friends can only play together on the same build
 out=out.replace('@BUILD@',hashlib.md5(out.encode()).hexdigest()[:8])
 # index.html is the same game, for GitHub Pages

@@ -6,7 +6,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 - `python3 build.py` joins the source files into `Holdout rough draft.html`, and a copy called `index.html` for GitHub Pages. Edit the sources, never the built file.
 - `npm i playwright` once, then `node testplayer.js 2 14` plays 2 games up to day 14 and prints a line for each day. The scripts expect Chrome at `/usr/bin/google-chrome`, so change `executablePath` for your computer.
-- Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays four players and more in separate browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node worldtest.js` checks maps, difficulty, bosses, roles, mood, weather, requests, survivor gear and the tutorial. `node rulestest.js` checks towers, repairs, squads, raids, the bell and trading. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
+- Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays four players and more in separate browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node camptest.js` checks routes, foremen, scouts, mines, carts, huts, outposts, hardcore, daily use, sounds and tapping the ground. `node worldtest.js` checks maps, difficulty, bosses, roles, mood, weather, requests, survivor gear and the tutorial. `node rulestest.js` checks towers, repairs, squads, raids, the bell and trading. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
 
 ## Files
 
@@ -18,6 +18,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
 | `5ui.js` | Panels, tap rings, god mode, build mode, touch and keyboard |
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
+| `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
 | `page.html` | Page and styles |
 | `7net.js` | Playing with friends |
@@ -36,6 +37,17 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Soldiers are the `patrol` job in the code, which is its old name, so old saves load. There are three squads (`SQUAD`), each on patrol, guard, follow or attack. The bell overrides them all, and halves work the next day.
 - Each trade costs `T.glut` more every time it's used, and drops back one step each morning.
 - `BT` in `1data.js` says which tech shows on which building's ring. The last item of each `TREE` row is its picture.
+- A route (`flow` and friends) remembers the wall costs it was made with, in `.sc`. Always read costs from there: mixing an old route with new costs leaves zombies pacing.
+- Anyone who falls in a raid has `T.raidDown` seconds, and `T.downTime` otherwise. First aid doubles both. In hardcore (`hc`) they die at once.
+- Up to three people work at a hut, smelter, infirmary or mine (`roomIn`, `spotAt`). `rs` is a list with one entry per tech being researched, one for each hut.
+- Drop-offs have no levels. `depCap()` comes from the Bigger stores and Warehouses techs, for all of them.
+- A foreman runs one drop-off (`b.fm`), for up to 5 gatherers, and packs it up once it's dry and empty. It needs a cart shed and a transporter.
+- Rich seams run out for good. Scouts find new ones, and a shaft mine, only on a quarry, never runs out.
+- `SHEDUP` says what a cart shed can become: wagons, then horse carts (food) or motor trucks (fuel). Horses never take food people need for the next meal.
+- Stands with `ammo` in `W` use 1 scrap for that many shots, and fire at half speed without it.
+- `raidPlan()` is tonight's attack. It gives the same answer all day, so scouts can report it. Keep randomness out of it.
+- Ready-made outposts are in `PLAN`, and `planAt()` works out where each piece goes.
+- `use` holds what came in and went out, today and yesterday. `tally()` works it out from changes to `res`, so nothing else has to report to it.
 - Maps are in `LAND`. `wat` holds the water (1) and the planks across it (2), and old walls are nature of the kind `ruin`. `hard(i)` says what nothing can walk through, and `dry(x,z)` finds the nearest square that something can stand on, so use it for anything new that appears on the map.
 - `opts` is what this device remembers: the difficulty and map for the next new camp, and the tutorial. `lev` and `land` belong to the camp being played.
 - Bosses take turns in the order of `BOSS`, every fifth night, and a second joins in after day 20.
@@ -53,6 +65,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
 - Not tested on a real phone.
 - Playing together: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for everyone.
+- The sounds were chosen by name and by measuring them, not by ear.
+- Foremen, horses, mines and late upgrades are tested one by one, but the test player seldom gets that far.
 - The balance of bosses, maps, difficulty, mood and bad weather has only been tried by the test player.
 - The balance of raids that last into the day, and of paid repairs, has only been tried by the test player.
 - Difficulty numbers are in `T` at the top of `1data.js`.

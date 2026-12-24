@@ -33,15 +33,15 @@ await is('bell',()=>{setup();addB('bell',C-4,C+4);addB('turret',C+5,C);const f=h
 // trades get dearer with use and recover overnight
 await is('trading',()=>{setup();const t=addB('trader',C+5,C),f=[];for(let i=0;i<3;i++){const w=res.food;CMD.deal(t,0);f.push(w-res.food)}dawn();const q=price(0).food;CMD.deal(t,99);CMD.deal(t,'0');return[...f,q]},[20,26,32,32]);
 // research from a building, with the reason when it can't start
-await is('ring tech',()=>{setup();const f=addB('farm',C+5,C+3),k=()=>ringB(f).l.find(x=>x.a=='tekcompost');const a=k().d;addB('hut',C-6,C);const ok=!k().lk;ringDo(f,'tekirrigate');const no=rs;ringDo(f,'tekcompost');return[a,ok,no,rs.k]},['Build a research hut first',true,null,'compost']);
+await is('ring tech',()=>{setup();const f=addB('farm',C+5,C+3),k=()=>ringB(f).l.find(x=>x.a=='tekcompost');const a=k().d;addB('hut',C-6,C);const ok=!k().lk;ringDo(f,'tekirrigate');const no=rs.length;ringDo(f,'tekcompost');return[a,ok,no,rs[0].k]},['Build a research hut first',true,0,'compost']);
 // sliders: real drags, only from those resting, best suited first
 await ev(()=>{setup();addB('hut',C-6,C);for(let i=0;i<5;i++)hire('rest');ppl[3].trait='green';ppl[0].dj='scout';sheet({k:'people'})});
 const slide=async(j,n)=>{await p.locator(`[data-staff=${j}]`).fill(''+n)};await slide('farmer',1);await is('best farmer',()=>ppl.map(p=>p.dj),['scout','rest','rest','farmer','rest']);await slide('gatherer',5);await is('only the resting',()=>ppl.map(p=>p.dj),['scout','gatherer','gatherer','farmer','gatherer']);assert.equal(await p.textContent('#idle'),'0');await slide('gatherer',1);await is('freed',()=>ppl.filter(p=>p.dj=='rest').length,2);
 await p.click('[data-a=shiftn]');await slide('patrol',2);await is('night shift',()=>ppl.filter(p=>p.nj=='patrol').length,2);
 await p.click('[data-a=squads]');await p.locator('[data-a^=nsq]').first().click();await is('next squad',()=>ppl.filter(p=>p.sq==1).length,1);await p.click('[data-a=sqg1]');const g=await ev(()=>scr(C+3.5,0,C+5.5));await p.mouse.click(g[0],g[1]);await is('guard by tapping',()=>[squads[1].o,Math.floor(squads[1].x-C),aimSq],['guard',3,null]);
-await ev(()=>{const m=P;sheet({k:'tech',tab:'Food'})});await p.click('[data-a=sel1]');assert.match(await p.textContent('.td'),/Animal pens[\s\S]*Locked/);await p.click('[data-a=sel0]');await p.click('[data-a=res0]');await is('tech tree',()=>rs.k,'compost');
+await ev(()=>{const m=P;sheet({k:'tech',tab:'Food'})});await p.click('[data-a=sel1]');assert.match(await p.textContent('.td'),/Animal pens[\s\S]*Locked/);await p.click('[data-a=sel0]');await p.click('[data-a=res0]');await is('tech tree',()=>rs[0].k,'compost');
 await ev(()=>sheet({k:'you'}));await p.click('[data-a=slotboots]');await p.click('[data-a=gearboots]');await is('equipment',()=>gear.boots,1);
 // it all survives a save, and camps from before squads still load
 await is('saved',()=>{setup();const n=zones.find(q=>q.k=='nest'),q=hire('patrol');q.sq=2;CMD.squad(1,'attack',n);CMD.squad(0,'guard',50,51);glut[2]=3;weary=1;save();reset(getSave());return[squads.map(s=>s.o).join(),squads[1].q===zones.find(q=>q.k=='nest'),squads[0].x,ppl[0].sq,glut[2],weary]},['guard,attack,patrol',true,50,2,3,1]);
-await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];reset(d);run(1);return[squads.length,glut.length,weary]},[3,7,0]);
+await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];reset(d);run(1);return[squads.length,glut.length,weary]},[3,11,0]);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

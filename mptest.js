@@ -25,7 +25,7 @@ await H(()=>{const q=net.links[0].q;for(let a=-1;a<2;a++)addNat((q.x|0)+a,(q.z|0
 await J(()=>{P.x=C+2.5;P.z=C+5.5});await g.waitForTimeout(900);await g.click('#bBuild');await g.click('[data-t=turret]');const spot=await J(()=>{const e=scr(C+1.5,0,C+3.5);return e});await g.mouse.click(spot[0],spot[1]);await until(h,()=>blds.some(b=>b.t=='turret'));await g.click('#btabs [data-t=""]');
 await H(()=>{const t=blds.find(b=>b.t=='turret');t.con=0;const k=addB('hut',C-5,C);k.con=0});await until(g,()=>blds.length==2&&blds.every(b=>!b.con));
 await J(()=>openRing({b:blds.find(b=>b.t=='turret')}));for(let i=0;i<2;i++)await g.click('#ring [data-a=wepxbow]');await until(g,()=>blds.some(b=>b.w=='xbow'));
-await J(()=>sheet({k:'tech',tab:'Food'}));await g.click('[data-a=res0]');await until(h,()=>rs&&rs.k=='compost');
+await J(()=>sheet({k:'tech',tab:'Food'}));await g.click('[data-a=res0]');await until(h,()=>rs.length&&rs[0].k=='compost');
 await J(()=>sheet({k:'you'}));await g.click('[data-a=gearweapon]');await until(g,()=>gear.weapon==1);assert.deepEqual(await H(()=>[gear.weapon,net.links[0].q.gear.weapon]),[0,1]);
 await J(()=>sheet({k:'people'}));await g.selectOption('select[data-s=n]','gunner');await until(h,()=>ppl[0].nj=='gunner');await until(g,()=>ppl[0].nj=='gunner');await J(()=>open_(null));
 // a guest's sliders, squad orders and bell reach the host, and the results come back
@@ -36,6 +36,8 @@ const w0=await H(()=>wat.join(''));assert(w0.includes('1'));assert.equal(await J
 await H(()=>{newQuest('kill');ppl[0].mo=33});await until(g,()=>quest&&quest.k=='kill'&&ppl[0].mo==33);await J(()=>cmd('noquest'));await until(h,()=>!quest);await until(g,()=>!quest);
 await H(()=>{for(const z of zs)z.dead=2;sweep();clearEvent();hurtP(net.links[0].q,1e4);const q=net.links[0].q;P.x=q.x+1;P.z=q.z});await until(g,()=>P.out>0);const fell=await H(()=>net.links[0].q.x);await until(g,()=>!(P.out>0));assert(Math.abs(await J(()=>P.x)-fell)<.5,'back up where they fell');assert.equal(await H(()=>net.links[0].q.role),'medic');
 await H(()=>learn('stone'));await same('building');
+// a guest puts down a whole outpost, and sees two techs at once and the day's use
+await H(()=>{tech.add('blueprint');rs=[{k:'stone',t:1,T:900},{k:'barb',t:1,T:900}];const x=C+16;for(const n of [...nat])if(n&&hyp(n.x-x,n.z-C)<7)rmNat(n);for(let i=0;i<N*N;i++)if(hyp(i%N-x,(i/N|0)-C)<7)wat[i]=0;reveal(x,C,8)});await until(g,()=>has('blueprint')&&rs.length==2&&!nat[idx(C+16,C)]);await J(()=>cmd('plan','post',C+16,C));await until(g,()=>blds.some(b=>b.t=='depot'&&b.x==C+16));await until(g,()=>use[0].wood&&use[0].wood[1]>0);await J(()=>cmd('plan','__proto__',C-9,C));await H(()=>{rs=[]});await until(g,()=>!rs.length);await same('outpost');
 // nonsense, cheats and HTML from the other side do nothing
 const before=await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length]));await J(()=>{for(const m of[{c:'build',a:['mortar',C+6,C+6]},{c:'build',a:['constructor',1,1]},{c:'build',a:['wall','x',null]},{c:'job',a:[{r:ppl[0].nid},'d','smith']},{c:'job',a:[{r:ppl[0].nid},'d','<b>']},{c:'job',a:[{r:99999},'d','rest']},{c:'toString',a:[]},{c:'ring',a:[{r:1},'nope']},{c:'deal',a:[{r:blds[0].nid},0]},{m:['a',null]},{m:[1e999,0,0,0,0]},null,5])send(m);net.conn.send('{bad')});await g.waitForTimeout(400);
 assert.equal(await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length])),before);assert.equal(await J(()=>parse('{"a":"<img src=x onerror=1>\\"it\'s"}').a),"img src=x onerror=1it's");
