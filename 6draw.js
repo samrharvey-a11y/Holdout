@@ -82,7 +82,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();richDraw(p2);R.render(S,cam);overlay(dt);ringAt()}
 function size(){R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);OP=Math.min(devicePixelRatio,2);oc.width=innerWidth*OP;oc.height=innerHeight*OP;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
 const mctx=$('mini').getContext('2d');let lt=0,ut=0,mt=0,slow=0,fr=0,mg=-1,hqSlow=0;
-function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;/* menus pause the game, unless a friend is playing too */
+function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(panel=='pStart'){home(dt);netTick();return requestAnimationFrame(loop)}/* menus pause the game, unless a friend is playing too */
  chase();const go=!panel||net.on;if(net.role=='guest')guestStep(dt);else for(let i=0;i<gspeed&&go;i++)step(dt*(mode&&!net.on?.3:1));netTick();if(sayT>0&&go){sayT-=dt;if(sayT<=0)$('msg').textContent=''}draw(dt);
  /* if a phone struggles, drop sharpness first, then shadows */
  if(!panel&&raw<.3){slow+=raw;if(++fr==120){const a=slow/fr;if(a>.03){if(hq&&!hqSlow++);else if(hq){setHQ(opts.hq=false);keep();hqSlow=0;note('High quality was slowing the game down, so it\'s off. You can turn it back on in Menu.',7)}else if(PR>1.2){PR=Math.max(1,PR*.72);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;VM.needsUpdate=gMat.needsUpdate=true}}else hqSlow=0;fr=slow=0}}

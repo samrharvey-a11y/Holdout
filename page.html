@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Holdout - rough draft</title>
+<title>Holdout</title>
+<meta name="theme-color" content="#12162c">
+<link rel="icon" href="data:image/png;base64,/*ICON*/">
+<link rel="apple-touch-icon" href="data:image/png;base64,/*ICON*/">
 <style>
 :root{--ink:#f3ead6;--dim:#b9b196;--bg:#20261cee;--card:#2f3828;--line:#4a5340;--fire:#f08a3c;--ok:#a5c667;--bad:#ff8a70}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -111,6 +114,12 @@ input{user-select:text;-webkit-user-select:text}#jname,#hname{width:130px}#jcode
 #hbar{display:none;position:fixed;z-index:3;left:0;right:0;bottom:0;background:#241c22ee;border-top:1px solid #6b3f55;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.horde #hbar{display:block}.horde #dock,.horde #bBell,.horde #qchip,.horde #rchip,.horde #stats{display:none!important}#hbar>*{max-width:680px;margin-inline:auto}#hbar p{margin-block:5px;font-size:13px;color:var(--dim);min-height:1.4em}.hh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}.hh b{font-size:18px;color:#e79ad0}.hh button{min-height:40px;padding:3px 10px;font-size:13px}.hh button.on{background:#4a2d42;border-color:#c97fd0;box-shadow:none}.hk{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.hk button{flex:1 0 76px;padding:5px 3px;font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:2px}.hk .ic{width:28px;height:28px}.hk small{color:#e79ad0;font-weight:700}
 @media(max-width:600px){.why #side button{display:none!important}}
 #gchip,#dchip{border-color:var(--fire)!important}#bView.on{border-color:var(--ok)}
+/* the home screen */
+#pStart{background:#3b4a2c;display:block;overflow:hidden}#scene,#logo{position:absolute;top:0;left:0;image-rendering:pixelated}#pStart h1{margin:0}
+#pStart .box{position:absolute;left:0;right:0;top:calc(var(--g,46%) + env(safe-area-inset-top));bottom:0;max-height:none;width:min(420px,100%);margin:auto;background:none;border:0;padding:4px 16px calc(12px + env(safe-area-inset-bottom))}#pStart.side .box{left:auto;right:0;width:46%;padding-right:calc(14px + env(safe-area-inset-right))}
+#starts>button,.pair button,#conts button{border-radius:4px;border:0;box-shadow:inset 0 3px #ffffff22,inset 0 -4px #0005,0 0 0 3px #1b140f;margin:3px 0 11px!important;background:#46543a;font-weight:700}#starts>.main{background:var(--fire)}.pair{display:flex;gap:12px}.pair button{flex:1;min-height:48px}#conts{gap:0 12px}
+#newbox,#joinbox,#helptext,#setbox{background:#20261cf2;box-shadow:0 0 0 3px #1b140f;border-radius:4px;padding:12px!important;margin:3px 0 14px}#setbox{display:none}#pStart[data-s=set] #setbox{display:block}#pStart[data-s=set] #bSet,#pStart[data-s=new] #bNew,#pStart[data-s=join] #bShowJoin,#pStart[data-s=help] #bHelp{box-shadow:inset 0 3px #ffffff22,inset 0 -4px #0005,0 0 0 3px var(--fire)}#jmsg:not(:empty){background:#20261cf2;padding:8px 12px}
+.file{position:relative;cursor:pointer;background:#363f2e;border:1px solid var(--line);border-radius:8px;padding:6px 14px}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:2px solid var(--fire)}
 /*ICONS*/
 </style>
 </head>
@@ -126,7 +135,7 @@ input{user-select:text;-webkit-user-select:text}#jname,#hname{width:130px}#jcode
 <div id="hbar"></div>
 <div id="tools"><p id="tip"></p><div id="btabs"></div><div id="toolrow"></div></div>
 <div class="panel" id="sheet" style="display:none"><div class="box"><header><h2 id="sh"></h2><button id="sclose" class="main">Close</button></header><div class="scroll" id="sbody"></div></div></div>
-<div class="panel" id="pStart"><div class="box"><header><h2>Holdout</h2></header><div id="starts"><button class="main" id="cont" style="display:none"></button><div id="conts"></div><button id="bNew">New camp</button><div id="newbox"><div class="picks"></div><button class="main" id="fresh">Start</button></div><button id="bShowJoin">Join a friend</button><div id="joinbox"><div class="row"><input id="jcode" maxlength="8" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters"><input id="jname" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="bJoin" class="main">Join</button></div></div><p id="jmsg" role="status"></p><button id="bHelp">How to play</button><div id="helptext"></div></div></div></div>
+<div class="panel" id="pStart"><canvas id="scene" aria-hidden="true"></canvas><h1><canvas id="logo" width="83" height="24" role="img" aria-label="Holdout"></canvas></h1><div class="box"><div id="starts"><button class="main" id="cont" style="display:none"></button><div id="conts"></div><button id="bNew">New camp</button><div id="newbox"><div class="picks"></div><button class="main" id="fresh">Start</button></div><button id="bShowJoin">Join a friend</button><div id="joinbox"><div class="row"><input id="jcode" maxlength="8" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters"><input id="jname" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="bJoin" class="main">Join</button></div></div><p id="jmsg" role="status"></p><div class="pair"><button id="bHelp">How to play</button><button id="bSet">Settings</button></div><div id="helptext"></div><div id="setbox"></div></div></div></div>
 <div class="panel" id="pEnd" style="display:none"><div class="box"><h2 id="eh"></h2><p id="et"></p><p id="ew">The host chooses what happens next.</p><div class="picks"></div><div class="row"><button class="main" id="retry">Try that night again</button><button class="main" id="endless">Keep going</button><button class="main" id="next" style="display:none">Carry on</button><button class="main" id="redo" style="display:none">Start this chapter again</button><button id="share" style="display:none">Copy my score</button><button id="again">Start from day 1</button></div></div></div>
 <script>/*THREE*/</script>
 <!-- PeerJS 1.5.5, copyright (c) 2015 Michelle Bu and Eric Zhang, MIT licence, https://github.com/peers/peerjs -->

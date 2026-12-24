@@ -109,6 +109,7 @@ function join(code){setName($('jname').value);code=code.toUpperCase().replace(/[
  pr.on('open',()=>{const c=net.conn=pr.connect('holdout-'+code,{reliable:true,metadata:{build:BUILD,key:myKey,name:net.name}});
   c.on('data',s=>{if(net.peer!==pr||typeof s!='string')return;const m=parse(s);if(m.no)return fail({build:'You have different versions of the game. Refresh the page, or use the same file as the host.',full:'That camp is full.'}[m.no]||'That camp is closed.');clearTimeout(net.wait);fromHost(m)});
   c.on('close',()=>fail('The connection to the host\'s game has gone.'))})}
+const NEWER=()=>native?'Update the app on both devices.':'Both refresh the page.';
 function netDo(a){if(a=='open')return sheet({k:'friend'});if(a=='host'){setName($('hname').value);return hostGame()}if(a=='again')return join(net.code);if(a=='leave')return location.reload();
  if(a=='stop'){for(const l of[...net.links])drop(l);closePeer();net.role=null;net.code='';net.msg='';render()}}
 $('bJoin').onclick=()=>join($('jcode').value);$('jcode').onkeydown=e=>{if(e.key=='Enter')$('bJoin').click()};

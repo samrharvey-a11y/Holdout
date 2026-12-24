@@ -25,6 +25,7 @@ Object.assign(VIEWS,{
 /* two games, side by side. Only the host can link them */
 const linkBox=()=>{if(net.role=='guest')return'';const r=gs.r;return`<h3>A friend next door</h3>`+(net.far?line('tick','Linked. Each camp runs by itself, so you can pause without stopping them.')+btn('x:unlink','Stop being neighbours'):r.gone||r.live||!r.pact?`<p class="note">A friend starts their own Rival camps game, and you become each other's neighbours. Other friends can still join either camp.</p>`+(net.code?`<p>Your code</p><div class="code small">${net.code}</div><div class="row"><input id="lcode" maxlength="8" placeholder="Their code" aria-label="Their room code" autocomplete="off" autocapitalize="characters"><button data-a="x:link" class="main">Link</button></div>`:btn('net:open',ic('people')+' Get a room code first'))+`<p role="status" class="note">${net.code?net.msg:''}</p>`:'')};
 const XTRA={
+ backup(){saveNow();backup()},home(){if(!view.hm){view.hm=1;return render()}goHome()},
  hq(){opts.hq=!opts.hq;keep();setHQ(opts.hq);render()},
  redo(){if(!view.sure){view.sure=1;return render()}cmd('redo');open_(null)},
  mpick(i){view.n=+i;if(gs.m==CH.length-1)view.go.length=Math.min(view.go.length,seats(view.n==1));render()},say(i){const k=gs.sc&&gs.sc.k;cmd('answer',+i);if(net.role=='guest')return open_(null);if(!gs.sc&&view){view.r=k;render()}},mgo(i){const l=view.go,j=l.indexOf(+i);j<0?l.push(+i):l.splice(j,1);render()},

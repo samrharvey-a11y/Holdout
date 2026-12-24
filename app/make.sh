@@ -1,0 +1,19 @@
+#!/bin/sh
+# Turns ../index.html into an Android project in app/android, made fresh each time, so change this script and never that folder.
+# Needs Node 22+ and ImageMagick. Then: cd android && ./gradlew assembleDebug (needs Java 21 and the Android SDK)
+set -eu
+cd "$(dirname "$0")"
+npm ci --no-audit --no-fund
+rm -rf android www && mkdir www && cp ../index.html www/
+npx cap add android
+res=android/app/src/main/res
+# launcher icons, kept blocky. The art fills the middle, so Android can crop it to any shape
+for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+  n=${d%%:*}; r=${d#*:}; small=${r%%:*}; big=${r##*:}
+  for f in ic_launcher ic_launcher_round; do convert icon.png -filter point -resize "${small}x$small" "$res/mipmap-$n/$f.png"; done
+  convert icon.png -filter point -resize "${big}x$big" "$res/mipmap-$n/ic_launcher_foreground.png"
+done
+# the picture shown while the app opens
+find $res -name 'splash.png' | while read -r f; do s=$(identify -format '%wx%h' "$f"); convert -size "$s" xc:'#12162c' "$f"; done
+# each build needs a higher number than the last, or phones and Google Play refuse it
+sed -i "s/versionCode 1$/versionCode ${BUILD_NUMBER:-1}/;s/versionName \"1.0\"/versionName \"0.${BUILD_NUMBER:-1}\"/" android/app/build.gradle

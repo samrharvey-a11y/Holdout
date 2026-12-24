@@ -8,6 +8,16 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `npm i playwright` once, then `node testplayer.js 2 14` plays 2 games up to day 14 and prints a line for each day. The scripts expect Chrome at `/usr/bin/google-chrome`, so change `executablePath` for your computer.
 - Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays four players and more in separate browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node camptest.js` checks routes, foremen, scouts, mines, carts, huts, outposts, hardcore, daily use, sounds and tapping the ground. `node worldtest.js` checks maps, difficulty, bosses, roles, mood, weather, requests, survivor gear and the tutorial. `node rulestest.js` checks towers, repairs, squads, raids, the bell and trading. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
 
+- `node hometest.js` checks the home screen, backups and the app's saves, using a stand-in for the phone's storage.
+
+## The Android app
+
+- The app is this same game in a wrapper called Capacitor. `app/make.sh` makes the Android project in `app/android`. That folder is thrown away each time, so change the script and not the folder.
+- GitHub builds it after every push that changes the game: Actions, then Android app, then the newest run, then `holdout-test` under Artifacts. It also opens the app on a pretend phone (`app/tryit.sh`) and keeps pictures.
+- It's a test build, signed with a throwaway key. GitHub drops the key if there's no build for a week. The next build then won't install over the old one, so make a backup, remove the old app, and install again. Google Play needs a real signing key. Never put that key in this repo.
+- The app's id is `game.holdout.camp`. It can be changed freely until the first upload to Google Play, and never after that.
+- Players need the same version to play together, app or web.
+
 ## Files
 
 | File | What's in it |
@@ -27,6 +37,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
 | `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
+| `8home.js` | The home screen: pixel art drawn from rows of letters, and its settings |
+| `8keep.js` | Backups, saving to a file in the app, Android's back button |
+| `app/` | The Android app. `icon.png` is the icon for the app and the web page |
 | `page.html` | Page and styles |
 | `7net.js` | Playing with friends |
 | `three.min.js` | three.js r128 |
@@ -91,7 +104,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Nothing stops a friend changing their own game to cheat, but what one message can give or take is capped.
 - Migration, the horde player's points, the daily rules and the last night are tested for working, not for being fair.
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
-- Not tested on a real phone, and High quality hasn't been timed on a real graphics card.
+- The app has only been opened on an emulated phone. Not tested on a real phone, and High quality hasn't been timed on a real graphics card.
 - Playing together: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for everyone.
 - The sounds were chosen by name and by measuring them, not by ear.
 - Foremen, horses, mines and late upgrades are tested one by one, but the test player seldom gets that far.
