@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const p=await b.newPage({viewport:{width:390,height:800},hasTouch:true});let n=0;p.on('pageerror',e=>{process.exitCode=1;n++<4&&console.log('ERR',e.stack.slice(0,500))});
-await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#fresh');const ev=f=>p.evaluate(f);
+await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#bNew');await p.tap('#fresh');const ev=f=>p.evaluate(f);
 // real touch: build mode placement
 await p.tap('#bBuild');await p.waitForTimeout(100);await p.tap('[data-t=turret]');const q=await ev(()=>{for(let x=C+1;x<C+5;x++)for(let z=C+2;z<C+6;z++)if(nat[idx(x,z)])rmNat(nat[idx(x,z)]);return scr(C+2.5,0,C+3.5)});await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(200);console.log('touch build',await ev(()=>blds.map(b=>b.t+b.con.toFixed(1))+' tip:'+$('tip').textContent));assert.equal(await ev(()=>blds.filter(b=>b.t=='turret').length),1,'bow stand placed');await p.tap('[data-t=""]');
 await ev(()=>{const r=recruit();r.x=C+2;r.z=C+3});await p.waitForTimeout(1800);const s=await ev(()=>{const c=ppl[0].g.position;return scr(c.x,.7,c.z)});await p.touchscreen.tap(s[0],s[1]);await p.waitForTimeout(150);console.log('tap person',await ev(()=>$('ring').textContent));await p.tap('#ring [data-a=jobd]');assert.equal(await ev(()=>$('sh').textContent==ppl[0].name),true,'person sheet');await p.tap('[data-a=setdfarmer]');assert.equal(await ev(()=>ppl[0].dj),'farmer');await p.tap('#sclose');

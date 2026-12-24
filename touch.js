@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 const p=await b.newPage({viewport:{width:390,height:800},hasTouch:true});p.on('pageerror',e=>{process.exitCode=1;console.log('ERR',e.stack.slice(0,500))});
-await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#fresh');const ev=f=>p.evaluate(f);await p.waitForTimeout(600);
+await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#bNew');await p.tap('#fresh');const ev=f=>p.evaluate(f);await p.waitForTimeout(600);
 await p.tap('#bBuild');await p.waitForTimeout(150);await p.tap('[data-t=turret]');await p.waitForTimeout(150);const q=await ev(()=>{for(let x=C-3;x<C+4;x++)for(let z=C+2;z<C+7;z++)if(nat[idx(x,z)])rmNat(nat[idx(x,z)]);res.wood=99;return scr(C+2.5,0,C+3.5)});console.log(q);await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(400);console.log('placed:',await ev(()=>blds.map(b=>b.t+b.x+','+b.z)+' tip: '+$('tip').textContent));
 assert.equal(await ev(()=>blds.filter(b=>b.t=='turret').length),1,'bow stand placed');
 await p.tap('[data-t=wall]');const w=await ev(()=>[scr(C-2.5,0,C+5.5),scr(C+.5,0,C+5.5)]);await p.mouse.move(w[0][0],w[0][1]);await p.mouse.down();for(let i=0;i<=12;i++)await p.mouse.move(w[0][0]+(w[1][0]-w[0][0])*i/12,w[0][1]);await p.mouse.up();console.log('dragged walls:',await ev(()=>blds.filter(b=>b.t=='wall').length));

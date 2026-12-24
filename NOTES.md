@@ -16,6 +16,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `2mesh.js` | 3D shapes. Each object is baked into one mesh to keep draw calls low |
 | `3world.js` | Map, fog of war, pathfinding, zones, saving |
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
+| `4story.js` | Ways to play, rescue, dawn choices, friendships, noise, the fallen, the dog, Migration, the horde player |
+| `5view.js` | What's wrong, the evening report, packing, map views, pings, the horde player's buttons |
 | `5ui.js` | Panels, tap rings, god mode, build mode, touch and keyboard |
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
 | `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
@@ -60,8 +62,19 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Clearing all three nests wins, then endless.
 - Look: low-poly blocks, dark olive panels, orange accent.
 
+- `gs` holds everything about the way this camp is played (mode, length, last night, the dead, this morning's choice, Migration and horde state). It saves and reaches friends whole. Each mode has its own save.
+- `node modetest.js` checks all of `4story.js` and `5view.js`.
+- `wrongs()` is the one list of problems, for both the What's wrong button and the evening report.
+- The report only says what `know()` allows: 2 = a scout was outside the camp that day, 1 = the dog or the first two days, 0 = nothing.
+- `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one.
+- The daily uses `fixed(name,fn)`, which swaps `rand` for a seeded one. Anything that must match for everyone has to use `rnd` or `pickR` inside it.
+- Old jobs (smith, researcher, engineer) turn into the new ones through `OLDJOB` when a save loads.
+- A horde player can only send `horde`, `side` and `ping`. If nobody is left in the camp, they go back to it.
+- Buttons with `data-a="x:..."` are all handled by `xDo()`.
+
 ## Known gaps
 
+- Migration, the horde player's points, the daily rules and the last night are tested for working, not for being fair.
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
 - Not tested on a real phone.
 - Playing together: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for everyone.
@@ -73,4 +86,5 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
+- A campaign, and rival camps.
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

@@ -5,7 +5,7 @@ try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pag
 const is=async(n,f,want=true)=>{let a;try{a=await ev(f)}catch(e){a=e.message.slice(0,300)}if(JSON.stringify(a)!=JSON.stringify(want)){bad++;console.log('FAIL',n,JSON.stringify(a),'want',JSON.stringify(want))}};
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(300);
 // the tutorial shows after starting, moves on, skips and turns off, and remembers
-assert.equal(await p.isVisible('#tut'),false);await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForSelector('#tut b');
+assert.equal(await p.isVisible('#tut'),false);await p.click('#bNew');await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForSelector('#tut b');
 await is('choices',()=>[lev,land,wat.includes(1),opts.tut],[2,'river',true,0]);await ev(()=>{P.x=C+4;P.z=C+4});await p.waitForFunction(()=>opts.tut==1);await p.click('[data-tut=skip]');assert.match(await p.textContent('#tut'),/Place a bow stand|Unload/);
 await p.click('[data-tut=off]');assert.equal(await p.isVisible('#tut'),false);await is('remembered',()=>JSON.parse(localStorage.getItem('holdout-opts')).tips,false);
 await p.click('#bMenu');await p.click('[data-a=tut]');await p.waitForSelector('#tut b');await is('restarted',()=>opts.tips);await ev(()=>{opts.tips=false});
@@ -17,7 +17,7 @@ for(const l of['forest','river','town','island'])await is('map '+l,`(()=>{let ou
 await is('old saves',()=>{setup();const d=getSave();for(const k of['lev','land','wat','nwx','chill','quest','role'])delete d[k];delete d.gear.bow;for(const p of d.p)delete p.mo;reset(d);run(1);return[lev,land,gear.bow,wat.includes(1)]},[1,'forest',0,false]);
 await is('island crossings',()=>{setup('island');const t=wat.filter(x=>x==2).length;addB('turret',C+5,C);return[t>15,/water/.test(whyNot('wall',wat.indexOf(1)%N,wat.indexOf(1)/N|0))||!seen[wat.indexOf(1)]]},[true,true]);
 await is('ruins',()=>{setup('town');addNat(C+5,C+2,'ruin',10);const n=nat[idx(C+5,C+2)];dig(n,P.bag,30);return[P.bag.stone,nat.filter(n=>n&&n.k=='ruin').length>150,nat.filter(n=>n&&n.k=='wood').length<250]},[1,true,true]);
-await is('difficulty',()=>[0,1,2].map(d=>{setup('forest',d);day=5;const z=addZ('boss',C+20,C),w=addZ('walk',C+20,C);return[+(attack()/T.zCount(5)).toFixed(2),+(z.max/T.zHp(5)/11).toFixed(2),+(w.dmg/8/1.075).toFixed(2)]}),[[.7,.56,.75],[1,1,1],[1.35,1.32,1.2]]);
+await is('difficulty',()=>[0,1,2].map(d=>{setup('forest',d);day=5;const z=addZ('boss',C+20,C),w=addZ('walk',C+20,C);return[+(attack()/noise().f/T.zCount(5)).toFixed(2),+(z.max/T.zHp(5)/11).toFixed(2),+(w.dmg/8/1.075).toFixed(2)]}),[[.7,.56,.75],[1,1,1],[1.35,1.32,1.2]]);
 // bosses take turns
 await is('boss turns',()=>[4,5,10,15,20,25,30].map(d=>bosses(d).join('+')),['','boss','ram','caller','douse','boss+ram','ram+caller']);
 await is('wallbreaker',()=>{const hit=k=>{setup();for(let i=-9;i<10;i++)for(const[x,z]of[[9,i],[-9,i],[i,9],[i,-9]])if(!G[idx(C+x,C+z)])addB('wall',C+x,C+z);for(const b of blds)b.hp=1e4;nite();const z=addZ(k,C+11,C+.5);z.dmg=10;P.x=C-5;run(8);return blds.reduce((s,b)=>s+1e4-b.hp,0)};const a=hit('ram'),c=hit('walk');return a>=c*3&&c>0||[a,c]});

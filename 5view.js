@@ -1,0 +1,116 @@
+/* ================= screens and prompts that go with the plan for tonight =================
+   buttons here use data-a="x:what:details", and xDo() does them all */
+/* what to show, so day one isn't full of things you can't use yet */
+const known=k=>k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
+const jobOn=j=>(!JOBS[j].need||has(JOBS[j].need))&&(j=='crafter'?blds.some(b=>b.t=='hut'||b.t=='smelter'):j=='transporter'?has('carts')||cnt('shed')>0:j=='medic'?has('clinic')||ppl.length>4:true);
+const showB=t=>(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mast'&&(gs.gm=='trek'||gs.last));
+const bitten=p=>p.bit&&(day>=p.bit||cnt('clinic')>0);
+const someone=(s,j,n)=>ppl.some(p=>p[s+'j']=='rest')?`x:staff:${s}:${j}:${n}`:'x:sheet:people';
+
+/* ---- what's wrong: everything that needs doing, worst first. n = how bad, a = the button that sorts it out ---- */
+function wrongs(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x}:${o.z}`,any=t=>blds.some(b=>b.t==t),on=(s,j)=>ppl.filter(p=>p[s+'j']==j).length,need=eat(),name=p=>p.name;
+ const dn=ppl.filter(p=>p.down);if(dn.length)add(100,'medic',name(dn[0])+' is down and needs help','Show me',at(dn[0]));
+ if(!night&&raiders){const z=nearest(zs,{x:C,z:C},99,z=>!z.dead&&z.goal=='fire');if(z)add(95,'walk','Raiders are still in the area','Show me',at(z))}
+ const bi=ppl.find(bitten);if(bi)add(90,'back',`${bi.name} has been bitten`+(day>=bi.bit?' and turns tonight':''),'Decide','x:who:'+bi.nid);
+ if(gs.gm=='trek'&&gs.due-day<2&&!night)add(day>=gs.due?92:60,'horse',day>=gs.due?'The huge horde arrives tonight':'The huge horde arrives tomorrow night','Pack up','x:pack');
+ if(lastNight())add(50,'radio','Tonight is the last night','See report','x:sheet:dusk');
+ const st=stands(),em=st-on('n','gunner')-bodies().length;if(!any('turret'))add(85,'turret','There\'s no bow stand','Build one','x:build:turret');else if(em>0&&ppl.length)add(45+em*3,'gunner',plural(em,'stand')+' will be empty tonight','Fill','x:gunners');
+ if(!any('farm'))add(75,'farm','Nothing is growing','Build a farm','x:build:farm');else if(res.food<need){const w=farmers(),n=on('d','farmer');n<w?add(80,'food',`Tomorrow needs ${need} food and you have ${res.food}`,'Add a farmer',someone('d','farmer',n+1)):add(72,'food',`Tomorrow needs ${need} food and you have ${res.food}`,'Build a farm','x:build:farm')}
+ if(!any('shelter')&&ppl.length<CAMP[camp].cap)add(70,'shelter','There\'s nowhere for anyone to sleep','Build a shelter','x:build:shelter');else if(ppl.length&&ppl.length>=beds()&&ppl.length<CAMP[camp].cap&&!blds.some(b=>b.t=='shelter'&&b.con))add(30,'shelter','Every bed is taken, so nobody new can join','Build a shelter','x:build:shelter');
+ const up=nextCamp();if(up&&ppl.length>=CAMP[camp].cap)add(can(up.c)?42:18,'upgrade','The camp is full. A bigger fire takes '+cost(up.c),'Campfire','x:fire');
+ const id=ppl.filter(p=>p.dj=='rest'&&p.nj=='rest');if(id.length)add(65,'rest',id.length==1?id[0].name+' has no job':id.length+' people have no job','Give jobs','x:suggest');
+ if(BAD[nwx]&&(nwx!='cold'||res.wood<coldWood()))add(nwx=='cold'?55:20,'wood',WX[nwx]+' tomorrow. '+BAD[nwx](),'Resources','x:sheet:use');
+ const hu=ppl.filter(p=>p.patient);if(hu.length&&!cnt('clinic')&&has('clinic'))add(48,'clinic',plural(hu.length,'person').replace('persons','people')+' hurt, with no infirmary','Build one','x:build:clinic');else if(hu.length&&cnt('clinic')&&!on('d','medic')&&!on('n','medic'))add(40,'medic',plural(hu.length,'person').replace('persons','people')+' hurt, with no medic','Add a medic',someone('d','medic',1));
+ const br=blds.filter(b=>!b.con&&!isWild(b)&&b.hp<maxHp(b)*.6);if(br.length&&!on('d','builder')&&!on('n','builder'))add(35,'build',br.length+' badly damaged building'+(br.length>1?'s':''),ppl.length?'Add a builder':'Show me',ppl.length?someone('d','builder',1):at(br[0]));
+ if(day>1&&!any('hut'))add(38,'tech','No research hut, so no new tech','Build one','x:build:hut');else if(cnt('hut')&&!rs.length&&Object.keys(TREE).some(b=>TREE[b].some((t,i)=>!has(t[0])&&open1(b,i)&&can(t[3]))))add(37,'tech','The research hut has nothing to do','Choose','x:sheet:tech');
+ if(on('d','transporter')&&!any('shed'))add(33,'shed','Transporters have no cart shed','Build one','x:build:shed');
+ const fd=wildDepots().find(b=>sum(b.store)>=depCap(b));if(fd)add(28,'depot','A drop-off is full','Show me',at(fd));
+ const sq=ppl.find(stuck);if(sq)add(15,'mood',`${sq.name} and ${sq.foe} hate working together`,'Change','x:who:'+sq.nid);
+ if(has('carts')&&!wildDepots().length&&day>3)add(10,'scout','No drop-off in the wild. Quarries have the most','Map','x:sheet:map');
+ return l.sort((a,b)=>b.n-a.n)}
+let whyOn=false,whyHtml='';
+function drawWhy(){const l=(tutHtml&&day<2)||P.horde||night||panel=='pStart'?[]:wrongs().slice(0,3),h=!l.length?'':`<button data-a="x:why" class="top" aria-expanded="${whyOn}">${ic(whyOn?'info':l[0].i)}<span>${whyOn?'What\'s wrong?':l[0].t}</span>${l.length>1&&!whyOn?`<i class="badge">+${l.length-1}</i>`:''}</button>`+(whyOn?l.map(q=>`<button data-a="${q.a}">${ic(q.i)}<span>${q.t}</span><b>${q.b}</b></button>`).join(''):'');document.body.classList.toggle('why',whyOn&&l.length>0);if(h!=whyHtml){whyHtml=h;$('why').innerHTML=h}}
+$('why').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a.slice(2).split(':');if(a[0]=='why')whyOn=!whyOn;else xDo(...a);drawWhy()};
+
+/* ---- the evening report. How much it says about the raid depends on who's been out looking ---- */
+const line=(i,t,b,a,bad)=>`<div class="ln ${bad?'bad':''}">${ic(i)}<span>${t}</span>${b?`<button data-a="${a}">${b}</button>`:''}</div>`;
+function raidLine(){const k=know(),d=dirs().join(' and the '),sc=ppl.filter(p=>p.dj=='scout'&&!p.down&&!p.patient),big=lastNight()?'This is the last night, and it will be enormous. ':late()?'The huge horde is here. ':boss1().length?'Something huge is with them. ':'',ask=sc.length?'':'Send a scout',go=someone('d','scout',1);
+ if(!gs.ease)return line('night','Nothing is coming tonight.');
+ if(k==2){const t=spyText(),bs=hordePl()&&gs.h.q.length?[]:boss1(),r=risen().map(x=>gs.dead[x.slice(5)].n);return line('scout',cap1(t)+'.'+bs.map(b=>` A ${ZK[b].n}: ${ZK[b].b[0].toLowerCase()+ZK[b].b.slice(1)}.`).join('')+(r.length?` Your scout swears one of them is ${r.join(', and another is ')}.`:''),'','',1)}
+ if(k==1)return line(day<3?'walk':'dog',`${big}They're coming from the ${d}. ${day<3?'There won\'t be many yet.':dog.name+' can smell them, but can\'t count.'}`,ask,go,big);
+ return line('scout',big+(sc.length?`${sc[0].name} hasn't reported back yet. Scouts know more ${time<T.day-45?'later in the day':'when they\'ve been outside the camp today'}.`:'Nobody has been out to look, so you don\'t know how many there are or where from.'),ask,go,1)}
+const mixed=l=>{const r={};for(const x of l)r[x]=(r[x]||0)+1;return Object.keys(r).map(k=>plural(r[k],ZK[k].n.toLowerCase())).join(', ')};
+const memorial=()=>`<h3>Remembered</h3>`+([...gs.dead].reverse().map(d=>`<div class="ln">${ic(d.b==1?'grave':'back')}<span><b>${d.n}${d.k?` "${d.k}"`:''}</b>, ${TRAIT[d.t][0].toLowerCase()}. ${d.how}.${d.pal?' '+d.pal+'\'s closest friend.':''}<small>${d.b==1||cnt('grave')?'At rest':d.b==2?'Walking with the dead':'Never buried'}</small></span></div>`).join('')||'<p>Nobody yet. Long may it last.</p>');
+Object.assign(VIEWS,{
+ dusk(){const e=eat(),st=stands(),g=ppl.filter(p=>p.nj=='gunner'&&!p.patient).length,em=Math.max(0,st-g-bodies().length),hu=ppl.filter(p=>p.patient||p.down),q=noise(),f=res.food/e,rest=wrongs().filter(w=>!['gunner','food','farm','medic','clinic','radio'].includes(w.i)).slice(0,3);
+  return[night?'Night '+day:'Before night '+day,(night?'':raidLine())+
+   line('turret',!st?'You have no stands to shoot from.':em?`${plural(em,'stand')} of ${st} will be empty, even with you on one.`:`All ${st>1?st+' stands':'of your stands'} can be filled.`,!st?'Build one':em&&ppl.some(p=>p.nj=='rest')?'Fill them':'',!st?'x:build:turret':'x:gunners',!st||em)+
+   line('food',res.food<e?`Breakfast needs ${e} food and you have ${res.food}. Everyone will be slow tomorrow.`:`Enough food for ${f|0} breakfast${(f|0)==1?'':'s'}.`,res.food<e?'Farming':'',cnt('farm')?someone('d','farmer',ppl.filter(p=>p.dj=='farmer').length+1):'x:build:farm',res.food<e)+
+   line('medic',hu.length?`Hurt: ${hu.map(p=>p.name).join(', ')}.`:ppl.length?'Nobody is hurt.':'You\'re on your own.',hu.length&&!cnt('clinic')&&has('clinic')?'Infirmary':'','x:build:clinic',hu.length)+
+   (n=>line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
+   rest.map(w=>line(w.i,w.t,w.b,w.a,w.n>50)).join('')+
+   `<label class="hc"><input type="checkbox" data-opt="pop" ${opts.pop?'checked':''}>Open reports by themselves<small>This one each evening, and the choice some mornings.</small></label>`+(night||P.horde?'':`<div class="row">${time<T.day-T.dusk?btn('x:night','Skip to dusk','','1','main'):''}</div>`)]},
+ card(){return['This morning',gs.choice?`<p>Pick one. The others are gone by tonight.</p><div class="cards">${gs.choice.map((c,i)=>{const K=CARD[c.k],no=K.no&&K.no(c.w);return`<button data-a="x:card:${i}" ${no?'disabled':''}>${ic(K.i)}<b>${K.n}</b><span>${K.d(c.w)}</span>${no?`<small class="no">${no}</small>`:''}</button>`}).join('')}</div>`:'<p>Already decided.</p>']},
+ dead(){return['People you\'ve lost',memorial()]},
+ trek(){const last=gs.stop>=gs.stops,go=ppl.filter(p=>!view.lv.includes(p.nid)),cp=packCap(go),kb=kits(),us=packUse(view.g,go,kb.filter(b=>view.kt.includes(idx(b.x,b.z)))),no=!rested()?`Everyone needs rest. You can leave on day ${gs.came+2}`:night?'Not in the dark':us>cp?'Too much to carry':'';
+  return[last?'The road to the coast':`Leaving stop ${gs.stop} of ${gs.stops}`,`<p>${day>=gs.due?'<b class="no">The huge horde arrives tonight.</b>':`The huge horde arrives on night ${gs.due}.`} ${last?'The sea is one journey away.':'What you can\'t carry is left behind. Tech and your campfire level come with you.'}</p><div class="load ${us>cp?'over':''}"><i style="width:${Math.min(100,100*us/cp)}%"></i><b>${us} of ${cp} carried</b></div>`+
+   (last?'':RK.filter(k=>res[k]).map(k=>`<label class="vol">${cap1(k)} <span><input type="range" min="0" max="${res[k]}" value="${view.g[k]||0}" data-pack="${k}" aria-label="${cap1(k)} to take"><b>${view.g[k]||0}</b></span></label>`).join('')+`<p class="note">You'll eat ${roadFood(go)} food on the way.</p>`)+
+   (ppl.length?`<h3>Who comes</h3><p class="note">Healthy people carry 12 each. Anyone hurt rides, and takes up ${HURT}. Whoever stays won't survive.</p><div class="jobs">${ppl.map(p=>{const s=view.lv.includes(p.nid);return`<button data-a="x:leave:${p.nid}" class="${s?'':'on'}">${ic(s?'remove':hurt1(p)?'medic':'tick')}${p.name}${s?', staying':hurt1(p)?', hurt':''}</button>`}).join('')}</div>`:'')+
+   (!last&&kb.length?`<h3>Weapons to take</h3><p class="note">Each takes up ${KIT}, and is set up for you when you arrive.</p><div class="jobs">${kb.map(b=>{const i=idx(b.x,b.z);return`<button data-a="x:kit:${i}" class="${view.kt.includes(i)?'on':''}">${ic(b.t=='mortar'?'mortar':b.w)}${wOf(b).n}</button>`}).join('')}</div>`:'')+
+   (last?'':`<h3>Where next</h3><div class="cards">${gs.road.map((r,i)=>`<button data-a="x:road:${i}" class="${view.n==i?'on':''}" aria-pressed="${view.n==i}"><b>${LAND[r.l][0]}</b><span class="up">${PERK[r.p][0]}: ${PERK[r.p][1].toLowerCase()}</span><span class="no">${RISK[r.r][0]}: ${RISK[r.r][1].toLowerCase()}</span></button>`).join('')}</div>`)+
+   `<div class="row">${btn('x:go',no||(view.sure?`Tap again. ${ppl.length-go.length} will be left to die`:last?'Head for the coast':'Move out'),'',!no,'main')}</div>`]}});
+/* what to take, if you don't want to think about it: food first, then whatever is hardest to find */
+function autoPack(){const g={};let r=packCap(ppl)-packUse({},ppl,[]);for(const[k,m]of[['food',roadFood(ppl)*3],['iron',999],['scrap',999],['fuel',999],['wood',50],['stone',40],['ore',999],['wood',999],['stone',999],['food',999]]){const n=clamp(Math.min(res[k]-(g[k]||0),m),0,Math.max(0,r));g[k]=(g[k]||0)+n;r-=n}return g}
+function packIn(t){const k=t.dataset.pack,go=ppl.filter(p=>!view.lv.includes(p.nid)),kb=kits().filter(b=>view.kt.includes(idx(b.x,b.z))),cp=packCap(go),was=view.g[k]||0,left=cp-packUse(view.g,go,kb)+was;view.g[k]=clamp(Math.min(+t.value,left),0,res[k]);t.value=view.g[k];t.nextElementSibling.textContent=view.g[k]}
+
+/* every x: button */
+function xDo(k,a,b,c){const redraw=()=>panel=='sheet'?render():hud(),flip=(l,v)=>{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);view.sure=0};
+ if(k=='at'){open_(null);camAt={x:+a,z:+b,t:performance.now()+3500};return}
+ if(k=='who'){const p=ppl.find(p=>p.nid==a);return p&&sheet({k:'person',p})}
+ if(k=='build'){open_(null);btab=B[a].tab;return setMode(a)}
+ if(k=='sheet')return sheet({k:a,tab:'Defence'});if(k=='pack')return sheet({k:'trek',g:autoPack(),lv:[],kt:[],n:0});
+ if(k=='fire'){open_(null);camAt={x:C,z:C,t:performance.now()+6e4};cx.x=cx.z=C;draw(0);return openRing({b:HQ})}
+ if(k=='staff')cmd('staff',a,b,+c);if(k=='gunners')cmd('staff','n','gunner',Math.min(ppl.length,stands()));if(k=='suggest'){cmd('suggest');if(!panel)return sheet({k:'people'})}
+ if(k=='preset')cmd('preset',a);if(k=='night'){popN=day;cmd('dusk');return open_(null)}
+ if(k=='card'){cmd('choose',+a);return open_(null)}
+ if(k=='give'){view.gv=a;if(view.gt==a||!view.gt&&a=='scrap')view.gt=a=='food'?'scrap':'food'}if(k=='get')view.gt=a;if(k=='deal')cmd('deal',view.b,view.gv||'food',view.gt||'scrap');
+ if(k=='exile'){const p=ppl.find(p=>p.nid==a);if(p&&view.sure){cmd('exile',p);return open_(null)}view.sure=1}
+ if(k=='side'){cmd('side',+a);return open_(null)}
+ if(k=='leave')flip(view.lv,+a);if(k=='kit')flip(view.kt,+a);if(k=='road')view.n=+a;
+ if(k=='go'){if(view.lv.length&&!view.sure)view.sure=1;else{cmd('trek',view.n,view.g,view.lv,view.kt);return open_(null)}}
+ redraw()}
+/* swapping sides, offered only when it can happen */
+const sideBtn=()=>gs.gm!='horde'?'':P.horde?btn('x:side:0',ic('people')+' Go back to the camp','Only by day'):btn('x:side:1',ic('walk')+' Play as the horde',hordePl()?hordePl().name+' is the horde':!net.on?'Needs a friend here to run the camp':'You choose what attacks, and from where',net.on&&!hordePl()&&!night);
+
+/* ---- buttons at the side, and reports that open by themselves. With friends the game can't pause, so they wait to be tapped ---- */
+let popD=0,popN=0;
+function extras(){drawWhy();const e=$('gchip'),t=P.horde?'':gs.gm=='trek'?ic('horse')+(day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due):gs.last?ic('radio')+(lastNight()?'The last night':'Rescue after night '+gs.last):'';e.style.display=t?'':'none';if(e.innerHTML!=t)e.innerHTML=t;
+ const d=$('dchip'),u=P.horde||night?'':gs.choice?ic('quest')+'Choose one':time>T.day-45?ic('scout')+'Tonight\'s report':'';d.style.display=u?'':'none';if(d.innerHTML!=u)d.innerHTML=u;hordeBar()}
+$('gchip').onclick=()=>gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:gs.choice?'card':'dusk'});
+function popUps(){if(!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
+$('share').onclick=()=>{const b=$('share'),t=b.txt,ok=s=>{b.textContent=s};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok('Copied. Paste it to a friend'),()=>{$('et').textContent=t;ok('Copy it from above')})};
+
+/* ---- the horde player's controls ---- */
+let hside='north',hbHtml='';
+function hordeBar(){const on=!!P.horde&&!over;document.body.classList.toggle('horde',on);if(!on){if(hbHtml)hbHtml=$('hbar').innerHTML='';return}
+ const h=gs.h,q={};for(const x of h.q){const[k,s]=x.split(':');(q[s]=q[s]||[]).push(k)}
+ const t=`<div class="hh"><b>${h.p}</b> points ${SIDES.map(s=>`<button data-h="s:${s}" class="${hside==s?'on':''}" aria-pressed="${hside==s}">${cap1(s)}${q[s]?' '+q[s].length:''}</button>`).join('')}</div><p>${night?'They arrive as you send them.':Object.keys(q).length?SIDES.filter(s=>q[s]).map(s=>cap1(s)+': '+mixed(q[s])).join('. ')+'.':'Choose a side, then who attacks tonight. Keep some points to send more during the night.'}</p><div class="hk">${Object.keys(HCOST).map(k=>`<button data-h="k:${k}" ${h.p<HCOST[k]?'disabled':''}>${ic(k)}<span>${ZK[k].n}</span><small>${HCOST[k]}</small></button>`).join('')}</div><div class="hh">${night?`<button data-h="f" ${h.p<FRENZY||rage>0?'disabled':''}>Frenzy for ${FRENZY}</button>`:`<button data-h="u" ${h.q.length?'':'disabled'}>Undo</button><button data-h="b">Back to the camp</button>`}</div>`;
+ if(t!=hbHtml){const y=$('hbar').querySelector('.hk'),x=y?y.scrollLeft:0;hbHtml=t;$('hbar').innerHTML=t;$('hbar').querySelector('.hk').scrollLeft=x}}
+$('hbar').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[a,v]=b.dataset.h.split(':');if(a=='s')hside=v;if(a=='k')cmd('horde','add',v,hside);if(a=='u')cmd('horde','undo');if(a=='f')cmd('horde','frenzy');if(a=='b')cmd('side',0);hordeBar()};
+
+/* ---- pings ---- */
+const PING={help:['Help here','medic','#e2604a'],build:['Build here','build','#f0b43c'],look:['Look at this','view','#7fc4dd'],danger:['Danger here','boss','#c97fd0']},pings=[];
+function addPing(k,x,z,n){if(!Object.hasOwn(PING,k))return;pings.push({k,x,z,n,t:9});if(pings.length>8)pings.shift();snd('up')}
+
+/* ---- map views: tint the ground ---- */
+let lens=0;const LENS=['Map view','Stand range','Raid routes','Too far to gather'],LTEXT=['','Green ground is covered by a stand. Brighter means more than one.','','Red ground is too far from the fire or a drop-off for gatherers.'];
+const lensD=new Uint8Array(N*N*4),lensT=new THREE.DataTexture(lensD,N,N,THREE.RGBAFormat),lensM=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshBasicMaterial({map:lensT,transparent:true,depthWrite:false}));lensM.rotation.x=-Math.PI/2;lensM.position.set(C,.06,C);lensM.renderOrder=2;lensM.visible=false;S.add(lensM);
+const tint=(x,z,r,g,b,a)=>{if(!inb(x,z))return;const j=((N-1-z)*N+x)*4;lensD[j]=r;lensD[j+1]=g;lensD[j+2]=b;lensD[j+3]=Math.min(190,lensD[j+3]+a)};
+/* follow the same route a raider would, from where they'd arrive */
+function trail(s,o){const a={north:-1.57,south:1.57,west:3.14,east:0}[s]+o,r=Math.max(CAMP[camp].r+15,land=='island'?28:0),[X,Z]=dry(clamp(C+Math.cos(a)*r,1,N-2),clamp(C+Math.sin(a)*r,1,N-2));let x=X|0,z=Z|0;for(let n=0;n<200;n++){tint(x,z,240,110,50,70);let bv=flow[idx(x,z)],bx=x,bz=z;for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){if(!i&&!k)continue;const p=x+i,q=z+k;if(!inb(p,q)||i&&k&&(blk(p,z)||blk(x,q)||hard(idx(p,z))||hard(idx(x,q))))continue;const w=flow[idx(p,q)];if(w<bv){bv=w;bx=p;bz=q}}if(bx==x&&bz==z)return;x=bx;z=bz}}
+function paintLens(){lensM.visible=lens>0;if(!lens)return;lensD.fill(0);
+ if(lens==1)for(const b of blds)if(armed(b)&&ready(b)){const r=gRange(b);for(let x=b.x-r|0;x<=b.x+r+1;x++)for(let z=b.z-r|0;z<=b.z+r+1;z++)if(hyp(x-b.x,z-b.z)<=r)tint(x,z,150,220,80,48)}
+ if(lens==2&&know()){if(net.role=='guest'&&flowDirty)calcFlow();for(const s of dirs())for(const o of[-.4,-.2,0,.2,.4])trail(s,o)}
+ if(lens==3){const ds=wildDepots();for(let i=0;i<N*N;i++){const x=i%N,z=i/N|0;if(seen[i]&&hyp(x-C,z-C)>CAMP[camp].r+7&&!ds.some(d=>hyp(d.x-x,d.z-z)<=9))tint(x,z,226,70,60,80)}}
+ lensT.needsUpdate=true}
+$('bView').onclick=()=>{lens=(lens+1)%4;$('bView').innerHTML=ic('view')+LENS[lens];$('bView').classList.toggle('on',lens>0);if(lens)note(lens==2?know()?'Orange shows the way raiders will come tonight, from the '+dirs().join(' and the ')+'.':'Nobody knows which way they\'ll come. Send a scout out first.':LTEXT[lens],6);paintLens()};

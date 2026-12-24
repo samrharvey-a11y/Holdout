@@ -3,11 +3,11 @@ const fs=require('fs'),{chromium}=require('playwright'),assert=require('assert')
 (async()=>{const srv=PeerServer({port:9123,host:'127.0.0.1',path:'/'}),b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 try{const errs=[],open=async(n,file='Holdout rough draft.html')=>{const c=await b.newContext({viewport:{width:300,height:420}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.stack.slice(0,300)));await p.addInitScript(()=>{window.peerOpts={host:'127.0.0.1',port:9123,path:'/',config:{iceServers:[]}}});await p.goto('file://'+__dirname+'/'+file);await p.waitForFunction(()=>typeof net!='undefined'&&panel=='pStart');await p.evaluate(()=>{opts.tips=false;keep()});return p};
 const [h,g]=await Promise.all([open('host'),open('guest')]),until=(p,f,a)=>p.waitForFunction(f,a,{timeout:8000,polling:50}).catch(e=>{throw Error('gave up waiting for '+f)}),H=(f,a)=>h.evaluate(f,a),J=(f,a)=>g.evaluate(f,a);
-const joinAs=async(p,code)=>{await p.fill('#jcode',code);await p.click('#bJoin')};
+const joinAs=async(p,code)=>{if(!await p.isVisible('#jcode'))await p.click('#bShowJoin');await p.fill('#jcode',code);await p.click('#bJoin')};
 // the guest has a camp of their own, which must survive
 await J(()=>{reset();day=7;save();localStorage.setItem('own',localStorage.getItem(KEY))});
 await joinAs(g,'abc');assert.match(await g.textContent('#jmsg'),/6 letters/);await joinAs(g,'ZZZZZZ');await until(g,()=>/No camp has that code/.test($('jmsg').textContent));
-await H(()=>{opts.land='river'});await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
+await H(()=>{opts.land='river'});await h.click('#bNew');await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
 await h.click('#bMenu');await h.click('[data-a="net:open"]');await h.fill('#hname','Sam<b>');await h.click('[data-a="net:host"]');await until(h,()=>net.code);const code=await H(()=>net.code);
 await joinAs(g,code.toLowerCase());await until(g,()=>net.role=='guest'&&pls.length==2);await until(h,()=>net.on);
 // both see the same world
@@ -39,7 +39,7 @@ await H(()=>learn('stone'));await same('building');
 // a guest puts down a whole outpost, and sees two techs at once and the day's use
 await H(()=>{tech.add('blueprint');rs=[{k:'stone',t:1,T:900},{k:'barb',t:1,T:900}];const x=C+16;for(const n of [...nat])if(n&&hyp(n.x-x,n.z-C)<7)rmNat(n);for(let i=0;i<N*N;i++)if(hyp(i%N-x,(i/N|0)-C)<7)wat[i]=0;reveal(x,C,8)});await until(g,()=>has('blueprint')&&rs.length==2&&!nat[idx(C+16,C)]);await J(()=>cmd('plan','post',C+16,C));await until(g,()=>blds.some(b=>b.t=='depot'&&b.x==C+16));await until(g,()=>use[0].wood&&use[0].wood[1]>0);await J(()=>cmd('plan','__proto__',C-9,C));await H(()=>{rs=[]});await until(g,()=>!rs.length);await same('outpost');
 // nonsense, cheats and HTML from the other side do nothing
-const before=await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length]));await J(()=>{for(const m of[{c:'build',a:['mortar',C+6,C+6]},{c:'build',a:['constructor',1,1]},{c:'build',a:['wall','x',null]},{c:'job',a:[{r:ppl[0].nid},'d','smith']},{c:'job',a:[{r:ppl[0].nid},'d','<b>']},{c:'job',a:[{r:99999},'d','rest']},{c:'toString',a:[]},{c:'ring',a:[{r:1},'nope']},{c:'deal',a:[{r:blds[0].nid},0]},{m:['a',null]},{m:[1e999,0,0,0,0]},null,5])send(m);net.conn.send('{bad')});await g.waitForTimeout(400);
+const before=await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length]));await J(()=>{for(const m of[{c:'build',a:['mortar',C+6,C+6]},{c:'build',a:['constructor',1,1]},{c:'build',a:['wall','x',null]},{c:'job',a:[{r:ppl[0].nid},'d','foreman']},{c:'job',a:[{r:ppl[0].nid},'d','<b>']},{c:'job',a:[{r:99999},'d','rest']},{c:'toString',a:[]},{c:'ring',a:[{r:1},'nope']},{c:'deal',a:[{r:blds[0].nid},0]},{m:['a',null]},{m:[1e999,0,0,0,0]},null,5])send(m);net.conn.send('{bad')});await g.waitForTimeout(400);
 assert.equal(await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length])),before);assert.equal(await J(()=>parse('{"a":"<img src=x onerror=1>\\"it\'s"}').a),"img src=x onerror=1it's");
 // a night: the guest fights, goes down, and comes back at the fire
 await H(()=>{time=T.day});await until(g,()=>night);await H(()=>{for(let i=0;i<60;i++)spawn('walk',9)});await until(g,()=>zs.length>30);
@@ -49,7 +49,7 @@ const rate=await H(async()=>{let n=0;const c=net.links[0].conn,s=c.send;c.send=f
 // losing, then trying again, puts both back in the same camp
 await H(()=>{HQ.hp=1;hurtB(HQ,99)});await until(g,()=>panel=='pEnd');assert.equal(await g.isVisible('#retry'),false);await h.click('#retry');await until(g,()=>panel==null&&!over&&!night);await same('retry');assert.equal(await J(()=>gear.weapon),1,'gear kept');
 // two more join, each their own person; a fifth is turned away
-const x=await open('third'),y=await open('fourth');for(const[p,n]of[[x,'Cat'],[y,'']]){await p.fill('#jname',n);await joinAs(p,code);await until(p,()=>net.on)}
+const x=await open('third'),y=await open('fourth');for(const[p,n]of[[x,'Cat'],[y,'']]){await p.click('#bShowJoin');await p.fill('#jname',n);await joinAs(p,code);await until(p,()=>net.on)}
 for(const p of[h,g,x,y])await until(p,()=>pls.length==4);const who=p=>p.evaluate(()=>[P.name,P.c]);assert.deepEqual(await Promise.all([h,g,x,y].map(who)),[['Samb',0xd9623b],['Player 2',0x4f8fd9],['Cat',0xe0b83c],['Player 4',0x59b39a]]);
 for(const p of[x,y])assert.equal(await p.evaluate(world),await H(world));assert.deepEqual(await y.evaluate(()=>pls.map(p=>p.name).sort()),['Cat','Player 2','Player 4','Samb']);
 const five=await open('fifth');await joinAs(five,code);await until(five,()=>/full/.test($('jmsg').textContent));await five.close();
@@ -65,6 +65,13 @@ for(const p of[x,y])await p.close();await until(h,()=>pls.length==2);
 // the guest drops out and comes back with their things; their own camp is untouched
 await H(()=>{net.links[0].q.bag.stone=9});await g.reload();await until(h,()=>!net.on&&pls.length==1);assert.equal(await J(()=>localStorage.getItem(KEY)==localStorage.getItem('own')),true);assert.equal(await H(()=>{save();return Object.values(getSave().mates)[0].gear.weapon}),1);
 await until(g,()=>panel=='pStart');await joinAs(g,code);await until(g,()=>net.on&&gear.weapon==1&&P.bag.stone==9);await same('rejoined');
+// a ping, the dog and this morning's choice reach a friend, who can pick
+await J(()=>cmd('ping','help',C+2,C+2));await until(h,()=>pings.length==1);await until(g,()=>pings.length==1);await H(()=>{getDog('Biscuit',C+2,C+2);gs.choice=[{k:'letgo',w:''}]});await until(g,()=>dog&&dog.name=='Biscuit'&&gs.choice);await J(()=>xDo('card','0'));await until(h,()=>!gs.choice);
+// Migration: a friend packs up, and both arrive in the same new place with their own things
+await H(()=>{Object.assign(opts,{gm:'trek',len:0});reset();open_(null)});await until(g,()=>gs.gm=='trek'&&ppl.length==3);await same('new mode');await H(()=>{day=3;net.links[0].q.gear.boots=2});await until(g,()=>rested()&&gear.boots==2);await J(()=>xDo('pack'));await g.click('[data-a="x:road:1"]');await g.click('[data-a="x:go"]');await until(h,()=>gs.stop==2);await until(g,()=>gs.stop==2&&pls.length==2&&gear.boots==2);await same('new stop');
+// the horde: a friend swaps sides, buys zombies, and can't touch the camp
+await H(()=>{Object.assign(opts,{gm:'horde'});reset();open_(null)});await until(g,()=>gs.gm=='horde');await J(()=>xDo('side','1'));await until(h,()=>bodies().length==1);await until(g,()=>P.horde&&$('hbar').children.length>0);await g.click('[data-h="s:east"]');await g.click('[data-h="k:walk"]');await until(h,()=>gs.h.q.join()=='walk:east');await until(g,()=>/East: 1 walker/i.test($('hbar').textContent));assert.equal(await J(()=>cmd('build','wall',C+4,C+4)),'');await g.click('[data-h=b]');await until(h,()=>bodies().length==2);await until(g,()=>!P.horde&&!$('hbar').children.length);
+await H(()=>{Object.assign(opts,{gm:'camp',len:2});reset();open_(null)});await until(g,()=>gs.gm=='camp');
 // a different version is turned away, and stopping tells the guest
 const old='mptest-old.html';fs.writeFileSync(__dirname+'/'+old,fs.readFileSync(__dirname+'/Holdout rough draft.html','utf8').replace(/const BUILD='\w+'/,"const BUILD='old'"));try{const y=await open('old',old);await joinAs(y,code);await until(y,()=>/different versions/.test($('jmsg').textContent))}finally{fs.unlinkSync(__dirname+'/'+old)}
 await H(()=>netDo('stop'));await until(g,()=>panel=='sheet'&&view.k=='lost');assert.equal(await H(()=>pls.length),1);

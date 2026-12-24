@@ -1,11 +1,11 @@
 const {chromium}=require('playwright'),assert=require('assert'),fs=require('fs');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 try{const p=await b.newPage({viewport:{width:390,height:800},hasTouch:true}),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a);
-await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#fresh');
+await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.tap('#bNew');await p.tap('#fresh');
 await ev(()=>{window.requestAnimationFrame=()=>0;window.setup=()=>{reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of nat)if(n&&(hyp(n.x-C,n.z-C)<9||hyp(n.x-C-20,n.z-C)<9))rmNat(n);reveal(C+20,C,7);Object.assign(res,{wood:500,stone:500,scrap:500,iron:0,fuel:0})}});
 const setup=()=>ev(()=>setup());
 // every icon the game can ask for has a picture
-const need=await ev(()=>[...RK,...Object.keys(B),...Object.keys(W),...Object.keys(TRK),...Object.keys(GEAR),...Object.keys(JOBS),...Object.keys(ZK),...Object.values(TREE).flat().map(t=>t[5]),...Object.values(PLAN).map(q=>q.i),'horse','gear',...'people remove upgrade tick trade info post build tech you menu god day night speed bag mood quest cook grave bell squad follow guard'.split(' ')]);
+const need=await ev(()=>[...RK,...Object.keys(B),...Object.keys(W),...Object.keys(TRK),...Object.keys(GEAR),...Object.keys(JOBS),...Object.keys(ZK),...Object.values(TREE).flat().map(t=>t[5]),...Object.values(PLAN).map(q=>q.i),'horse','gear',...'people remove upgrade tick trade info post build tech you menu god day night speed bag mood quest cook grave bell squad follow guard dog view ping mast back'.split(' ')]);
 const files=fs.readdirSync(__dirname+'/icons').map(f=>f.replace(/\.\w+$/,''));assert.deepEqual(need.filter(k=>!files.includes(k)),[]);
 assert.deepEqual(await ev(l=>l.filter(k=>{const e=document.createElement('i');e.className='ic ic-'+k;document.body.append(e);const n=getComputedStyle(e).backgroundImage=='none';e.remove();return n}),need),[]);
 // upgrades take two taps, survive a refresh in between, and closing works
@@ -43,9 +43,9 @@ await ev(()=>{sheet({k:'god'})});await p.click('[data-a="god:clear"]');assert.eq
 const cap=await ev(()=>{godDo('n20');for(let i=0;i<30;i++)godDo('zrun');open_(null);const n=zs.length,t=performance.now();for(let i=0;i<60;i++)step(.03);return[n,(performance.now()-t)/60]});assert.equal(cap[0],300);console.log('300 enemies: '+cap[1].toFixed(1)+' ms a step');
 await ev(()=>{godDo('clear');godDo('dawn')});
 await ev(()=>{godDo('dusk');step(.02)});assert.equal(await ev(()=>night),true);await ev(()=>{godDo('dawn');fresh();saveT=99;step(.02)});
-assert.equal(await ev(()=>localStorage.getItem(KEY)),real,'save untouched');
+const noAt=s=>s.replace(/"at":\d+/,'');assert.equal(noAt(await ev(()=>localStorage.getItem(KEY))),noAt(real),'save untouched');
 await p.tap('#bGod');await p.tap('[data-a="god:off"]');assert.deepEqual(await ev(()=>[god,gspeed,day,res.wood,res.iron]),[false,1,4,77,0]);
 // each extra player makes the attack bigger, and it all still arrives by half way through the night
-await setup();assert.deepEqual(await ev(()=>{const night9=()=>{night=false;day=9;zs.forEach(z=>z.dead=2);sweep();god=true;dusk();const n=toSpawn.length;while(night&&toSpawn.length)step(.05);god=false;return[n,night&&time<T.night*.55]},link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);return l},a=night9(),x=link(),b=night9(),y=link(),z=link(),c=night9();[x,y,z].forEach(drop);return[a,b,c,pls.length]}),[[20,true],[30,true],[50,true],1]);
+await setup();assert.deepEqual(await ev(()=>{const night9=()=>{night=false;day=9;zs.forEach(z=>z.dead=2);sweep();god=true;dusk();const n=toSpawn.length;while(night&&toSpawn.length)step(.05);god=false;return[n,night&&time<T.night*.55]},link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);return l},a=night9(),x=link(),b=night9(),y=link(),z=link(),c=night9();[x,y,z].forEach(drop);return[a,b,c,pls.length]}),[[18,true],[28,true],[46,true],1]);
 for(const k of['people','you','menu','log','help','map'])await ev(k=>sheet({k}),k);for(const t of ['turret','trader','depot','shed'])await ev(t=>{const x=addB(t,C+4,C+4);sheet({k:'info',b:x});rmB(x)},t);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

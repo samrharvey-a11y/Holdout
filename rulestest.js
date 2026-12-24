@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('assert');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));const ev=(f,a)=>p.evaluate(f,a),is=async(n,f,want=true)=>assert.deepEqual(await ev(f),want,n);
-await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.click('#fresh');
+await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.click('#bNew');await p.click('#fresh');
 // hold the mouse and you walk to the cursor, then stop there. A quick click doesn't move you
 await ev(()=>{window.setup=()=>{reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<16)rmNat(n);reveal(C,C,16);clearEvent();Object.assign(res,{wood:500,stone:500,scrap:500,food:500,iron:100,fuel:50});time=5};setup();P.x=C+3;P.z=C+4});await p.waitForTimeout(500);
 let m=await ev(()=>scr(P.x+3,0,P.z+2));const at=await ev(()=>[P.x+3,P.z+2]);await p.mouse.move(m[0],m[1]);await p.mouse.down();for(let i=0;i<14;i++){await p.waitForTimeout(120);m=await ev(([x,z])=>scr(x,0,z),at);await p.mouse.move(m[0],m[1])}
@@ -31,7 +31,7 @@ await is('squad orders are checked',()=>{const s=JSON.stringify(squads.map(s=>s.
 // the bell: all hands, then a slow day, then back to normal
 await is('bell',()=>{setup();addB('bell',C-4,C+4);addB('turret',C+5,C);const f=hire('farmer'),g=hire('gatherer');addB('farm',C-5,C-5);f.mo=50;const pc=pace(f,'farmer');CMD.bell();const z=addZ('brute',C+9,C,{goal:'fire'});z.hp=1e6;z.dmg=0;run(5);const a=[bell,[f,g].filter(p=>p.up).length,[f,g].filter(p=>p.want=='spear').length];z.dead=2;run(.2);a.push(bell);const slow=()=>(f.mo=50,pace(f,'farmer')/pc);a.push(slow());dawn();a.push(slow());dawn();a.push(slow());return a},[2,1,1,0,1,.5,1]);
 // trades get dearer with use and recover overnight
-await is('trading',()=>{setup();const t=addB('trader',C+5,C),f=[];for(let i=0;i<3;i++){const w=res.food;CMD.deal(t,0);f.push(w-res.food)}dawn();const q=price(0).food;CMD.deal(t,99);CMD.deal(t,'0');return[...f,q]},[20,26,32,32]);
+await is('trading',()=>{setup();const t=addB('trader',C+5,C),f=[];for(let i=0;i<3;i++){const w=res.food;CMD.deal(t,'food','scrap');f.push(w-res.food)}dawn();const q=price('food').food;CMD.deal(t,'constructor','food');CMD.deal(t,'food','food');CMD.deal(t,0);return[...f,q]},[20,26,32,32]);
 // research from a building, with the reason when it can't start
 await is('ring tech',()=>{setup();const f=addB('farm',C+5,C+3),k=()=>ringB(f).l.find(x=>x.a=='tekcompost');const a=k().d;addB('hut',C-6,C);const ok=!k().lk;ringDo(f,'tekirrigate');const no=rs.length;ringDo(f,'tekcompost');return[a,ok,no,rs[0].k]},['Build a research hut first',true,0,'compost']);
 // sliders: real drags, only from those resting, best suited first
@@ -42,6 +42,6 @@ await p.click('[data-a=squads]');await p.locator('[data-a^=nsq]').first().click(
 await ev(()=>{const m=P;sheet({k:'tech',tab:'Food'})});await p.click('[data-a=sel1]');assert.match(await p.textContent('.td'),/Animal pens[\s\S]*Locked/);await p.click('[data-a=sel0]');await p.click('[data-a=res0]');await is('tech tree',()=>rs[0].k,'compost');
 await ev(()=>sheet({k:'you'}));await p.click('[data-a=slotboots]');await p.click('[data-a=gearboots]');await is('equipment',()=>gear.boots,1);
 // it all survives a save, and camps from before squads still load
-await is('saved',()=>{setup();const n=zones.find(q=>q.k=='nest'),q=hire('patrol');q.sq=2;CMD.squad(1,'attack',n);CMD.squad(0,'guard',50,51);glut[2]=3;weary=1;save();reset(getSave());return[squads.map(s=>s.o).join(),squads[1].q===zones.find(q=>q.k=='nest'),squads[0].x,ppl[0].sq,glut[2],weary]},['guard,attack,patrol',true,50,2,3,1]);
-await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];reset(d);run(1);return[squads.length,glut.length,weary]},[3,11,0]);
+await is('saved',()=>{setup();const n=zones.find(q=>q.k=='nest'),q=hire('patrol');q.sq=2;CMD.squad(1,'attack',n);CMD.squad(0,'guard',50,51);glut.food=3;weary=1;save();reset(getSave());return[squads.map(s=>s.o).join(),squads[1].q===zones.find(q=>q.k=='nest'),squads[0].x,ppl[0].sq,glut.food,weary]},['guard,attack,patrol',true,50,2,3,1]);
+await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];d.glut=[0,0,3];reset(d);run(1);return[squads.length,JSON.stringify(glut),weary]},[3,'{}',0]);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

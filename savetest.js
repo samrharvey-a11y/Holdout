@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('assert');
 try{const p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=f=>p.evaluate(f),open=async()=>{await p.waitForTimeout(400);await ev(()=>{window.requestAnimationFrame=()=>0})};
 const day=()=>ev(()=>{const s=getSave();return s&&s.day});
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await open();
-await p.click('#fresh');assert.equal(await ev(()=>panel),null,'no save: one tap starts');
+await p.click('#bNew');await p.click('#fresh');assert.equal(await ev(()=>panel),null,'no save: one tap starts');
 // carried goods reach the pool once, and saving doesn't change the live game
 assert.deepEqual(await ev(()=>{const r=recruit();r.cart={wood:0,stone:0,ore:50,fuel:0};r.bag.wood=7;const w=res.wood;save();save();const live=res.ore;reset(getSave());const a=[live,res.ore,res.wood-w];save();reset(getSave());return[...a,res.ore]}),[0,50,7,50]);
 // losing, then retrying, leaves time before night
@@ -12,7 +12,7 @@ assert.equal(await ev(()=>{time=30;night=false;save();reset(getSave());return ti
 // game over screen: two taps, and the warning resets for the next game over
 await ev(()=>{hurtB(HQ,1e6)});await p.click('#again');assert.equal(await day(),9);await p.click('#retry');await ev(()=>hurtB(HQ,1e6));assert.equal(await p.textContent('#again'),'Start from day 1');await p.click('#again');assert.equal(await day(),9);await p.click('#again');assert.equal(await day(),null);
 // start screen: two taps
-await ev(()=>{day=9;save()});await p.reload();await open();await p.click('#fresh');assert.equal(await day(),9);assert.match(await p.textContent('#fresh'),/again/);await p.click('#fresh');assert.equal(await day(),null);assert.equal(await ev(()=>panel),null);
+await ev(()=>{day=9;save()});await p.reload();await open();await p.click('#bNew');await p.click('#fresh');assert.equal(await day(),9);assert.match(await p.textContent('#fresh'),/again/);await p.click('#fresh');assert.equal(await day(),null);assert.equal(await ev(()=>panel),null);
 const setup=()=>ev(()=>{reset();open_(null);time=20;for(const n of nat)if(n&&(hyp(n.x-C,n.z-C)<12||hyp(n.x-C-20,n.z-C)<9))rmNat(n);Object.assign(res,{wood:500,stone:500,ore:0,fuel:0});tech.add('carts');reveal(C+20,C,6)});
 // an unfinished building pays back in full, and wild stock is left in a pile
 await setup();assert.deepEqual(await ev(()=>{const x=[C+4,C+5,C+6].find(x=>place('shelter',x,C)===1),a=res.wood;place('remove',x,C);return[a,res.wood]}),[482,500]);
