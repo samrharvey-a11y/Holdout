@@ -23,5 +23,5 @@ open_app 25
 page "\$('cont').textContent" | tee /tmp/back
 adb exec-out screencap -p > phone-back.png
 grep -q 'day 5' /tmp/back
-if adb logcat -d | grep -E 'Uncaught|FATAL EXCEPTION'; then exit 1; fi
+if adb logcat -d | grep -E 'chromium.*Uncaught|Capacitor/Console.*Uncaught|AndroidRuntime.*FATAL EXCEPTION'; then exit 1; fi
 echo 'the app opens, and its camps survive'

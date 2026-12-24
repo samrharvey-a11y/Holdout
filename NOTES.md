@@ -37,9 +37,10 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
 | `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
-| `8home.js` | The home screen: pixel art drawn from rows of letters, and its settings |
+| `8front.js` | The home screen, made of the game's own models in a small scene of its own |
+| `8home.js` | The home screen's layout and settings, and the pixel art version. Players swap between them in Settings. To make pixel art the default, set `px:true` in `opts` in `3world.js` |
 | `8keep.js` | Backups, saving to a file in the app, Android's back button |
-| `app/` | The Android app. `icon.png` is the icon for the app and the web page |
+| `app/` | The Android app. `icon.png` is the app's icon, drawn by `icon.js`. `icon-small.png` is the web page's, and `icon-pixel.png` is the pixel art one, kept in case |
 | `page.html` | Page and styles |
 | `7net.js` | Playing with friends |
 | `three.min.js` | three.js r128 |

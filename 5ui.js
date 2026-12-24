@@ -55,7 +55,7 @@ const orderText=q=>q.o=='attack'&&q.q?'Attacking the '+ZONE[q.q.k][0].toLowerCas
 function techNo(k){const b=Object.keys(TREE).find(b=>TREE[b].some(t=>t[0]==k)),i=TREE[b].findIndex(t=>t[0]==k);return!cnt('hut')?'Build a research hut':!open1(b,i)?'Locked':rs.length>=cnt('hut')?'Huts are busy':''}
 /* the squad waiting for you to tap where it should go */
 let aimSq=null;
-function open_(id){closeRing();aimSq=null;if(mode)setMode(null);panel=id;for(const p of document.querySelectorAll('.panel'))p.style.display=p.id==id?'':'none';inp.x=inp.z=0;rRing.visible=false}
+function open_(id){closeRing();aimSq=null;if(mode)setMode(null);panel=id;document.body.classList.toggle('home',id=='pStart');for(const p of document.querySelectorAll('.panel'))p.style.display=p.id==id?'':'none';inp.x=inp.z=0;rRing.visible=false}
 function sheet(v){view=v;open_('sheet');render(1)}
 const btn=(a,t,sm,ok=1,cl='')=>`<button data-a="${a}" class="opt ${cl}" ${ok?'':'disabled'}><span>${t}</span>${sm?`<small>${sm}</small>`:''}</button>`;
 const jobOpts=(p,s)=>Object.keys(JOBS).filter(j=>JOBS[j].s.includes(s)&&(jobOn(j)||p[s+'j']==j)).map(j=>`<option value="${j}" ${p[s+'j']==j?'selected':''}>${JOBS[j].n}${lvl(p,j)?' '+'★'.repeat(lvl(p,j)):''}</option>`).join('');

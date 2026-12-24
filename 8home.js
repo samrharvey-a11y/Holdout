@@ -1,4 +1,4 @@
-/* ================= the home screen: pixel art, drawn small and scaled up =================
+/* ================= the home screen's pixel art, a choice in Settings: drawn small and scaled up =================
    Each picture is rows of letters, and each letter is a colour in PAL */
 const PAL={k:'#1b140f',h:'#5b3f2a',H:'#2b2119',y:'#d1b06a',s:'#e0b48c',S:'#8d5a3b',e:'#1b140f',r:'#d9623b',R:'#a8442a',b:'#4f8fd9',B:'#3667a3',g:'#59b35c',G:'#3d8241',l:'#4a4438',w:'#f3ead6',o:'#c98a4b',O:'#8f5f30',t:'#6f9160',T:'#4f6b45',m:'#57506a',M:'#3c3a48',x:'#c0392b'};
 const guy=(h,s,c,d)=>['.hhhhh.','.hsssh.','.seses.','.sssss.','ccccccc','sccdccs','.ccccc.','.ll.ll.'].map(r=>r.replace(/[hscd]/g,q=>({h,s,c,d})[q])),
@@ -40,15 +40,15 @@ function drawScene(c,W,H,gy,fx,t){const rnd2=n=>{const s=Math.sin(n*127.1)*43758
  for(let i=0;i<7;i++){const k=(t*.45+i/7)%1;c.fillStyle=k<.5?'#ffd05a':'#e2703a';c.fillRect(fx+Math.sin(i*2.4+k*5)*(3+k*7)|0,fy-5-k*24|0,1,1)}
  stamp(c,Math.sin(t*6)>0?PIC.dog:PIC.dog2,fx+13,fy+5)}
 let homeT=0,homeAt=-1,homeKey='',HS=null;const calm1=matchMedia('(prefers-reduced-motion: reduce)');
-/* lay it out, then draw ten times a second. The 3D camp isn't drawn while this is up, which saves battery */
-function homeSize(){const w=innerWidth,h=innerHeight,dp=devicePixelRatio||1,side=w>h&&h<560,e=$('pStart'),room=side?w*.52:w;let s=Math.max(2,Math.round(Math.min(room/125,h/(side?95:190))));const open=!!e.dataset.s,k=[w,h,dp,open].join();if(k==homeKey)return;homeKey=k;homeAt=-1;
+/* lay it out, then draw: the pixel art ten times a second, the models thirty. The real camp isn't drawn while this is up, which saves battery */
+function homeSize(){const w=innerWidth,h=innerHeight,dp=devicePixelRatio||1,side=w>h&&h<560,e=$('pStart'),room=side?w*.52:w;let s=Math.max(2,Math.round(Math.min(room/125,h/(side?95:190))));const open=!!e.dataset.s,k=[w,h,dp,open].join();if(k==homeKey)return;homeKey=k;homeAt=-1;e.classList.toggle('side',side);e.classList.toggle('px',opts.px);HS={};if(!opts.px){if(!front)buildFront();return frontSize(w,h,side,open)}
  const W=Math.ceil(w/s),H=Math.ceil(h/s),gy=Math.round(H*(side?.68:.45)),sc=$('scene'),lo=$('logo'),ls=Math.max(1,Math.floor(Math.min(room*.94/LW,h*(side?.36:.2)/LH,8)*dp)/dp),lt1=Math.round(h*(side?.08:.045));
  sc.width=W;sc.height=H;sc.style.width=W*s+'px';sc.style.height=H*s+'px';lo.style.width=LW*ls+'px';lo.style.height=LH*ls+'px';lo.style.left=(side?room/2:w/2)-LW*ls/2+'px';lo.style.top=`calc(${lt1}px + env(safe-area-inset-top))`;
- e.classList.toggle('side',side);e.style.setProperty('--g',(side?8:open?lt1+LH*ls+10:(gy+21)*s)+'px');HS={W,H,gy,fx:Math.round((side?room/2:w/2)/s)}}
-function home(dt){homeSize();homeT+=dt;const n=calm1.matches?0:Math.floor(homeT*10);if(n==homeAt)return;homeAt=n;drawScene($('scene').getContext('2d'),HS.W,HS.H,HS.gy,HS.fx,n/10+20);drawLogo($('logo').getContext('2d'),n/10+20)}
+ e.style.setProperty('--g',(side?8:open?lt1+LH*ls+10:(gy+21)*s)+'px');HS={W,H,gy,fx:Math.round((side?room/2:w/2)/s)}}
+function home(dt){homeSize();homeT+=dt;const n=calm1.matches?0:Math.floor(homeT*(opts.px?10:30));if(n==homeAt)return;homeAt=n;if(!opts.px)return drawFront(n/30+20);drawScene($('scene').getContext('2d'),HS.W,HS.H,HS.gy,HS.fx,n/10+20);drawLogo($('logo').getContext('2d'),n/10+20)}
 /* ---- settings on the home screen ---- */
 let setMsg='',restoring=null;
-function drawSet(){$('setbox').innerHTML=vols()+hqBtn()+btn('x:backup',ic('bag')+' Back up my camps',setMsg||'Makes a file you can keep, or move to another device')+(restoring?btn('x:putback',`Bring back ${restoring.t}?`,'This replaces those camps on this device','1','main'):`<label class="opt file"><span>${ic('follow')} Bring back a backup</span><small>Choose a file you made earlier</small><input type="file" id="bfile" accept=".json,application/json,text/plain"></label>`)}
-$('setbox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a.slice(2);if(a=='hq'){opts.hq=!opts.hq;keep();setHQ(opts.hq)}else if(a=='backup')backup();else if(a=='putback')return putBack();drawSet()};
+function drawSet(){$('setbox').innerHTML=vols()+hqBtn()+btn('x:art',ic('shelter')+' Home screen: '+(opts.px?'pixel art':'camp'),'Tap to swap the picture')+btn('x:backup',ic('bag')+' Back up my camps',setMsg||'Makes a file you can keep, or move to another device')+(restoring?btn('x:putback',`Bring back ${restoring.t}?`,'This replaces those camps on this device','1','main'):`<label class="opt file"><span>${ic('follow')} Bring back a backup</span><small>Choose a file you made earlier</small><input type="file" id="bfile" accept=".json,application/json,text/plain"></label>`)}
+$('setbox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a.slice(2);if(a=='hq'){opts.hq=!opts.hq;keep();setHQ(opts.hq);homeAt=-1}else if(a=='art'){opts.px=!opts.px;keep();homeKey=''}else if(a=='backup')backup();else if(a=='putback')return putBack();drawSet()};
 $('setbox').onchange=async e=>{if(e.target.id!='bfile'||!e.target.files[0])return;const f=e.target.files[0];try{if(f.size>2e7)throw 0;restoring=readBackup(await f.text());setMsg=''}catch(x){restoring=null;setMsg='That file isn\'t a Holdout backup, or it\'s damaged. Nothing was changed.'}drawSet()};
 drawSet();

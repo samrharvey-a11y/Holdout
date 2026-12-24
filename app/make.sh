@@ -7,11 +7,11 @@ npm ci --no-audit --no-fund
 rm -rf android www && mkdir www && cp ../index.html www/
 npx cap add android
 res=android/app/src/main/res
-# launcher icons, kept blocky. The art fills the middle, so Android can crop it to any shape
+# launcher icons. The picture fills the middle, so Android can crop it to any shape
 for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
   n=${d%%:*}; r=${d#*:}; small=${r%%:*}; big=${r##*:}
-  for f in ic_launcher ic_launcher_round; do convert icon.png -filter point -resize "${small}x$small" "$res/mipmap-$n/$f.png"; done
-  convert icon.png -filter point -resize "${big}x$big" "$res/mipmap-$n/ic_launcher_foreground.png"
+  for f in ic_launcher ic_launcher_round; do convert icon.png -resize "${small}x$small" "$res/mipmap-$n/$f.png"; done
+  convert icon.png -resize "${big}x$big" "$res/mipmap-$n/ic_launcher_foreground.png"
 done
 # the picture shown while the app opens
 find $res -name 'splash.png' | while read -r f; do s=$(identify -format '%wx%h' "$f"); convert -size "$s" xc:'#12162c' "$f"; done
