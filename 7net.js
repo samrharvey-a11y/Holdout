@@ -17,7 +17,7 @@ const CMD={
  bell(){if(bell){bell=0;say('Everyone can stand down.',4)}else if(cnt('bell')){bell=1;rung=1;snd('bell');say('The bell is ringing! Everyone to the defences.',6)}},
  dusk(){if(!night&&time<T.day-T.dusk)time=T.day-T.dusk-.01},
  role:setRole,noquest(){if(quest){questFail()}},
- choose,preset,pet:petDog,trek,redo,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
+ choose,preset,pet:petDog,trek,redo,answer,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
  suggest,research,gear:gearUp,ring:ringDo};
 /* the horde player can't touch the camp */
@@ -59,7 +59,7 @@ const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,shot:(x,y,z,a,b,l,m,a
 const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z,d.col),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);q.name=d.name;pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();
- if(m.full){blank();if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
+ if(m.full){blank();if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);setTimeout(richMap);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
  for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else addNat(x,z,k,n,rich);
  for(const i of m.seen||[]){seen[i]=1;seenDirty=1;if(nat[i])nat[i].g.visible=true}
  const g=m.g||{},had=over;if(g.tech){tech=new Set(g.tech);for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b)}

@@ -11,7 +11,7 @@ const ruleOn=d=>Object.keys(RULE)[Math.floor(Date.parse(d)/864e5)%8],landOn=d=>O
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function fixed(k,f){if(gs.gm!='daily')return f();let a=hash(gs.date+k);rand=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rand=Math.random}}
-const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null});
+const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[]});
 /* called on an empty world, before the map is made */
 function setGame(){gs=newGs(opts.gm,opts.len);
  if(gs.gm=='daily'){gs.date=today();gs.len=0;gs.last=10;gs.rule=ruleOn(gs.date);lev=1;hc=false;land=landOn(gs.date);if(gs.rule=='fog')wx=nwx='fog'}
@@ -117,7 +117,7 @@ function moveTo(o){const k={lev,kills,glut,use,hc,gs:o.gs},nm=P.name,dn=dog&&dog
  for(const p of o.who){const q=backP(p);q.down=0;if(!(q.hp>0))q.hp=pMax(q);q.x=C+rnd(-2,2);q.z=C+rnd(1.8,3)}if(dn)getDog(dn,C+2,C+3);
  for(const b of o.kit){let ok=0;for(let r=b.t=='shed'?5:4;r<CAMP[camp].r&&!ok;r++)for(let a=0;a<6.28&&!ok;a+=.5){const x=C+Math.cos(a)*r|0,z=C+Math.sin(a)*r|0;const n=nat[idx(x,z)];if(n&&n.k!='ruin')rmNat(n);if(!whyNot(b.t,x,z,1)){addB(b.t,x,z,b);ok=1}}}}
 /* everyone is in, so tell them where they are */
-function settle(t){seenDirty=1;for(const l of net.links)seat(l);say(t,12);snd('dawn');save();if(!panel||panel=='sheet'||panel=='pEnd')open_(null)}
+function settle(t){seenDirty=1;richMap();for(const l of net.links)seat(l);say(t,12);snd('dawn');save();if(!panel||panel=='sheet'||panel=='pEnd')open_(null)}
 function travel(o,g,go,kb){for(const p of ppl)if(!go.includes(p))remember(p,'Left behind at stop '+gs.stop,day+1);const lost=ppl.length-go.length,ate=roadFood(go),hung=g.food<ate,
   kit=kb.map(b=>({t:b.t,w:b.w,tr:b.tr})),sh=blds.filter(b=>b.t=='shed'&&ready(b)).sort((a,b)=>SHED[b.lv].cap-SHED[a.lv].cap)[0];if(sh)kit.push({t:'shed',lv:sh.lv});g.food=Math.max(0,g.food-ate);
  moveTo({land:o.l,day:day+1,camp,tech,rs,goods:g,kit,who:go.map(ofP),nwx:o.r=='cold'?'cold':'',gs:{...gs,choice:null,ease:1,stop:gs.stop+1,came:day+1,due:day+4+(o.p=='hidden')-(o.r=='close'),road:roads()}});hungry=hung?1:0;for(const p of ppl)cheer(p,-8*lost);

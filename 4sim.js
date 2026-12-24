@@ -47,7 +47,7 @@ const freeName=()=>{const f=NAMES.filter(n=>!ppl.some(p=>p.name==n));return pick
 const lvl=(p,j)=>{const x=(p.sk[j]||0);return x>=60?3:x>=25?2:x>=8?1:0};
 const pMax=p=>90*(has('train')?1.5:1)*(has('coats')?1.25:1)*(has('plate')?1.4:1)*(p.trait=='tough'?1.4:1);
 function recruit(name,trait){const p=Object.assign(person(JOBS.rest.c,C+rnd(-1,1),C+2.4),{nid:++nids,name:name||freeName(),trait:trait||pickR(Object.keys(TRAIT)),dj:'rest',nj:'rest',sk:{},cd:0,bag:emptyBag(),focus:'auto',mo:60,ph:rnd(0,6)});p.x=p.g.position.x;p.z=p.g.position.z;p.hp=pMax(p);ppl.push(p);return p}
-function look(p){const j=shift()=='n'?p.nj:p.dj,c=JOBS[j=='rest'&&p.dj!='rest'&&shift()=='n'?p.dj:j].c;if(p.col!=c){p.col=c;recol(p,c)}}
+function look(p){const j=shift()=='n'?p.nj:p.dj,w=j=='rest'&&p.dj!='rest'&&shift()=='n'?p.dj:j;if(p.col!=w){p.col=w;recol(p,JOBS[w].c,w,[...p.name].reduce((a,c)=>a*7+c.charCodeAt(0)&1023,3))}}
 const shift=()=>night||time>T.day-T.dusk?'n':'d';
 const tired=p=>p.dj!='rest'&&p.nj!='rest'&&p.trait!='owl';
 const speed=p=>2.7*(p.trait=='quick'?1.2:1)*(hungry?.75:1)*(p.hp<pMax(p)*.4?.75:1);
@@ -91,7 +91,7 @@ function questStep(){const q=quest;if(q.k=='kill')q.h=kills-q.base;if(q.k=='clea
 function questDone(){const q=quest;quest=null;res.scrap+=q.scrap;for(const p of ppl)cheer(p,p.name==q.by?25:8);say(`Done! ${q.by} is delighted, and everyone's mood is up. You got ${q.scrap} scrap.`,7);snd('up')}
 function questFail(){const p=ppl.find(p=>p.name==quest.by);if(p){cheer(p,-8);say(p.name+' is disappointed that nobody helped.',5)}quest=null}
 const nests=()=>zones.filter(q=>q.k=='nest'&&!q.dead).length;
-const attack=()=>T.zCount(hard1())*(1+T.friend*(bodies().length-1))*DIFF[lev].z*noise().f*gs.ease*rivalF()*(gs.cp?gs.cp.big:1)*(lastNight()?2:1)*(late()?2.5+(day-gs.due):1);
+const attack=()=>T.zCount(hard1())*(1+T.friend*(bodies().length-1))*DIFF[lev].z*noise().f*gs.ease*rivalF()*(gs.cp?gs.cp.big*oldFriends():1)*(lastNight()?2:1)*(late()?2.5+(day-gs.due):1);
 /* tonight's attack. The same all day, so scouts can report it */
 function raidPlan(){if(!gs.ease)return[];const day=hard1(),f=nests()?.55+.15*nests():1+Math.max(0,day-15)*.04,n=Math.round(attack()*f),l=[];
  for(let i=0;i<n;i++)l.push(day>6&&i%7==6?'bloat':day>5&&i%8==7?'brute':day>4&&i%6==5?'spit':day>1&&i%4==3||gs.rule=='run'?'run':'walk');

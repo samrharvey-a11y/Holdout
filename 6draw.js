@@ -70,6 +70,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  for(const n of nat)if(n&&n.sh>0){n.sh-=dt;n.g.rotation.z=n.sh>0?rnd(-.06,.06):0}
  for(const q of zones)if(q.hit>0){q.hit-=dt;q.m.position.x=q.hit>0?rnd(-.06,.06):0}else if(q.k=='nest'&&!q.dead)q.m.scale.setScalar(1+Math.sin(tt*2)*.025);
  for(const b of blds){if(b.con>0){const k=1-b.con/B[b.t].t;b.m.scale.y=.25+.75*k;if(b.head)b.head.visible=k>.8}else if(b.m.scale.y!=1){b.m.scale.y=1;if(b.head)b.head.visible=true}
+  const wd=b.con>0||b.t=='farm'||b.t=='trap'?0:b.hp<maxHp(b)*.33?2:b.hp<maxHp(b)*.66?1:0;if(b.wd!=wd)wear(b,wd);
   if(b.shake>0){b.shake-=dt;b.m.rotation.z=b.shake>0?rnd(-.05,.05):0}if(b.head){if(b.aim!=null)b.head.rotation.y=b.aim;if(b.kick>0)b.kick-=dt;b.head.position.z=b.kick>0?-.06*Math.cos(b.aim||0):0;b.head.position.x=b.kick>0?-.06*Math.sin(b.aim||0):0}
   if(b.door){let o=0;for(const p of ppl)if(hyp(p.x-b.x-.5,p.z-b.z-.5)<1.2)o=1;for(const p of pls)if(hyp(p.x-b.x-.5,p.z-b.z-.5)<1.2)o=1;b.door.position.y+=((o?-.42:.55)-b.door.position.y)*Math.min(1,dt*10)}
   if(b.crop){const g=b.gr||0;b.crop.visible=g>.03;b.crop.scale.set(1,.12+g,1);const r=g>.75?1:0;if(b.look!=r){b.look=r;b.crop.geometry=bake('crop'+r,cropP(r?0xf2c545:0x8fbf45))}}
@@ -78,13 +79,13 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  /* camAt = somewhere you asked to be shown. Walking brings you back */
  if(camAt&&(camAt.t<performance.now()||inp.x||inp.z))camAt=null;const to=camAt||{x:P.vx,z:P.vz};cx.x+=(to.x-cx.x)*Math.min(1,dt*6);cx.z+=(to.z-cx.z)*Math.min(1,dt*6);const q=zoom*(cam.aspect<1?1.2:1);cam.position.set(cx.x,15*q,cx.z+11*q);cam.lookAt(cx.x,0,cx.z);cam.updateMatrixWorld();
  const sh=17*Math.max(1,Math.min(1.6,q));if(sun.shadow.camera.right!=sh){Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh});sun.shadow.camera.updateProjectionMatrix()}
- sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();R.render(S,cam);overlay(dt);ringAt()}
+ sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();richDraw(p2);R.render(S,cam);overlay(dt);ringAt()}
 function size(){R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);OP=Math.min(devicePixelRatio,2);oc.width=innerWidth*OP;oc.height=innerHeight*OP;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
-const mctx=$('mini').getContext('2d');let lt=0,ut=0,mt=0,slow=0,fr=0,mg=-1;
+const mctx=$('mini').getContext('2d');let lt=0,ut=0,mt=0,slow=0,fr=0,mg=-1,hqSlow=0;
 function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;/* menus pause the game, unless a friend is playing too */
  chase();const go=!panel||net.on;if(net.role=='guest')guestStep(dt);else for(let i=0;i<gspeed&&go;i++)step(dt*(mode&&!net.on?.3:1));netTick();if(sayT>0&&go){sayT-=dt;if(sayT<=0)$('msg').textContent=''}draw(dt);
  /* if a phone struggles, drop sharpness first, then shadows */
- if(!panel&&raw<.3){slow+=raw;if(++fr==120){const a=slow/fr;if(a>.03){if(PR>1.2){PR=Math.max(1,PR*.72);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;VM.needsUpdate=gMat.needsUpdate=true}}fr=slow=0}}
+ if(!panel&&raw<.3){slow+=raw;if(++fr==120){const a=slow/fr;if(a>.03){if(hq&&!hqSlow++);else if(hq){setHQ(opts.hq=false);keep();hqSlow=0;note('High quality was slowing the game down, so it\'s off. You can turn it back on in Menu.',7)}else if(PR>1.2){PR=Math.max(1,PR*.72);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;VM.needsUpdate=gMat.needsUpdate=true}}else hqSlow=0;fr=slow=0}}
  ut+=dt;if(ut>.2){ut=0;hud();ambience();popUps()}mt+=dt;if(mt>.35){mt=0;if(mg!=gridV){mg=gridV;miniBase=null}drawMap(mctx,176,0);paintLens()}requestAnimationFrame(loop)}
-reset();size();showSaves();showPicks();
+reset();size();showSaves();showPicks();setHQ(opts.hq);
 requestAnimationFrame(loop);

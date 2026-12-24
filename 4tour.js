@@ -10,10 +10,10 @@ const CH=[
  {n:'The bridge',land:'river',camp:2,h:5,take:5,min:3,res:{wood:90,stone:70,food:70,scrap:35},tech:['spikes'],
   s:'Everyone still alive on this side of the river has to cross here. Somebody has to keep the crossing open.',g:'Keep the bridge tower standing for 4 nights. Raiders will go for it, so build stands nearby.',goal:()=>[day>4,past(4)],
   start(){const b=wat.reduce((l,w,i)=>w==2?[...l,i]:l,[]).sort((a,c)=>hyp(a%N-C,(a/N|0)-C)-hyp(c%N-C,(c/N|0)-C))[0]||idx(C+13,C),x=b%N,z=b/N|0,d=hyp(x-C,z-C);let best=null,bd=99;for(let a=-4;a<5;a++)for(let c=-4;c<5;c++){const X=x+a,Z=z+c,i=idx(X,Z);if(!inb(X,Z)||wat[i]||G[i]||hyp(X-C,Z-C)>d||zoneAt(X,Z,0))continue;const q=hyp(a,c);if(q>1.2&&q<bd){bd=q;best=[X,Z]}}const[X,Z]=best||[C+9,C];if(nat[idx(X,Z)])rmNat(nat[idx(X,Z)]);addB('span',X,Z);reveal(X,Z,7);gs.at={x:X+.5,z:Z+.5,l:'Bridge tower '}},
-  w:'Forty-one people crossed in four nights. One of them says there\'s a doctor in the woods, if she\'s still alive.',
-  pick:[{n:'Burn the bridge',i:'day',d:'Fewer zombies will follow you. There are still people on the other side.',go(o){o.hx=-2;o.mood=-22}},{n:'Leave it standing',i:'gate',d:'One more person catches you up, with 25 scrap. So will everything else.',go(o){o.ppl=1;o.res.scrap=25;o.hx=1}}]},
+  w:'Forty-one people crossed in four nights. One of them has heard the name Moss. A doctor, out in the woods, if she\'s still alive.',
+  pick:[{n:'Burn the bridge',i:'day',d:'Fewer zombies will follow you. Tobin has just gone back for the last of them.',go(o){o.hx=-2;o.mood=-22}},{n:'Leave it standing',i:'gate',d:'Tobin can finish what he started, and then catch you up with 25 scrap. So will everything else.',go(o){o.names=did('fed')?['Tobin','Junie']:['Tobin'];o.ppl=o.names.length;o.res.scrap=25;o.hx=1}}]},
  {n:'The doctor',land:'forest',camp:2,h:7,take:5,min:3,res:{wood:90,stone:60,food:80,scrap:40},tech:['clinic'],
-  s:'Dr Moss is holed up in a cabin in the woods. She has food until day 4, and there are zombies at the door.',g:'Reach the cabin by the end of day 4, walk Dr Moss home, and keep her alive until the next morning.',goal:()=>{const p=ppl.find(p=>p.vip);return[!!p&&!p.fol&&!p.down&&!!gs.n&&day>gs.n,!p?`Find Dr Moss. ${plural(Math.max(0,5-day),'day')} left`:p.fol?'Walk Dr Moss home':'Keep her safe tonight']},fail:()=>ppl.some(p=>p.vip)?0:zones.some(q=>q.k=='cabin'&&q.dead)?['Dr Moss is gone','She came all that way with you, and it wasn\'t enough.']:day>4&&['Too late','The light in the cabin went out on the fourth night. Nobody got there in time.'],
+  s:'This is who the radio was asking for. Dr Moss is holed up in a cabin in the woods. She has food until day 4, and there are zombies at the door.',g:'Reach the cabin by the end of day 4, walk Dr Moss home, and keep her alive until the next morning.',goal:()=>{const p=ppl.find(p=>p.vip);return[!!p&&!p.fol&&!p.down&&!!gs.n&&day>gs.n,!p?`Find Dr Moss. ${plural(Math.max(0,5-day),'day')} left`:p.fol?'Walk Dr Moss home':'Keep her safe tonight']},fail:()=>ppl.some(p=>p.vip)?0:zones.some(q=>q.k=='cabin'&&q.dead)?['Dr Moss is gone','She came all that way with you, and it wasn\'t enough.']:day>4&&['Too late','The light in the cabin went out on the fourth night. Nobody got there in time.'],
   start(){let x,z,i=0;do{const a=rnd(0,6.28);x=C+Math.cos(a)*24|0;z=C+Math.sin(a)*24|0}while(++i<400&&(zoneAt(x,z,4)||wat[idx(x,z)]||flow[idx(x,z)]>1e8));for(let a=-1;a<2;a++)for(let c=-1;c<2;c++){const n=nat[idx(x+a,z+c)];if(n)rmNat(n)}addZone({k:'cabin',x,z,r:3,hp:0,seen:1});guards(zones[zones.length-1]);gs.at={x,z,l:'Dr Moss '}},
   w:'She was asleep on the table with a frying pan in her hand. She has one box of medicine left, and winter is coming.',
   pick:[{n:'Use it on your people',i:'medic',d:'Everyone starts the winter well, and in better spirits.',go(o){o.mood=15}},{n:'Give it to the village',i:'people',d:'A child there is very ill. Two of the grown-ups come with you, but your own people wanted that medicine.',go(o){o.ppl=2;o.mood=-10}}]},
@@ -37,25 +37,25 @@ const CH=[
   s:'The boat comes at first light after night 4. So will everything within a hundred miles.',g:'Survive until dawn after night 4. The last night will be enormous.',goal:()=>[false,past(4)],w:'There it is, coming in through the mist with its engine off.',pick:[]}];
 const chap=()=>CH[gs.m];
 /* what the last choice and the last camp hand on. Kept so the chapter can be started again */
-function arrive1(){const c=chap(),k=gs.cp;while(ppl.length<c.min)recruit();for(let i=0;i<k.ppl&&ppl.length<CAMP[camp].cap;i++)recruit();for(const p of ppl)cheer(p,k.mood);c.start&&c.start();suggest();for(const p of ppl)look(p)}
-const newCp=()=>({who:[],tech:[],res:{},ppl:0,mood:0,hx:0,big:1,boat:gs&&gs.boat||6,kit:0});
+function arrive1(){const c=chap(),k=gs.cp;while(ppl.length<c.min)recruit();for(let i=0;i<k.ppl&&ppl.length<CAMP[camp].cap;i++)recruit(k.names&&k.names[i]);for(const p of ppl)cheer(p,k.mood);c.start&&c.start();suggest();for(const p of ppl)look(p)}
+const newCp=()=>({who:[],tech:[],res:{},ppl:0,mood:0,hx:0,big:1,boat:gs&&gs.boat||6,kit:0,...JSON.parse(JSON.stringify(gs?{dead:gs.dead,fl:gs.fl,tale:gs.tale,left:gs.left}:{dead:[],fl:[],tale:[],left:[]}))});
 function beginChapter(m,k){const c=CH[m],cp=JSON.parse(JSON.stringify(k)),g={};for(const r of RK)g[r]=Math.max(0,(c.res[r]||0)+(cp.res[r]||0));
  moveTo({land:c.land,day:1,camp:c.camp,tech:new Set([...cp.tech,...c.tech]),goods:g,me:cp.me,mates:cp.mates,who:cp.who.map(p=>({...p,vip:0,fol:0,down:0,bit:0,patient:0,hp:null})),kit:Array.from({length:cp.kit},()=>({t:'turret',w:'xbow',tr:{}})),
-  gs:{...newGs('story',2),dead:gs.dead,deeds:gs.deeds,left:gs.left,m,cp:k,last:c.last||0,rule:c.rule||'',big:cp.big,boat:cp.boat}});
+  gs:{...newGs('story',2),deeds:gs.deeds,dead:cp.dead||gs.dead,left:cp.left||gs.left,fl:cp.fl||[],tale:cp.tale||[],m,cp:k,last:c.last||0,rule:c.rule||'',big:cp.big,boat:cp.boat}});
  arrive1();newEvent();settle(`Chapter ${m+1}: ${c.n}. ${c.g}`)}
-function chapterWon(){const c=chap(),x=CH.length-1;gs.done=1;night=false;time=Math.min(time,T.day-20);save();won=true;end(true,c.n+(gs.m<x?': done':''),c.w)}
+function chapterWon(){const c=chap(),x=CH.length-1;settle1();gs.done=1;night=false;time=Math.min(time,T.day-20);save();won=true;end(true,c.n+(gs.m<x?': done':''),c.w)}
 const chapterLost=(h,t)=>end(false,h,t);
 /* called twice a second */
 function storyStep(){if(gs.done)return chapterWon();const c=chap(),f=c.fail&&!night&&c.fail();if(f)return chapterLost(...f);
  const q=zones.find(q=>q.k=='cabin'&&!q.dead);if(q&&bodies().some(p=>!(p.out>0)&&hyp(p.x-q.x,p.z-q.z)<2.4)){q.dead=1;const p=recruit('Dr Moss','book');Object.assign(p,{vip:1,fol:1,x:q.x,z:q.z+1.6,dj:'medic',nj:'rest'});p.sk.medic=30;look(p);gs.at={x:C,z:C,l:'Home '};say('"You took your time." Dr Moss is with you. Walk her home, and keep zombies off her.',9);snd('up')}
- if(!night&&c.goal()[0])chapterWon()}
+ if(!night&&c.goal()[0])return chapterWon();sagaStep()}
 /* someone who can't go anywhere alone keeps close to the nearest player */
-function follow(p,dt){const b=nearest(bodies(),p,99,q=>!(q.out>0))||{x:C,z:C};goTo(p,b.x,b.z,1.4,dt,3.9);if(hyp(p.x-C,p.z-C)<4){p.fol=0;gs.n=day;gs.at=null;say(p.name+' is safe by the fire. Keep it that way until morning.',7);snd('up');look(p)}}
+function follow(p,dt){const b=nearest(bodies(),p,99,q=>!(q.out>0))||{x:C,z:C};goTo(p,b.x,b.z,1.4,dt,3.9);if(hyp(p.x-C,p.z-C)<4){p.fol=0;gs.n=day;gs.at=null;say(p.name+' is safe by the fire. Keep it that way until morning.',7);snd('up');look(p);scene1('home')}}
 /* who goes on: the most experienced, unless you choose */
 const bestOf=n=>[...ppl].map(p=>[(p.vip?1e3:0)+(p.nick?40:0)+Object.values(p.sk).reduce((a,b)=>a+b,0),p.nid]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]);
-const seats=()=>gs.m==CH.length-1?gs.boat:CH[gs.m+1].take;
-function march(i,go){const c=chap(),lastC=gs.m==CH.length-1,o=c.pick[i];if(gs.gm!='story'||!gs.done||pending||!Array.isArray(go)||!o&&!lastC)return;const on=ppl.filter(p=>go.includes(p.nid)),off=ppl.filter(p=>!go.includes(p.nid));if(on.length>seats())return;
- if(lastC)return pending=()=>{gs.fin=1;end(true,'The last boat',`${on.length?on.map(full).join(', ')+' '+(on.length>1?'are':'is')+' aboard with you.':'You are the only one aboard.'} ${off.length?`There was no seat for ${off.map(p=>p.name).join(', ')}. They stood on the shore until you couldn\'t see them. `:'Nobody was left on the shore. '}${gs.left.length?gs.left.length+' more are still keeping your fires going along the road. ':''}${gs.dead.length?'You remember '+gs.dead.map(d=>d.n).slice(-10).join(', ')+'. ':'You lost nobody at all. '}On the way you chose: ${gs.deeds.join(', ').toLowerCase()}. ${kills} kills.`);forget('story')};
- const k=newCp();o.go(k);gs.deeds.push(o.n);gs.left.push(...off.map(p=>p.name));Object.assign(k,{who:on.map(ofP),tech:[...tech],me:ofPl(P),mates:{...mates,...Object.fromEntries(net.links.map(l=>[l.key,ofPl(l.q)]))}});const m=gs.m+1,cp=JSON.parse(JSON.stringify(k));pending=()=>beginChapter(m,cp)}
+const seats=stay=>gs.m==CH.length-1?gs.boat+(stay?bodies().length:0):CH[gs.m+1].take;
+function march(i,go){const c=chap(),lastC=gs.m==CH.length-1,o=c.pick[i];if(gs.gm!='story'||!gs.done||pending||!Array.isArray(go)||!o&&!lastC)return;const on=ppl.filter(p=>go.includes(p.nid)),off=ppl.filter(p=>!go.includes(p.nid));if(on.length>seats(i===1))return;
+ if(lastC)return pending=()=>{gs.fin=1;end(true,...ending(on,off,i===1));forget('story')};
+ gs.deeds.push(o.n);gs.left.push(...off.map(p=>p.name));const k=newCp();o.go(k);Object.assign(k,{who:on.map(ofP),tech:[...tech],me:ofPl(P),mates:{...mates,...Object.fromEntries(net.links.map(l=>[l.key,ofPl(l.q)]))}});const m=gs.m+1,cp=JSON.parse(JSON.stringify(k));pending=()=>beginChapter(m,cp)}
 /* a chapter that's been won can only be carried on from */
 function redo(){if(gs.gm=='story'&&!pending&&!gs.fin&&!gs.done)pending=()=>beginChapter(gs.m,gs.cp)}

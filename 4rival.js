@@ -29,7 +29,7 @@ function rDawn(){const r=gs.r;if(!r)return'';r.did={};r.warn=0;if(r.gone||r.live
  return t}
 /* twice a second */
 function rivalStep(){const r=gs.r;if(!r)return;if(r.live)r.up=net.far?1:0;/* guests can't see the link itself */if(r.live&&!net.far&&r.out){give(r.out.g);r.out=null}
- if(r.raid&&!night&&time>r.raid&&!r.gone){r.raid=0;const n=2+(day/3|0),q=rSite(),a=Math.atan2(q.z-C,q.x-C);for(let i=0;i<n;i++){const[x,z]=dry(C+Math.cos(a+rnd(-.2,.2))*(CAMP[camp].r+9),C+Math.sin(a+rnd(-.2,.2))*(CAMP[camp].r+9));addZ('rogue',x,z,{goal:'fire',soft:i%2==0})}flowDirty=true;say(`${n} fighters from ${r.n} are coming from the ${rSide()}!`,7);snd('bad')}}
+ if(r.raid&&!night&&time>r.raid&&!r.gone){r.raid=0;const n=2+(day/3|0),q=rSite();mob(n,Math.atan2(q.z-C,q.x-C));say(`${n} fighters from ${r.n} are coming from the ${rSide()}!`,7)}}
 
 /* ---- what you can do about them. Most things once a day ---- */
 const SNEAK={steal:'steal from them',sabo:'break something'};

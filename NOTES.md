@@ -14,11 +14,13 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 |---|---|
 | `1data.js` | All the numbers: costs, jobs, weapons, tech, traits, enemies. Start here for balance |
 | `2mesh.js` | 3D shapes. Each object is baked into one mesh to keep draw calls low |
+| `2rich.js` | High quality mode: textures, glow, grass, water, smoke, footprints. All made in code |
 | `3world.js` | Map, fog of war, pathfinding, zones, saving |
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
 | `4story.js` | Ways to play, rescue, dawn choices, friendships, noise, the fallen, the dog, Migration, the horde player |
 | `4tour.js` | The campaign: its chapters (`CH`), choices, and who carries on |
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
+| `4saga.js` | The campaign's story: scenes, what's remembered, and the endings |
 | `5wide.js` | Screens for the campaign and the camp next door |
 | `5view.js` | What's wrong, the evening report, packing, map views, pings, the horde player's buttons |
 | `5ui.js` | Panels, tap rings, god mode, build mode, touch and keyboard |
@@ -71,6 +73,10 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - The report only says what `know()` allows: 2 = a scout was outside the camp that day, 1 = the dog or the first two days, 0 = nothing.
 - `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one.
 - A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
+- The story is `SCENE` in `4saga.js`. Each scene has a chapter and day, or is played by an event. `gs.fl` remembers what matters later and `did()` asks about it. The choice that costs nothing goes last, because that's what happens if nobody answers. `gs.cp` keeps a copy of all of it, so starting a chapter again undoes it.
+- High quality (`hq`) only changes looks, never `rand`, so friends can each pick their own. It's off on phones at first, and turns itself off if frames stay slow. Its shader code sits inside `#ifdef HQ`, so it costs nothing when off. `stuff()` guesses what a part is made of from its colour.
+- Buildings look battered below two thirds and one third of their health (`wear`). Hats are in `HAT`, one for each job.
+- `node richtest.js` checks the models and High quality.
 - The neighbours live in `gs.r`. Everything you can do to them is in `CMDR`, and `rNo()` says why not. When a friend runs them (`live`), each game runs by itself and the two hosts send each other the messages in `FAR`. Whoever is being robbed decides whether it worked. Offers are taken from your stores at once, and come back if refused or the link drops.
 - `node widetest.js` checks the campaign and the neighbours. `npm i peer`, then `node linktest.js` links two full games. `node testplayer.js 2 12 5` plays campaign chapter 5, and `rival` instead of a number plays Rival camps.
 - The daily uses `fixed(name,fn)`, which swaps `rand` for a seeded one. Anything that must match for everyone has to use `rnd` or `pickR` inside it.
@@ -85,7 +91,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Nothing stops a friend changing their own game to cheat, but what one message can give or take is capped.
 - Migration, the horde player's points, the daily rules and the last night are tested for working, not for being fair.
 - The test player loses around day 13. It never builds a proper iron economy, so late-game balance is untested.
-- Not tested on a real phone.
+- Not tested on a real phone, and High quality hasn't been timed on a real graphics card.
 - Playing together: no relay server of our own, so very strict networks may not connect. If the host's tab is hidden, the game stops for everyone.
 - The sounds were chosen by name and by measuring them, not by ear.
 - Foremen, horses, mines and late upgrades are tested one by one, but the test player seldom gets that far.

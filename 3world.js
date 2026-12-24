@@ -8,7 +8,7 @@ let lev=1,land='forest',wat=new Uint8Array(N*N),nwx='clear',chill=0,quest=null,q
 /* choices kept on this device: difficulty and map for the next camp, and how far through the tutorial you are */
 /* gs = the kind of game being played, see 4story.js */
 let gs=null;
-const opts={diff:1,land:'forest',tips:true,tut:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(['camp','story','trek','rival','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
+const opts={diff:1,land:'forest',tips:true,tut:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null,/* phones start without it, to save their battery, and so do computers with no graphics card */hq:matchMedia('(pointer:fine)').matches&&realGPU()};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(typeof o.hq=='boolean')opts.hq=o.hq;if(['camp','story','trek','rival','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
 const keep=()=>{try{localStorage.setItem('holdout-opts',JSON.stringify(opts))}catch(e){}};
 /* hc = hardcore. use = what came in and went out, [today, yesterday], each {wood:[in,out]}. had = the stock last time we looked */
 let hc=false,use=[{},{}],had=null;
@@ -36,7 +36,7 @@ function rmB(b){S.remove(b.g);G[idx(b.x,b.z)]=null;b.gone=1;blds.splice(blds.ind
 const ready=b=>!b.con&&!b.gone;
 function reveal(x,z,r){x|=0;z|=0;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(a*a+c*c>r*r+1)continue;const X=x+a,Z=z+c;if(!inb(X,Z))continue;const i=idx(X,Z);if(!seen[i]){seen[i]=1;seenDirty=1;for(const l of net.links)l.seen.push(i);if(nat[i])nat[i].g.visible=true}}
  for(const q of zones)if(!q.seen&&hyp(q.x-x,q.z-z)<r+1){q.seen=1;q.g.visible=true;say('Found: '+ZONE[q.k][0]+'. '+ZONE[q.k][1]+'.',6);snd('up')}}
-function paintFog(){seenDirty=0;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const j=((N-1-z)*N+x)*4;fogD[j]=4;fogD[j+1]=6;fogD[j+2]=4;fogD[j+3]=seen[idx(x,z)]?0:222}fogT.needsUpdate=true;miniBase=null}
+function paintFog(){seenDirty=0;seenN++;for(let z=0;z<N;z++)for(let x=0;x<N;x++){const j=((N-1-z)*N+x)*4;fogD[j]=4;fogD[j+1]=6;fogD[j+2]=4;fogD[j+3]=seen[idx(x,z)]?0:222}fogT.needsUpdate=true;miniBase=null}
 let miniBase=null;
 
 /* ================= zombie routes: distance fields ================= */
@@ -93,7 +93,7 @@ function blank(){
  HQ={hq:1,nid:1,x:C-1,z:C-1,hp:CAMP[1].hp,max:CAMP[1].hp};for(const[x,z]of hq4)G[idx(x,z)]=HQ;
  P=newPl(PCOL[0],C);P.name=net.name||'Player 1';pls=[P];gear=P.gear;inp=P.inp}
 function reset(sv){blank();
- if(sv)load(sv);else fixed('map',genWorld);waterMesh(wat);campMesh();calcFlow();seenDirty=1;say('');if(!sv){headStart();fixed('event',()=>newEvent())}for(const l of net.links)seat(l)}
+ if(sv)load(sv);else fixed('map',genWorld);waterMesh(wat);campMesh();calcFlow();seenDirty=1;richMap();say('');if(!sv){headStart();fixed('event',()=>newEvent())}for(const l of net.links)seat(l)}
 function genWorld(){const a0=rnd(0,6.28),L=[['quarry',25],['den',25],['nest',35],['wreck',27],['grove',25],['nest',35],['quarry',33],['den',28],['wreck',33],['nest',35]];
  if(land=='town')L[4][0]=L[9][0]='wreck',L.push(['nest',36]);
  if(gs.gm=='rival')L[4]=['rival',29];L.forEach(([k,d],i)=>{if(land=='island')d=Math.max(d,30);const a=a0+i*6.283/L.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:k=='rival'?5:4.6,hp:k=='nest'?700:k=='den'?160:0})});
