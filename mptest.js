@@ -28,6 +28,9 @@ await J(()=>openRing({b:blds.find(b=>b.t=='turret')}));for(let i=0;i<2;i++)await
 await J(()=>sheet({k:'tech',tab:'Food'}));await g.click('[data-a=res0]');await until(h,()=>rs&&rs.k=='compost');
 await J(()=>sheet({k:'you'}));await g.click('[data-a=gearweapon]');await until(g,()=>gear.weapon==1);assert.deepEqual(await H(()=>[gear.weapon,net.links[0].q.gear.weapon]),[0,1]);
 await J(()=>sheet({k:'people'}));await g.selectOption('select[data-s=n]','gunner');await until(h,()=>ppl[0].nj=='gunner');await until(g,()=>ppl[0].nj=='gunner');await J(()=>open_(null));
+// a guest's sliders, squad orders and bell reach the host, and the results come back
+await J(()=>sheet({k:'people'}));await g.locator('[data-staff=patrol]').fill('1');await until(h,()=>ppl[0].dj=='patrol');await J(()=>{open_(null);cmd('squad',0,'follow')});await until(h,()=>squads[0].pl===net.links[0].q);await until(g,()=>squads[0].pl===P&&orderText(squads[0])=='Following you');
+await H(()=>{addB('bell',C-5,C+4)});await until(g,()=>cnt('bell')==1);await g.waitForTimeout(300);await g.click('#bBell');assert.equal(await H(()=>bell),0,'one tap only asks');await g.click('#bBell');await until(h,()=>bell==1);await until(g,()=>bell==1);await H(()=>{CMD.bell();rung=0;rmB(blds.find(b=>b.t=='bell'));CMD.squad(0,'patrol')});
 await H(()=>learn('stone'));await same('building');
 // nonsense, cheats and HTML from the other side do nothing
 const before=await H(()=>JSON.stringify([res.iron,ppl[0].dj,blds.length]));await J(()=>{for(const m of[{c:'build',a:['mortar',C+6,C+6]},{c:'build',a:['constructor',1,1]},{c:'build',a:['wall','x',null]},{c:'job',a:[{r:ppl[0].nid},'d','smith']},{c:'job',a:[{r:ppl[0].nid},'d','<b>']},{c:'job',a:[{r:99999},'d','rest']},{c:'toString',a:[]},{c:'ring',a:[{r:1},'nope']},{c:'deal',a:[{r:blds[0].nid},0]},{m:['a',null]},{m:[1e999,0,0,0,0]},null,5])send(m);net.conn.send('{bad')});await g.waitForTimeout(400);

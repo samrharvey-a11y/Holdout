@@ -5,7 +5,7 @@ await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTim
 await ev(()=>{window.requestAnimationFrame=()=>0;window.setup=()=>{reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of nat)if(n&&(hyp(n.x-C,n.z-C)<9||hyp(n.x-C-20,n.z-C)<9))rmNat(n);reveal(C+20,C,7);Object.assign(res,{wood:500,stone:500,scrap:500,iron:0,fuel:0})}});
 const setup=()=>ev(()=>setup());
 // every icon the game can ask for has a picture
-const need=await ev(()=>[...RK,...Object.keys(B),...Object.keys(W),...Object.keys(TRK),...Object.keys(GEAR),...Object.keys(JOBS),...Object.keys(ZK),...'people remove upgrade tick trade info post build tech you menu god day night speed bag'.split(' ')]);
+const need=await ev(()=>[...RK,...Object.keys(B),...Object.keys(W),...Object.keys(TRK),...Object.keys(GEAR),...Object.keys(JOBS),...Object.keys(ZK),...Object.values(TREE).flat().map(t=>t[5]),...'people remove upgrade tick trade info post build tech you menu god day night speed bag bell squad follow guard'.split(' ')]);
 const files=fs.readdirSync(__dirname+'/icons').map(f=>f.replace(/\.\w+$/,''));assert.deepEqual(need.filter(k=>!files.includes(k)),[]);
 assert.deepEqual(await ev(l=>l.filter(k=>{const e=document.createElement('i');e.className='ic ic-'+k;document.body.append(e);const n=getComputedStyle(e).backgroundImage=='none';e.remove();return n}),need),[]);
 // upgrades take two taps, survive a refresh in between, and closing works
@@ -24,7 +24,7 @@ for(const v of[[320,568],[390,800],[740,360]]){await p.setViewportSize({width:v[
   for(const t in B){const x=addB(t,C+3,C+3);for(const w of t=='turret'?Object.keys(W):[0]){if(w)x.w=w;openRing({b:x});see(t+(w||''))}rmB(x)}openRing({b:HQ});see('fire');const r=recruit();for(const j in JOBS){r.dj=j;openRing({p:r});see(j)}return out});assert.deepEqual(bad,[],v+'')}
 await p.setViewportSize({width:390,height:800});await ev(()=>size());
 // refunds: all, then less with damage; half once built, less with damage; repairs count
-await setup();assert.deepEqual(await ev(()=>{const t=o=>{const x=Object.assign(addB('shelter',C+4,C,o),{});return x},r=[];let x=t({con:5});r.push(refund(x));hurtB(x,maxHp(x)*.5);if(x.gone)r.push('gone');else r.push(refund(x));if(!x.gone)rmB(x);x=t();r.push(refund(x));hurtB(x,maxHp(x)*.5);r.push(refund(x));mend(x,999);r.push(refund(x));return r}),[{wood:18,stone:6},{wood:9,stone:3},{wood:9,stone:3},{wood:5,stone:2},{wood:9,stone:3}]);
+await setup();assert.deepEqual(await ev(()=>{const t=o=>{const x=Object.assign(addB('shelter',C+4,C,o),{});return x},r=[];let x=t({con:5});r.push(refund(x));hurtB(x,maxHp(x)*.5/T.frail);if(x.gone)r.push('gone');else r.push(refund(x));if(!x.gone)rmB(x);x=t();r.push(refund(x));hurtB(x,maxHp(x)*.5);r.push(refund(x));mend(x,999);r.push(refund(x));return r}),[{wood:18,stone:6},{wood:9,stone:3},{wood:9,stone:3},{wood:5,stone:2},{wood:9,stone:3}]);
 // wild builds pay back into the drop-off, so cancelling can't carry stock home
 assert.deepEqual(await ev(()=>{const d=addB('depot',C+20,C);d.store={wood:30,stone:30,ore:0,fuel:0};const w=res.wood,ok=place('turret',C+22,C+2),s={...d.store};place('remove',C+22,C+2);return[ok,s.wood,d.store.wood,res.wood-w]}),[1,18,30,0]);
 // god mode: plenty, no harm, no saving, and the real camp comes back
@@ -38,9 +38,10 @@ for(const k of q)await p.click(`[data-a="god:z${k}"]`);assert.deepEqual(await ev
 await p.click('[data-a="god:n5"]');await p.click('[data-a="god:zwalk"]');assert.equal(await ev(()=>cnt4('walk')),6);
 await p.click('[data-a="god:person"]');await p.click('[data-a="god:tech"]');await p.click('[data-a="god:map"]');assert.deepEqual(await ev(()=>[ppl.length>0,tech.size,seen.every(x=>x),zones.every(q=>q.seen)]),[true,28,true,true]);
 assert(await ev(()=>{open_(null);const w=zs.filter(z=>z.k=='walk'&&z.goal=='fire'),d=()=>w.reduce((s,z)=>s+hyp(z.x-C,z.z-C),0),a=d();for(let i=0;i<60;i++)step(.05);return d()<a-6}),'walkers head for the fire');
-assert(await ev(()=>{godDo('dawn');for(let i=0;i<100;i++)step(.05);return zs.every(z=>Number.isFinite(z.x)&&Number.isFinite(z.z))&&!zs.some(z=>z.goal=='fire')}),'dawn clears them');
+assert(await ev(()=>{const n=zs.filter(z=>z.goal=='fire').length;godDo('dawn');const m=zs.filter(z=>z.goal=='fire').length;for(let i=0;i<100;i++)step(.05);return n>5&&m==n&&zs.every(z=>Number.isFinite(z.x)&&Number.isFinite(z.z))}),'raiders stay after dawn');
+await ev(()=>{sheet({k:'god'})});await p.click('[data-a="god:clear"]');assert.equal(await ev(()=>raid()),false);
 const cap=await ev(()=>{godDo('n20');for(let i=0;i<30;i++)godDo('zrun');open_(null);const n=zs.length,t=performance.now();for(let i=0;i<60;i++)step(.03);return[n,(performance.now()-t)/60]});assert.equal(cap[0],300);console.log('300 enemies: '+cap[1].toFixed(1)+' ms a step');
-await ev(()=>godDo('dawn'));
+await ev(()=>{godDo('clear');godDo('dawn')});
 await ev(()=>{godDo('dusk');step(.02)});assert.equal(await ev(()=>night),true);await ev(()=>{godDo('dawn');fresh();saveT=99;step(.02)});
 assert.equal(await ev(()=>localStorage.getItem(KEY)),real,'save untouched');
 await p.tap('#bGod');await p.tap('[data-a="god:off"]');assert.deepEqual(await ev(()=>[god,gspeed,day,res.wood,res.iron]),[false,1,4,77,0]);

@@ -4,7 +4,8 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 
 /* ================= TUNING: change numbers here ================= */
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
-const T={friend:.5,day:100,dusk:12,night:62,seasonDays:5,
+/* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much dearer a trade gets each time you use it */
+const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
   zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:20,cropFood:5,downTime:22,wildRange:7};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
@@ -14,12 +15,13 @@ const B={
  turret:{n:'Bow stand',tab:'Defence',c:{wood:12,stone:6},hp:120,t:4,room:1,wr:0,wild:1,d:'One person stands on it and shoots. Tap it later to upgrade the weapon.'},
  trap:{n:'Spike trap',tab:'Defence',c:{wood:8,stone:4},hp:60,t:2,room:0,wild:1,need:'spikes',d:'Hurts every zombie that crosses it, and wears out unless someone repairs it.'},
  mortar:{n:'Mortar',tab:'Defence',c:{wood:25,stone:35,iron:8},hp:160,t:8,room:1,wr:0,wild:1,need:'mortar',d:'Hits groups a long way off, but nothing close. Needs one person.'},
+ bell:{n:'Town bell',tab:'Defence',c:{wood:20,stone:10,scrap:5},hp:120,t:5,room:1,d:'Ring it and everyone drops their work to defend the camp. They work at half speed the next day.'},
  farm:{n:'Farm plot',tab:'Food',c:{wood:6},hp:35,t:2,room:0,d:'Only grows while someone is working it. One farmer to a plot.'},
  pen:{n:'Animal pen',tab:'Food',c:{wood:25,stone:5,food:10},hp:90,t:6,room:1,need:'pens',d:'Animals eat a little food and give back more, if a farmer looks after them each day. Wolves love them.'},
  shelter:{n:'Shelter',tab:'Camp',c:{wood:18,stone:6},hp:140,t:6,room:1,d:'Beds for 2 survivors.'},
  hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. A researcher makes it three times faster.'},
  clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt come here to recover, slowly. A medic speeds it up. Beds go in the space around it.'},
- trader:{n:'Trading post',tab:'Camp',c:{wood:30,stone:15},hp:140,t:6,room:1,need:'trade',d:'Swap what you have too much of. Tap it to trade.'},
+ trader:{n:'Trading post',tab:'Camp',c:{wood:30,stone:15},hp:140,t:6,room:1,need:'trade',d:'Swap what you have too much of. Each trade gets dearer the more you use it, and eases a little every morning.'},
  depot:{n:'Drop-off',tab:'Work',c:{wood:15,stone:5},hp:130,t:3,room:1,wild:2,d:'Build it anywhere you have explored. Out in the wild it keeps its own stock until a transporter brings it home. You can build defences around it.'},
  shed:{n:'Cart shed',tab:'Work',c:{wood:30,stone:15},hp:150,t:7,room:2,need:'carts',d:'Lets transporters bring stock home from wild drop-offs by day. Upgrade it for bigger, faster carts.'},
  smelter:{n:'Smelter',tab:'Work',c:{wood:20,stone:40},hp:170,t:8,room:2,need:'smelt',d:'A smith turns 2 ore and 1 wood into 1 iron.'}};
@@ -49,7 +51,8 @@ const JOBS={
  farmer:{n:'Farmer',d:'Works plots and looks after animals',s:'dn',e:1,c:0x7fa83f},
  gatherer:{n:'Gatherer',d:'Chops, mines and salvages',s:'d',e:2,c:0xa0703c},
  transporter:{n:'Transporter',d:'Carts wild stock home. Needs a cart shed',s:'d',e:2,c:0xb8562f,need:'carts'},
- patrol:{n:'Patrol guard',d:'By day hunts wolves and clears squatters. By night guards the camp',s:'dn',e:2,c:0x8a3f3f},
+ /* patrol is the soldier's old name, kept so saved camps still load */
+ patrol:{n:'Soldier',d:'Fights in a squad you can give orders to: patrol, guard a spot, follow you or attack a nest',s:'dn',e:2,c:0x8a3f3f},
  scout:{n:'Scout',d:'Uncovers the map',s:'d',e:2,c:0x4f8a83},
  builder:{n:'Builder',d:'Builds, repairs and rebuilds when it\'s quiet',s:'dn',e:1,c:0xe0b83c},
  engineer:{n:'Battle engineer',d:'Repairs under attack',s:'dn',e:2,c:0xd87f2a,need:'engineer'},
@@ -57,41 +60,46 @@ const JOBS={
  medic:{n:'Medic',d:'Picks up the fallen and heals the hurt',s:'dn',e:1,c:0xe4dfd0},
  researcher:{n:'Researcher',d:'Works in the research hut',s:'dn',e:1,c:0x7c62a8},
  smith:{n:'Smith',d:'Smelts ore into iron',s:'dn',e:2,c:0x5b5b60,need:'smelt'}};
+/* the trait that suits a job, used when the sliders pick people */
+const FIT={gunner:'sharp',farmer:'green',researcher:'book',patrol:'brawl',transporter:'strong',gatherer:'strong'};
+const SQUAD=[['Red','#e2604a'],['Blue','#6fb0e8'],['Gold','#f0c24b']];
 const TRAIT={sharp:['Sharpshooter','+25% damage on a stand'],green:['Green fingers','Farms 30% faster'],strong:['Strong back','Carries 50% more'],quick:['Quick feet','Moves 20% faster'],tough:['Tough','+40% health'],owl:['Night owl','Never tired from working both shifts'],book:['Bookish','Researches 40% faster'],brawl:['Brawler','+40% damage up close'],eater:['Big eater','Eats 2 extra food'],dark:['Scared of the dark','Works 40% slower at night'],clumsy:['Clumsy','Works 15% slower'],light:['Light eater','Eats 1 less food']};
 
-/* [key, name, what it does, cost, seconds] */
+/* tech you can also research from a building's ring */
+const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks'],clinic:['surgery'],depot:['crates','drill'],shed:['motor']};
+/* [key, name, what it does, cost, seconds, picture] */
 const TREE={Defence:[
- ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18],
- ['barb','Barbed arrows','Stands do 25% more damage',{wood:25,scrap:10},22],
- ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers',{wood:30,scrap:10},22],
- ['engineer','Battle engineers','Unlocks a job that repairs under attack',{wood:40,stone:40,scrap:25},32],
- ['quick','Drill practice','Stands fire 25% faster',{food:30,scrap:30,iron:5},36],
- ['mortar','Mortar','Unlocks the mortar',{stone:50,scrap:25,iron:10},36],
- ['heavy','Heavy weapons','Unlocks the cannon and gatling gun',{iron:35,scrap:50,fuel:12},55]],
+ ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18,'wall'],
+ ['barb','Barbed arrows','Stands do 25% more damage',{wood:25,scrap:10},22,'barbed'],
+ ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers',{wood:30,scrap:10},22,'trap'],
+ ['engineer','Battle engineers','Unlocks a job that repairs under attack',{wood:40,stone:40,scrap:25},32,'engineer'],
+ ['quick','Drill practice','Stands fire 25% faster',{food:30,scrap:30,iron:5},36,'rate'],
+ ['mortar','Mortar','Unlocks the mortar',{stone:50,scrap:25,iron:10},36,'mortar'],
+ ['heavy','Heavy weapons','Unlocks the cannon and gatling gun',{iron:35,scrap:50,fuel:12},55,'cannon']],
 Food:[
- ['compost','Compost','Crops need 25% less work',{wood:20,food:5},18],
- ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22],
- ['irrigate','Irrigation','+2 food from every harvest',{stone:30,scrap:8},22],
- ['kitchen','Camp kitchen','Everyone eats 1 less food',{wood:40,stone:30,scrap:20},32],
- ['green','Greenhouse frames','Winter no longer slows your crops',{wood:50,scrap:25,iron:6},36],
- ['breed','Better feed','Animals give 50% more food',{food:50,scrap:20},36],
- ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50]],
+ ['compost','Compost','Crops need 25% less work',{wood:20,food:5},18,'compost'],
+ ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22,'pen'],
+ ['irrigate','Irrigation','+2 food from every harvest',{stone:30,scrap:8},22,'water'],
+ ['kitchen','Camp kitchen','Everyone eats 1 less food',{wood:40,stone:30,scrap:20},32,'kitchen'],
+ ['green','Greenhouse frames','Winter no longer slows your crops',{wood:50,scrap:25,iron:6},36,'greenhouse'],
+ ['breed','Better feed','Animals give 50% more food',{food:50,scrap:20},36,'feed'],
+ ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50,'meals']],
 Community:[
- ['tools','Better tools','Everyone gathers 40% faster',{wood:20,stone:15},18],
- ['clinic','Medicine','Unlocks the infirmary',{food:15,stone:20,scrap:6},22],
- ['bunks','Bunk beds','+1 bed in every shelter',{wood:35,scrap:8},22],
- ['trade','Trading','Unlocks the trading post',{wood:35,food:20,scrap:10},28],
- ['train','Training','Survivors have 50% more health and hit 30% harder',{food:45,scrap:30},36],
- ['surgery','Surgery','Infirmaries heal twice as fast, with 2 more beds',{food:40,scrap:30,iron:6},36],
- ['radio','Radio mast','Up to 2 survivors join each morning',{iron:20,scrap:45,fuel:8},50]],
+ ['tools','Better tools','Everyone gathers 40% faster',{wood:20,stone:15},18,'tools'],
+ ['clinic','Medicine','Unlocks the infirmary',{food:15,stone:20,scrap:6},22,'clinic'],
+ ['bunks','Bunk beds','+1 bed in every shelter',{wood:35,scrap:8},22,'rest'],
+ ['trade','Trading','Unlocks the trading post',{wood:35,food:20,scrap:10},28,'trade'],
+ ['train','Training','Survivors have 50% more health and hit 30% harder',{food:45,scrap:30},36,'train'],
+ ['surgery','Surgery','Infirmaries heal twice as fast, with 2 more beds',{food:40,scrap:30,iron:6},36,'hp'],
+ ['radio','Radio mast','Up to 2 survivors join each morning',{iron:20,scrap:45,fuel:8},50,'radio']],
 Industry:[
- ['carts','Carts','Unlocks the cart shed and transporters',{wood:30,stone:15},18],
- ['smelt','Smelting','Unlocks the smelter and smith',{wood:25,stone:40,scrap:8},24],
- ['crates','Bigger stores','Drop-offs hold 60% more',{wood:45,scrap:10},22],
- ['drill','Quarry tools','Rich seams give 50% more',{wood:40,stone:40,scrap:25},32],
- ['motor','Engines','Unlocks motor trucks',{iron:20,scrap:30,fuel:8},40],
- ['auto','Clockwork loaders','Empty stands fire at 40% speed, using fuel',{iron:25,scrap:35,fuel:8},40],
- ['flood','Floodlights','+20% range at night, and fog stops mattering',{iron:30,scrap:40,fuel:15},50]]};
+ ['carts','Carts','Unlocks the cart shed and transporters',{wood:30,stone:15},18,'transporter'],
+ ['smelt','Smelting','Unlocks the smelter and smith',{wood:25,stone:40,scrap:8},24,'smelter'],
+ ['crates','Bigger stores','Drop-offs hold 60% more',{wood:45,scrap:10},22,'depot'],
+ ['drill','Quarry tools','Rich seams give 50% more',{wood:40,stone:40,scrap:25},32,'drill'],
+ ['motor','Engines','Unlocks motor trucks',{iron:20,scrap:30,fuel:8},40,'gear'],
+ ['auto','Clockwork loaders','Empty stands fire at 40% speed, using fuel',{iron:25,scrap:35,fuel:8},40,'clockwork'],
+ ['flood','Floodlights','+20% range at night, and fog stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight']]};
 const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.3,d:7,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1,d:22,g:4},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
 const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win']};
 const SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog'};
@@ -101,6 +109,6 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound, made on the fly ================= */
 let AC=null,mute=false;const sT={};
-const SND={chop:[180,90,.07,'square',.05],mine:[520,300,.06,'triangle',.09],tend:[420,700,.12,'sine',.07],arrow:[900,300,.07,'triangle',.06],shot:[300,80,.09,'sawtooth',.045],hit:[140,60,.09,'square',.06],wall:[95,50,.12,'square',.06],build:[240,360,.1,'triangle',.1],up:[400,900,.28,'triangle',.1],boom:[110,28,.45,'sawtooth',.12],dusk:[196,98,1.3,'sawtooth',.06],dawn:[330,660,.8,'triangle',.09],bad:[220,70,.5,'sawtooth',.08],spit:[600,200,.14,'sine',.06],howl:[330,520,.9,'sine',.07],forge:[1100,700,.09,'triangle',.05]};
+const SND={chop:[180,90,.07,'square',.05],mine:[520,300,.06,'triangle',.09],tend:[420,700,.12,'sine',.07],arrow:[900,300,.07,'triangle',.06],shot:[300,80,.09,'sawtooth',.045],hit:[140,60,.09,'square',.06],wall:[95,50,.12,'square',.06],build:[240,360,.1,'triangle',.1],up:[400,900,.28,'triangle',.1],boom:[110,28,.45,'sawtooth',.12],dusk:[196,98,1.3,'sawtooth',.06],bell:[880,820,1.4,'triangle',.16],dawn:[330,660,.8,'triangle',.09],bad:[220,70,.5,'sawtooth',.08],spit:[600,200,.14,'sine',.06],howl:[330,520,.9,'sine',.07],forge:[1100,700,.09,'triangle',.05]};
 function snd(k){relay('snd',k);if(!AC||mute)return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const[a,b,d,w,v]=SND[k],o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(a*rnd(.94,1.06),t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
 addEventListener('pointerup',()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume()}catch(e){}});

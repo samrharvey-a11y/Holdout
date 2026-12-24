@@ -1,0 +1,47 @@
+// Checks the camp rules: towers, repairs, squads, raids, the bell, trading and moving with a mouse
+const {chromium}=require('playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));const ev=(f,a)=>p.evaluate(f,a),is=async(n,f,want=true)=>assert.deepEqual(await ev(f),want,n);
+await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await p.click('#fresh');
+// hold the mouse and you walk to the cursor, then stop there. A quick click doesn't move you
+await ev(()=>{window.setup=()=>{reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<16)rmNat(n);reveal(C,C,16);clearEvent();Object.assign(res,{wood:500,stone:500,scrap:500,food:500,iron:100,fuel:50});time=5};setup();P.x=C+3;P.z=C+4});await p.waitForTimeout(500);
+let m=await ev(()=>scr(P.x+3,0,P.z+2));const at=await ev(()=>[P.x+3,P.z+2]);await p.mouse.move(m[0],m[1]);await p.mouse.down();for(let i=0;i<14;i++){await p.waitForTimeout(120);m=await ev(([x,z])=>scr(x,0,z),at);await p.mouse.move(m[0],m[1])}
+const end=await ev(()=>[P.x,P.z,inp.x,inp.z]);await p.mouse.up();assert(Math.hypot(end[0]-at[0],end[1]-at[1])<.6,'walks to the cursor: '+end+' '+at);assert.deepEqual(end.slice(2),[0,0]);
+const was=await ev(()=>[P.x,P.z]);await p.mouse.click(m[0]+150,m[1]);await p.waitForTimeout(300);assert.deepEqual(await ev(()=>[P.x,P.z]),was,'a click is not a walk');
+await ev(()=>{window.requestAnimationFrame=()=>0;window.run=(s,f)=>{for(let i=0;i<s*20&&!over;i++){step(.05);f&&f()}};window.hire=(dj,nj)=>{const p=recruit('T'+ppl.length,'light');p.dj=dj;p.nj=nj||'rest';return p}});
+// towers: moving steps you off at once, on the side you're heading for, without a jump
+await is('towers',()=>{setup();const t=addB('turret',C+5,C);P.x=C+4.4;P.z=C+.5;time=T.day-1;night=true;time=1;toSpawn=['walk'];spawnT=99;run(.6,()=>draw(.05));const up=P.mount===t&&P.vy>.5;inp.x=1;let far=0,lx=P.vx,back=0;for(let i=0;i<40;i++){step(.016);draw(.016);far=Math.max(far,Math.abs(P.vx-lx));back=Math.max(back,lx-P.vx);lx=P.vx}inp.x=0;return[up,!P.mount,P.x>C+6.4,far<.2,back<.01]},[true,true,true,true,true]);
+await is('no hopping over walls',()=>{setup();const t=addB('turret',C+5,C);for(let z=-6;z<7;z++)if(z)addB('wall',C+5,C+z);P.x=C+4.4;P.z=C+.5;P.mount=t;inp.x=1;walk(.05);inp.x=0;return P.x<C+5});
+// buildings finish alone, faster with help, undamaged either way, and break easily until then
+await is('building',()=>{const go=help=>{setup();P.x=help?C+5:C-9;P.z=C+4.6;place('hut',C+5,C+3);const b=blds[0];let s=0;while(b.con&&s<60){step(.05);s+=.05}return[s,b.hp/maxHp(b)>.99]},a=go(0),c=go(1);return[a[0]<7.2,a[1],c[0]<a[0]/2.5,c[1]]},[true,true,true,true]);
+await is('frail',()=>{setup();place('hut',C+5,C+3);const b=blds[0],h=b.hp;hurtB(b,5);const d=h-b.hp;b.con=0;b.hp=100;hurtB(b,5);return[d,100-b.hp]},[15,5]);
+// repairs cost a share of what it was made from, and stop when that runs out
+await is('repair',()=>{setup();const b=addB('turret',C+5,C+3,{w:'cannon'});b.hp=maxHp(b)*.5;const quote=fixCost(b),w={...res};while(b.hp<maxHp(b)-.01)if(!mend(b,1))return'stuck';const paid=Object.keys(quote).every(k=>w[k]-res[k]<=quote[k]&&w[k]-res[k]>=quote[k]-1);b.hp=50;res.iron=0;return[Object.keys(quote).sort().join(),paid,mend(b,1),b.hp,b.lack]},['fuel,iron,stone,wood',true,false,50,'iron']);
+await is('builder repairs',()=>{setup();const b=addB('wall',C+5,C+3);b.hp=20;const q=hire('builder');res.wood=0;run(4);const none=b.hp;res.wood=50;run(14);return[none,b.hp>85,res.wood<50]},[20,true,true]);
+// medics and infirmaries heal you, day or night
+await is('healing',()=>{const go=f=>{setup();P.x=C+4;P.z=C+4;f();P.hp=20;run(4);return P.hp-20},no=go(()=>{}),med=go(()=>{const q=hire('medic','medic');q.x=C+5;q.z=C+4}),cl=go(()=>addB('clinic',C+4,C+6));return[no<6,med>15,cl>12]},[true,true,true]);
+// raiders outlast the night, nobody deserts a stand while they're about, and a bad position isn't saved over a good one
+await is('raid stays',()=>{setup();addB('turret',C+5,C);const g=hire('rest','gunner');day=5;time=T.day-.02;run(.1);const sv=memSave;toSpawn=[];const z=addZ('brute',C+30,C,{goal:'fire'});z.hp=1e6;time=T.night;step(.05);const mor=!night&&zs.includes(z);saveT=99;run(3);return[mor,g.up>0,memSave===sv,goal().includes('Raiders')]},[true,true,true,true]);
+await is('raiders saved at dusk',()=>{z=zs.find(z=>z.goal=='fire');save();reset(getSave());return zs.some(z=>z.goal=='fire'&&z.k=='brute')});
+await is('soft targets',()=>{setup();for(let i=0;i<2;i++){const t=addB('turret',C+5,C+i*2-1),g=hire('gunner','gunner')}addB('shelter',C+6,C+4);addB('shelter',C-7,C);night=true;time=1;toSpawn=['walk'];spawnT=99;run(4);const f=[...blds].filter(b=>b.t=='shelter').map(guarded);const z=addZ('walk',C-1,C-14,{goal:'fire',soft:1});z.sp=3;z.hp=1e6;P.x=C+4;let hit=null;run(14,()=>{const s=blds.find(b=>b.x==C-7);if(!hit&&(!s||s.hurt))hit='undefended'});return[...f,hit]},[true,false,'undefended']);
+// squads: patrol, guard, follow, attack
+await is('squads',()=>{setup();const q=hire('patrol','patrol'),r=hire('patrol','patrol');r.sq=1;CMD.squad(0,'guard',C+12,C+3);CMD.squad(1,'follow');P.x=C-8;P.z=C-6;run(9);const a=[hyp(q.x-C-12,q.z-C-3)<2,dist(r,P)<2.5];night=true;time=1;toSpawn=['walk'];spawnT=99;run(5);a.push(hyp(q.x-C-12,q.z-C-3)<2);CMD.squad(0,'patrol');run(8);a.push(hyp(q.x-C,q.z-C)<4);
+ const n=zones.find(q=>q.k=='den');n.hp=20;q.x=n.x+4;q.z=n.z+4;reveal(n.x,n.z,8);night=false;time=5;CMD.squad(0,'attack',n);run(6);return[...a,!!n.dead,squads[0].o]},[true,true,true,true,true,'patrol']);
+await is('squad orders are checked',()=>{const s=JSON.stringify(squads.map(s=>s.o));CMD.squad(9,'follow');CMD.squad(0,'guard',null,3);CMD.squad(0,'attack',HQ);CMD.squad(0,'toString');CMD.squad('0','follow');return JSON.stringify(squads.map(s=>s.o))===s});
+// the bell: all hands, then a slow day, then back to normal
+await is('bell',()=>{setup();addB('bell',C-4,C+4);addB('turret',C+5,C);const f=hire('farmer'),g=hire('gatherer');addB('farm',C-5,C-5);const pc=pace(f,'farmer');CMD.bell();const z=addZ('brute',C+9,C,{goal:'fire'});z.hp=1e6;z.dmg=0;run(5);const a=[bell,[f,g].filter(p=>p.up).length,[f,g].filter(p=>p.want=='spear').length];z.dead=2;run(.2);a.push(bell);const slow=()=>pace(f,'farmer')/pc;a.push(slow());dawn();a.push(slow());dawn();a.push(slow());return a},[2,1,1,0,1,.5,1]);
+// trades get dearer with use and recover overnight
+await is('trading',()=>{setup();const t=addB('trader',C+5,C),f=[];for(let i=0;i<3;i++){const w=res.food;CMD.deal(t,0);f.push(w-res.food)}dawn();const q=price(0).food;CMD.deal(t,99);CMD.deal(t,'0');return[...f,q]},[20,26,32,32]);
+// research from a building, with the reason when it can't start
+await is('ring tech',()=>{setup();const f=addB('farm',C+5,C+3),k=()=>ringB(f).l.find(x=>x.a=='tekcompost');const a=k().d;addB('hut',C-6,C);const ok=!k().lk;ringDo(f,'tekirrigate');const no=rs;ringDo(f,'tekcompost');return[a,ok,no,rs.k]},['Build a research hut first',true,null,'compost']);
+// sliders: real drags, only from those resting, best suited first
+await ev(()=>{setup();addB('hut',C-6,C);for(let i=0;i<5;i++)hire('rest');ppl[3].trait='green';ppl[0].dj='scout';sheet({k:'people'})});
+const slide=async(j,n)=>{await p.locator(`[data-staff=${j}]`).fill(''+n)};await slide('farmer',1);await is('best farmer',()=>ppl.map(p=>p.dj),['scout','rest','rest','farmer','rest']);await slide('gatherer',5);await is('only the resting',()=>ppl.map(p=>p.dj),['scout','gatherer','gatherer','farmer','gatherer']);assert.equal(await p.textContent('#idle'),'0');await slide('gatherer',1);await is('freed',()=>ppl.filter(p=>p.dj=='rest').length,2);
+await p.click('[data-a=shiftn]');await slide('patrol',2);await is('night shift',()=>ppl.filter(p=>p.nj=='patrol').length,2);
+await p.click('[data-a=squads]');await p.locator('[data-a^=nsq]').first().click();await is('next squad',()=>ppl.filter(p=>p.sq==1).length,1);await p.click('[data-a=sqg1]');const g=await ev(()=>scr(C+3.5,0,C+5.5));await p.mouse.click(g[0],g[1]);await is('guard by tapping',()=>[squads[1].o,Math.floor(squads[1].x-C),aimSq],['guard',3,null]);
+await ev(()=>{const m=P;sheet({k:'tech',tab:'Food'})});await p.click('[data-a=sel1]');assert.match(await p.textContent('.td'),/Animal pens[\s\S]*Locked/);await p.click('[data-a=sel0]');await p.click('[data-a=res0]');await is('tech tree',()=>rs.k,'compost');
+await ev(()=>sheet({k:'you'}));await p.click('[data-a=slotboots]');await p.click('[data-a=gearboots]');await is('equipment',()=>gear.boots,1);
+// it all survives a save, and camps from before squads still load
+await is('saved',()=>{setup();const n=zones.find(q=>q.k=='nest'),q=hire('patrol');q.sq=2;CMD.squad(1,'attack',n);CMD.squad(0,'guard',50,51);glut[2]=3;weary=1;save();reset(getSave());return[squads.map(s=>s.o).join(),squads[1].q===zones.find(q=>q.k=='nest'),squads[0].x,ppl[0].sq,glut[2],weary]},['guard,attack,patrol',true,50,2,3,1]);
+await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];reset(d);run(1);return[squads.length,glut.length,weary]},[3,7,0]);
+assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
