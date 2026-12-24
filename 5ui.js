@@ -1,0 +1,153 @@
+/* ================= small helpers ================= */
+const pops=[];function pop(t,x,z,s){relay('pop',t,x,z,s?1:0);if(pops.length>22)return;pops.push({t,x:x+rnd(-.2,.2),z,l:.9,s})}
+let sayT=0;/* say = everyone sees it, tell = one player, note = this screen */
+function say(t,s=3){relay('say',t,s);note(t,s)}
+const tell=(q,t,s)=>q.remote?relay('say',t,s):note(t,s);
+function note(t,s=3){$('msg').textContent=t;sayT=s;if(t){log.unshift((night?'Night ':'Day ')+day+': '+t);log.length=Math.min(log.length,30)}}
+/* pictures come from the icons folder: ic('wood') shows icons/wood.svg */
+const ic=k=>`<i class="ic ic-${k}" aria-hidden="true"></i>`;
+const cs=(c,plain)=>Object.keys(c).map(k=>`<span class="c ${!plain&&res[k]<c[k]?'no':''}" title="${k}">${ic(k)}${c[k]}</span>`).join('');
+function goal(){const c=t=>blds.filter(b=>b.t==t).length;if(night)return cnt('turret')?'Stand on an empty bow stand, or fight by the fire':'Fight by the fire';if(sum(P.bag)>=bagCap())return'Bag full: unload at the fire or a drop-off';if(!c('turret'))return'Chop and mine, then build a bow stand';if(!c('farm'))return'Build a farm plot and stand by it to work it';if(!c('shelter'))return'Build a shelter so survivors can join';const idle=ppl.find(p=>p.dj=='rest'&&p.nj=='rest');if(idle)return'Tap '+idle.name+' to give them a job';if(!c('hut'))return'Build a research hut to unlock tech';if(!rs&&tech.size<28&&!tech.size)return'Pick something to research in Tech';if(ppl.some(p=>p.dj=='transporter')&&!c('shed'))return'Transporters need a cart shed';if(!has('carts')&&tech.size>1)return'Research Carts to bring goods home from the wild';if(has('carts')&&!wildDepots().length)return'Explore for a quarry, then build a drop-off there';if(day%5==0)return'Something huge comes tonight: '+sides.join(', ');return'Tonight: '+sides.join(', ')}
+const meter=(k,v,m,t)=>`<div class="mt" title="${t}">${ic(k)}<span><b class="m-${k}" style="width:${clamp(100*v/m,0,100)}%"></b></span><small>${Math.max(0,Math.ceil(v))}/${m}</small></div>`;
+function hud(){if(god)for(const k of RK)res[k]=999;const e=eat();$('res').innerHTML=RK.map(k=>`<div class="${k=='food'&&res.food<e?'low':''}">${ic(k)}<b>${res[k]>9999?(res[k]/1000|0)+'k':res[k]>999?(res[k]/1000).toFixed(1)+'k':res[k]}</b><span>${k=='food'?'eats '+e:k}</span></div>`).join('');
+ $('day').innerHTML=ic(night?'night':'day')+(night?'Night ':'Day ')+day;$('sea').textContent=SEASON[season()]+(wx!='clear'?', '+WX[wx].toLowerCase():'');document.body.classList.toggle('night',night);$('pp').innerHTML=ic('people')+ppl.length+'/'+room();
+ $('bar').firstChild.style.width=100*time/(night?T.night:T.day)+'%';$('goaltext').textContent=goal();$('bNight').style.display=night?'none':'';
+ const idle=ppl.filter(p=>p.dj=='rest'&&p.nj=='rest').length;$('bPeople').innerHTML=ic('people')+'People'+(idle?`<i class="badge">${idle}</i>`:'');const av=!rs&&cnt('hut')&&Object.keys(TREE).some(b=>TREE[b].some((t,i)=>!has(t[0])&&open1(b,i)&&can(t[3])));$('bTech').innerHTML=ic('tech')+'Tech'+(av?'<i class="badge">!</i>':'');
+ const r=$('rchip');r.style.display=rs?'':'none';if(rs)r.innerHTML=ic('tech')+techOf(rs.k)[1]+' '+Math.min(99,100*rs.t/rs.T|0)+'%';
+ $('stats').innerHTML=meter('hp',P.hp,pmax(),'Health')+meter('bag',sum(P.bag),bagCap(),'Bag');
+ $('bGod').style.display=$('bSpeed').style.display=god?'':'none';$('bSpeed').innerHTML=ic('speed')+gspeed+'x';if(ringOn)drawRing()}
+
+/* ================= sheets ================= */
+let view=null;
+function open_(id){closeRing();if(mode)setMode(null);panel=id;for(const p of document.querySelectorAll('.panel'))p.style.display=p.id==id?'':'none';inp.x=inp.z=0;rRing.visible=false}
+function sheet(v){view=v;open_('sheet');render(1)}
+const btn=(a,t,sm,ok=1,cl='')=>`<button data-a="${a}" class="opt ${cl}" ${ok?'':'disabled'}><span>${t}</span>${sm?`<small>${sm}</small>`:''}</button>`;
+const jobOpts=(p,s)=>Object.keys(JOBS).filter(j=>JOBS[j].s.includes(s)&&(!JOBS[j].need||has(JOBS[j].need))).map(j=>`<option value="${j}" ${p[s+'j']==j?'selected':''}>${JOBS[j].n}${lvl(p,j)?' '+'★'.repeat(lvl(p,j)):''}</option>`).join('');
+const state=p=>p.down?'Down! Needs help':p.patient?(p.bed?'In the infirmary':'Hurt, resting'):tired(p)?'Tired from two shifts':hungry?'Hungry':'Fine';
+const VIEWS={
+ people(){const j=(s)=>{const m={};for(const p of ppl)m[p[s]]=(m[p[s]]||0)+1;return Object.keys(JOBS).filter(k=>m[k]).map(k=>`<span class="tag" style="--k:#${JOBS[k].c.toString(16).padStart(6,'0')}">${ic(k)}${m[k]} ${JOBS[k].n.toLowerCase()}</span>`).join('')};
+  return['People',`<p>${ppl.length} of ${room()} places filled. ${beds()} beds, and this campfire supports ${CAMP[camp].cap}. They eat ${eat()} food each morning.</p>`+(ppl.length?`<div class="tags"><b>Day</b>${j('dj')}</div><div class="tags"><b>Night</b>${j('nj')}</div>${btn('suggest','Fill empty shifts for me','Only changes shifts set to Rest')}`+ppl.map(p=>`<div class="who"><button class="nm" data-a="who${p.nid}"><b>${p.name}</b><small>${TRAIT[p.trait][0]}</small><small class="${p.hp<pMax(p)*.5||p.down?'no':''}">${state(p)}</small></button><label>Day<select data-i="${p.nid}" data-s="d">${jobOpts(p,'d')}</select></label><label>Night<select data-i="${p.nid}" data-s="n">${jobOpts(p,'n')}</select></label></div>`).join(''):'<p>Nobody yet. Build a shelter, keep some food back, and someone will turn up at dawn.</p>')]},
+ person(){const p=view.p,i=ppl.indexOf(p);if(i<0){return['Gone','<p>They\'re no longer here.</p>']}const row=(s,t)=>view.s&&view.s!=s?'':`<h3>${ic(s=='d'?'day':'night')} ${t}</h3><div class="jobs">`+Object.keys(JOBS).filter(j=>JOBS[j].s.includes(s)&&(!JOBS[j].need||has(JOBS[j].need))).map(j=>`<button data-a="set${s}${j}" class="${p[s+'j']==j?'on':''}" style="--k:#${JOBS[j].c.toString(16).padStart(6,'0')}">${ic(j)}${JOBS[j].n}<small>${'★'.repeat(lvl(p,j))}</small></button>`).join('')+`</div><p class="note">${JOBS[p[s+'j']].d}.</p>`;
+  return[p.name,`<p>${TRAIT[p.trait][0]}: ${TRAIT[p.trait][1].toLowerCase()}. ${state(p)}. Health ${Math.ceil(p.hp)} of ${Math.round(pMax(p))}. Eats ${hunger(p)}.</p>`+row('d','Day job')+(p.dj=='gatherer'&&view.s!='n'?`<div class="jobs">`+['auto','wood','stone','ore','fuel'].map(k=>`<button data-a="foc${k}" class="${p.focus==k?'on':''}">${k=='auto'?'Whatever\'s short':ic(k)+cap1(k)}</button>`).join('')+'</div>':'')+row('n','Night job')+(tired(p)?'<p class="note no">Working both shifts makes them tired, so they work a third slower.</p>':'')+btn('people','See everyone')]},
+ tech(){const h=cnt('hut');return['Tech',`<p>${h?rs?`Researching ${techOf(rs.k)[1]}: ${Math.max(1,Math.ceil(rs.T-rs.t))} of ${rs.T} seconds of work left. A researcher, or you standing beside the hut, speeds it up.`:'Pick one thing to research at a time.':'Build a research hut first. It\'s under Build, Camp.'}</p><div class="tabs">${Object.keys(TREE).map(b=>`<button data-a="tab${b}" class="${view.tab==b?'on':''}">${b}</button>`).join('')}</div><div class="tree">`+TREE[view.tab].map((t,i)=>{const g=has(t[0]),o=open1(view.tab,i),r=rs&&rs.k==t[0],c=h&&o&&!rs&&can(t[3]);return`<button data-a="res${i}" class="${g?'got':r?'run':c?'can':''}" ${c&&!g?'':'disabled'}><b>${t[1]}</b><small>${t[2]}</small><small>${g?'Done':r?'In progress':o?cs(t[3])+' '+t[4]+'s':i==3||i==6?'Needs both above':'Needs '+TREE[view.tab][i<3?0:3][1]}</small></button>`}).join('')+'</div>']},
+ you(){return['You',`<p>${ic('hp')} ${Math.ceil(P.hp)} of ${pmax()} &nbsp; ${ic('dmg')} ${kills} kills</p>`+Object.keys(GEAR).map(k=>{const g=GEAR[k],l=gear[k],n=l<4;return`<div class="gear"><div class="gi">${ic(k)}</div><div><b>${g.l[l]}</b><small>${g.n} level ${l+1}. ${g.d} ${g.v[l]}</small></div>${n?btn('gear'+k,g.l[l+1],`${g.d} ${g.v[l+1]} ${cs(gearCost(l))}`,can(gearCost(l))):'<small>Best there is</small>'}</div>`}).join('')]},
+ info(){const b=view.b,D=B[b.t];if(b.gone)return['Gone','<p>This has been destroyed.</p>'];if(b.hq)return['Campfire level '+camp,'<p>If the fire goes out, the camp is lost. A bigger fire supports more survivors and lets you build further out.</p>'];let o=`<p>${D.d}</p>`;
+  if(b.t=='turret'&&W[b.w].next.length)o+='<h3>It can become</h3>'+W[b.w].next.map(k=>`<div class="gear one">${ic(k)}<div><b>${W[k].n}</b><small>${W[k].d||'More damage and range'}</small></div></div>`).join('');
+  if(armed(b)&&isWild(b))o+='<p>Turn on Send a gunner to have gunners fill this before the stands in camp, even at night.</p>';
+  if(b.t=='depot')o+=isWild(b)?`<p>A transporter brings this stock home by day. Defences within ${T.wildRange} squares can use it straight away. If this is destroyed, you lose most of it.</p>`:'<p>Inside the camp, so everything dropped here goes straight into the shared pool.</p>';
+  if(b.t=='shed'&&b.lv==3)o+='<p>Each trip burns 1 fuel. Without it, trucks crawl.</p>';if(b.t=='clinic'&&!ppl.some(p=>p.dj=='medic'||p.nj=='medic'))o+='<p>A medic would more than double the healing.</p>';
+  if(b.t=='trader')o+=`<p>${b.deals} trade${b.deals==1?'':'s'} left today.</p><div class="two">`+DEALS.map(([f,t],i)=>btn('deal'+i,cs(t,1),'for '+cs(f),b.deals>0&&can(f))).join('')+'</div>';
+  return[b.t=='turret'?W[b.w].n:D.n,o]},
+ site(){const q=view.b,g=zs.filter(z=>z.hz1===q||hyp(z.x-q.x,z.z-q.z)<6).length,pt=ppl.filter(p=>p.dj=='patrol').length;if(q.dead)return[ZONE[q.k][0],'<p>Cleared.</p>'];return[ZONE[q.k][0],`<p>${ZONE[q.k][1]}. ${q.hp?'Health '+Math.ceil(q.hp)+'. ':''}About ${g} ${q.k=='den'?'wolves':'enemies'} here.</p>`+(q.hp?btn('order',order===q?'Call the patrol off':'Send the patrol to destroy it',pt?`${pt} patrol guard${pt>1?'s':''} on day shift. They'll need a few, or your help.`:'Nobody is on patrol',order===q||pt):'')]},
+ map(){return['Map',`<canvas id="bigmap" width="640" height="640"></canvas><div class="tags">${[['#f08a3c','Camp'],['#a5c667','Your people'],['#e2604a','Enemies'],['#e9d27a','Drop-offs'],['#c97fd0','Nests']].map(([c,t])=>`<span class="tag" style="--k:${c}">${t}</span>`).join('')}</div>`]},
+ menu(){if(net.role=='guest')return['Menu','<p>You\'re playing in a friend\'s camp. It\'s saved on their device.</p>'+btn('sound','Sound: '+(mute?'off':'on'))+btn('help','How to play')+btn('log','What\'s happened so far')+btn('net:leave','Leave this camp')];return['Menu',`<p>${saveBad?NOSAVE:'The game saves by itself during the day and at dusk.'}</p>`+btn('net:open',ic('people')+' Play with a friend',net.on?'Your friend is here':net.code?'Room code '+net.code:'Share this camp over the internet')+btn('god:'+(god?'open':'on'),ic('god')+' God mode','Endless resources and time controls, for testing. Your camp is kept safe')+btn('sound','Sound: '+(mute?'off':'on'))+btn('help','How to play')+btn('log','What\'s happened so far')+btn('new',view.sure?'Tap again to wipe this camp':'Start from day 1','This wipes your current camp')]},
+ god(){const d=night?'Finish this night':'Skip to tomorrow';return['God mode',`<p>Everything is stocked up, and you and the fire can't be hurt. Nothing you do here is saved. Leaving takes you back to your last save.</p><h3>${ic('speed')} Speed</h3><div class="jobs">${[1,2,5].map(n=>`<button data-a="god:sp${n}" class="${gspeed==n?'on':''}">${n}x</button>`).join('')}</div><h3>Time</h3><div class="two">${btn('god:dawn',ic('day')+' '+d,'')}${btn('god:dusk',ic('night')+' Start the night','',!night)}</div><div class="row"><label>Morning of day <input id="gday" type="number" min="1" max="200" value="${day}"></label><button data-a="god:day">Go</button></div><h3>Send enemies</h3><p>They come from just outside the camp. ${zs.filter(z=>z.goal=='fire'||z.goal=='farm').length} are attacking now.</p><div class="jobs">${[1,5,20].map(n=>`<button data-a="god:n${n}" class="${godN==n?'on':''}">${n} at a time</button>`).join('')}</div><div class="spawn">${Object.keys(ZK).map(k=>`<button data-a="god:z${k}">${ic(k)}${ZK[k].n}</button>`).join('')}</div><h3>Camp</h3><div class="two">${btn('god:person',ic('people')+' Add a survivor',ppl.length+' now')}${btn('god:tech',ic('tech')+' Unlock all tech','')}${btn('god:map',ic('scout')+' Reveal the map','')}</div><div class="row">${btn('god:off','Leave god mode','Back to your real camp')}</div>`]},
+ friend(){return['Play with a friend',net.role!='host'?'<p>Your friend joins this camp and you share everything in it. They need the same game file, open on their device.</p><p>While you play together the game doesn\'t pause for menus, so keep it open and on screen.</p>'+btn('net:host','Get a room code'):`${net.code?`<p>Room code</p><div class="code">${net.code}</div>`:''}<p role="status">${net.msg}</p>`+btn('net:stop','Stop sharing')]},
+ lost(){return['Connection lost',`<p role="status">${net.msg}</p>`+btn('net:again','Join again')+btn('net:leave','Back to the start')]},
+ log(){return['What\'s happened',log.map(l=>`<p>${l}</p>`).join('')||'<p>Nothing yet.</p>']},
+ help(){return['How to play',HELP]}};
+const HELP=`<h3>Moving</h3><p>Phone: drag anywhere. PC: WASD or arrow keys. Pinch or scroll to zoom. Tap any person or building to see it.</p><h3>Working</h3><p>Stand next to something and you do the job. Wood and stone go in your bag, so unload at the fire or a drop-off.</p><h3>Defending</h3><p>One person to a bow stand, and that includes you. Walls block everyone, so leave a gate.</p><h3>Your people</h3><p>Everyone has a day job and a night job. Working both makes them tired, and hard work makes them hungrier.</p><h3>Farming</h3><p>Plots only grow while someone works them.</p><h3>The wild</h3><p>Quarries and wreck yards are rich but guarded. Build a drop-off there and it keeps its own stock until a transporter brings it home. Raiders go for wild buildings at night and stay until a patrol clears them.</p><h3>With a friend</h3><p>Open Menu, then Play with a friend, to get a room code. Your friend types it on this first screen. You share one camp, but each have your own bag and gear.</p><h3>Winning</h3><p>Find and destroy the three zombie nests.</p>`;
+function render(top){const[h,b]=VIEWS[view.k](),y=$('sbody').scrollTop;$('sh').textContent=h;$('sbody').innerHTML=b;$('sbody').scrollTop=top?0:y;if(view.k=='map')drawMap($('bigmap').getContext('2d'),640,1);hud()}
+$('sbody').onclick=e=>{const q=e.target.closest('[data-a]');if(!q||q.disabled)return;const a=q.dataset.a,b=view.b,s=p=>a.startsWith(p)&&a.slice(p.length);let v;
+ if(a.startsWith('god:'))return godDo(a.slice(4));if(a.startsWith('net:'))return netDo(a.slice(4));if(a=='suggest')cmd('suggest');else if(v=s('who')){const p=ppl.find(p=>p.nid==v);if(p)return sheet({k:'person',p})}else if(a=='people')return sheet({k:'people'});else if(v=s('setd'))cmd('job',view.p,'d',v);else if(v=s('setn'))cmd('job',view.p,'n',v);else if(v=s('foc'))cmd('focus',view.p,v);
+ else if(v=s('tab')){view.tab=v}else if(v=s('res'))cmd('research',view.tab,+v);else if(v=s('gear'))cmd('gear',v);
+ else if(v=s('deal'))cmd('deal',b,+v);
+ else if(a=='order')cmd('order',b);else if(a=='sound')mute=!mute;else if(a=='help'||a=='log')return sheet({k:a});else if(a=='new'){if(view.sure)return fresh();view.sure=1}render()};
+$('sbody').onchange=e=>{const d=e.target.dataset;if(d.i){cmd('job',ppl.find(p=>p.nid==d.i),d.s,e.target.value);render()}};
+$('sclose').onclick=()=>open_(null);$('sheet').onclick=e=>{if(e.target.id=='sheet')open_(null)};
+$('bPeople').onclick=()=>sheet({k:'people'});$('bTech').onclick=$('rchip').onclick=()=>sheet({k:'tech',tab:view&&view.tab||'Defence'});$('bYou').onclick=()=>sheet({k:'you'});$('bMenu').onclick=()=>sheet({k:'menu'});$('mini').onclick=()=>sheet({k:'map'});
+$('bNight').onclick=()=>cmd('dusk');
+const fresh=()=>{if(!god){memSave=null;try{localStorage.removeItem(KEY)}catch(e){}}reset();open_(null)},resume=()=>{const s=getSave();reset(s);open_(null)};
+/* wiping a camp takes two taps */
+const askFresh=e=>{const b=e.currentTarget;if(!getSave()||b.sure)return fresh();b.sure=1;b.textContent='Tap again to wipe this camp'};
+$('again').onclick=$('fresh').onclick=askFresh;$('cont').onclick=resume;$('retry').onclick=()=>{resume();say('Back to just before dusk.',5)};$('endless').onclick=()=>{over=false;endless=true;open_(null)};$('helptext').innerHTML=HELP;
+
+/* ================= the ring that opens when you tap a building or person =================
+   each button: a = action, i = icon, l = label. Ones with t (a title) show their details first and need a second tap */
+let ringOn=null,ringArm=null,ringHold=false,ringHtml='';const rEl=$('ring');
+function openRing(v){open_(null);ringOn=v;ringHtml='';drawRing();ringAt()}
+function closeRing(){if(!ringOn)return;ringOn=ringArm=null;rEl.style.display='none';rRing.visible=false}
+const stat=(k,t,n)=>`<span title="${n}">${ic(k)}${t}</span>`,went=(k,a,b)=>a==b?'':`<span>${ic(k)}${a} &rarr; ${b}</span>`;
+const gunStats=b=>({dmg:gDmg(b).toFixed(0),rate:(1/gRate(b)).toFixed(1),range:gRange(b).toFixed(1),hp:Math.round(maxHp(b))});
+const change=(b,o)=>{const x=gunStats(b),y=gunStats({...b,...o});return Object.keys(x).map(k=>went(k,x[k],y[k])).join('')};
+function ringB(b){const l=[],rm=()=>{const r=refund(b);l.push({a:'rm',i:'remove',l:'Remove',t:'Remove it?',d:Object.keys(r).length?'You get back':'Too damaged to get anything back',c:r,plain:1})},about={a:'about',i:'info',l:'About'};
+ if(b.hq){const n=CAMP[camp+1];if(n)l.push({a:'camp',i:'upgrade',l:'Upgrade',t:'Level '+(camp+1),d:went('people',CAMP[camp].cap,n.cap)+went('hp',b.max,n.hp),c:n.c});l.push(about);return{n:'Campfire '+camp,h:b.hp/b.max,s:stat('hp',Math.ceil(b.hp),'Health')+stat('people',CAMP[camp].cap,'Survivors it supports'),l}}
+ const D=B[b.t],wild=isWild(b);let n=b.t=='turret'?W[b.w].n:b.t=='shed'?SHED[b.lv].n:D.n,s=stat('hp',Math.ceil(b.hp),'Health');
+ if(b.con>0){rm();l.push(about);return{n,h:b.hp/maxHp(b),s:`Building ${100*(1-b.con/D.t)|0}%`,l}}
+ if(armed(b)){const g=gunStats(b);s=stat('dmg',g.dmg,'Damage')+stat('rate',g.rate+'/s','Shots a second')+stat('range',g.range,'Range')+stat('gunner',b.op?b.op===P?'You':b.op.name:'Empty','Who is on it');
+  if(b.t=='turret')for(const k of W[b.w].next){const w=W[k],lk=w.need&&!has(w.need);l.push({a:'wep'+k,i:k,l:w.n.split(' ')[0],t:w.n,d:lk?'Needs Heavy weapons in Tech':change(b,{w:k}),c:w.c,lk})}
+  for(const k in TRK){const v=b.tr[k]||0,full=v>3;l.push({a:'trk'+k,i:k,l:TRK[k][0],pips:v,t:TRK[k][0]+' '+(full?'is full':v+1),d:full?'Nothing more to add':change(b,{tr:{...b.tr,[k]:v+1}}),c:full?{}:trkCost(v),lk:full})}
+  if(wild)l.push({a:'post',i:'post',l:'Gunner',on:b.post,tip:b.post?'Stop sending a gunner here':'Send a gunner here'})}
+ if(b.t=='depot'){n+=' '+b.lv;if(wild){s=['wood','stone','ore','fuel'].map(k=>stat(k,b.store[k],k)).join('');n=`Drop-off ${sum(b.store)}/${depCap(b)}`;l.push({a:'take',i:'bag',l:'Fill bag',off:!(dist(P,cen(b))<3.5&&sum(b.store)&&sum(P.bag)<bagCap()),tip:'Fill my bag. Stand beside it first'})}}
+ const up=(b.t=='depot'?DEP:b.t=='shed'?SHED:[])[b.lv+1];if(up){const lk=up.need&&!has(up.need),m=has('crates')?1.6:1;l.push({a:'lv',i:'upgrade',l:'Upgrade',t:up.n||'Level '+(b.lv+1),d:lk?'Needs Engines in Tech':b.t=='depot'?went('bag',depCap(b),up.cap*m|0):went('bag',SHED[b.lv].cap,up.cap)+went('transporter',SHED[b.lv].crew,up.crew),c:up.c,lk})}
+ if(b.t=='shed')s+=stat('bag',SHED[b.lv].cap,'Each cart carries')+stat('transporter',ppl.filter(p=>p.dj=='transporter').length+'/'+SHED[b.lv].crew,'Transporters');
+ if(b.t=='farm')s+=stat('food',Math.round((b.gr||0)*100)+'%','Grown')+stat('farmer',b.by?b.by===P?'You':b.by.name:'Nobody','Working it');
+ if(b.t=='pen')s+=stat('pen',b.n+'/4','Animals')+stat('farmer',b.care>=1?'Fed':'Not fed','Looked after today');
+ if(b.t=='clinic')s+=stat('rest',ppl.filter(p=>p.bed===b).length+'/'+(has('surgery')?5:3),'Beds in use');if(b.t=='shelter')s+=stat('rest',has('bunks')?3:2,'Beds');if(b.t=='smelter')s+=stat('ore',res.ore,'Ore');
+ if(b.t=='hut')l.push({a:'tech',i:'tech',l:'Tech'});if(b.t=='trader'){s+=stat('trade',b.deals,'Trades left today');l.push({a:'about',i:'trade',l:'Trade'})}else l.push(about);
+ rm();return{n,h:b.hp/maxHp(b),s,l}}
+function ringP(p){const l=[{a:'jobd',i:p.dj,l:'Day job',tip:'Day job: '+JOBS[p.dj].n},{a:'jobn',i:p.nj,l:'Night job',tip:'Night job: '+JOBS[p.nj].n}];if(p.dj=='gatherer')l.push({a:'focus',i:p.focus=='auto'?'gatherer':p.focus,l:p.focus=='auto'?'Any':cap1(p.focus),tip:'What to gather. Tap to change'});l.push({a:'everyone',i:'people',l:'Everyone'});
+ return{n:p.name,h:p.hp/pMax(p),s:stat('hp',Math.ceil(p.hp),'Health')+stat('food',hunger(p),'Eats each morning')+`<em>${TRAIT[p.trait][0]}</em><em>${state(p)}</em>`,l}}
+function drawRing(){const v=ringOn,o=v.b||v.p;if(v.b?o.gone:!ppl.includes(o))return closeRing();if(ringHold)return;
+ const r=v.b?ringB(o):ringP(o),m=ringArm&&r.l.find(x=>x.a==ringArm);if(v.b&&armed(o)){rRing.visible=true;rRing.scale.setScalar(gRange(o));rRing.position.set(o.x+.5,.09,o.z+.5)}
+ const ok=x=>!x.off&&!x.lk&&(x.plain||!x.c||can(x.c)),card=m?`<b>${m.t}</b><div class="rs">${m.d}</div><div class="rs">${cs(m.c,m.plain)}</div>${m.lk?'':`<em class="${ok(m)?'go':'no'}">${ok(m)?'Tap again':'Not enough yet'}</em>`}`:`<b>${r.n}</b><div class="rh"><i style="width:${clamp(r.h*100,0,100)}%;background:${hc(r.h)}"></i></div><div class="rs">${r.s}</div>`;
+ const h=`<div class="rc" role="status">${card}</div>`+r.l.map((x,i)=>{const a=i*6.2832/r.l.length-1.5708;return`<button data-a="${x.a}" title="${x.tip||x.t||x.l}" aria-label="${x.tip||x.l}" class="${x===m?'on':''} ${x.on?'set':''} ${ok(x)?'':'dim'}" style="left:${(Math.cos(a)*106).toFixed(1)}px;top:${(Math.sin(a)*106).toFixed(1)}px">${ic(x===m&&ok(x)?'tick':x.i)}<span>${x.l}</span>${x.pips==null?'':`<u>${'●'.repeat(x.pips)}${'○'.repeat(4-x.pips)}</u>`}</button>`}).join('');
+ if(h!=ringHtml){const f=rEl.contains(document.activeElement)&&document.activeElement.dataset.a;rEl.className=ringHtml?'':'new';ringHtml=h;rEl.innerHTML=h;if(f){const q=rEl.querySelector(`[data-a="${f}"]`);if(q)q.focus()}}}
+/* keep the ring over its target, and on the screen */
+function ringAt(){if(!ringOn)return;const o=ringOn.b,c=o?cen(o):ringOn.p.g.position,[x,y,d]=scr(c.x,.6,c.z),W_=innerWidth,H=innerHeight;if(d>1||x<-60||y<-60||x>W_+60||y>H+60)return closeRing();
+ const top=$('top').offsetHeight+4,bot=H-$('dock').offsetHeight-2,k=Math.min(1,W_/280,(bot-top)/280),q=140*k;rEl.style.display='block';rEl.style.transform=`translate(${clamp(x,q,W_-q)}px,${clamp(y,top+q,bot-q)}px) scale(${k})`}
+rEl.addEventListener('pointerdown',()=>{ringHold=true});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{ringHold=false},0));
+rEl.onclick=e=>{const q=e.target.closest('[data-a]');if(!q||!ringOn)return;ringHold=false;const a=q.dataset.a,{b,p}=ringOn,x=(b?ringB(b):ringP(p)).l.find(x=>x.a==a);if(!x||x.off)return;
+ if(x.t&&ringArm!=a){ringArm=a;return drawRing()}
+ if(x.lk||x.c&&!x.plain&&!can(x.c))return;ringArm=null;
+ if(a=='about')return sheet({k:'info',b});if(a=='tech')return sheet({k:'tech',tab:'Defence'});if(a=='everyone')return sheet({k:'people'});if(a=='jobd'||a=='jobn')return sheet({k:'person',p,s:a[3]});
+ cmd('ring',b||p,a);hud()};
+function ringDo(o,a){const b=ppl.includes(o)?null:o,p=b?null:o;if(b&&b!==HQ&&!blds.includes(b))return;const x=(b?ringB(b):ringP(p)).l.find(x=>x.a==a);if(!x||x.off||x.lk||x.c&&!x.plain&&!can(x.c))return;
+ if(a=='rm')place('remove',b.x,b.z);else if(a=='camp')campUp();else if(a=='lv')lvUp(b);else if(a=='post')b.post=!b.post;else if(a.startsWith('wep'))setW(b,a.slice(3));else if(a.startsWith('trk'))track(b,a.slice(3));
+ else if(a=='focus'){const f=['auto','wood','stone','ore','fuel'];p.focus=f[(f.indexOf(p.focus)+1)%5];p.job2=null}
+ else if(a=='take'){for(const k of['fuel','ore','stone','wood']){const u=Math.min(b.store[k],bagCap()-sum(P.bag));b.store[k]-=u;P.bag[k]+=u}P.noU=b}}
+
+/* ================= god mode ================= */
+let godN=1;const GODMAX=300; /* more enemies than this would slow the game to a crawl */
+function godDo(a){if(a=='open')return sheet({k:'god'});
+ if(/^n\d/.test(a)){godN=+a.slice(1);return render()}
+ /* hx and hz are where a wolf goes back to roaming once the attack is over */
+ if(a[0]=='z'){for(let i=0;i<godN&&zs.length<GODMAX;i++){const z=spawn(a.slice(1),4);z.hx=z.x;z.hz=z.z}flowDirty=true;dirtyT=0;return render()}
+ if(a=='person'){look(recruit());return render()}
+ if(a=='tech'){rs=null;for(const b in TREE)for(const t of TREE[b])if(!has(t[0]))learn(t[0]);say('All tech unlocked.',5);return render()}
+ if(a=='map'){reveal(C,C,N);say('The whole map is uncovered.',5);return render()}
+ if(a=='on'){save();god=true;hud();return sheet({k:'god'})}
+ if(a=='off'){god=false;gspeed=1;return resume()}
+ if(a.startsWith('sp')){gspeed=+a.slice(2);return render()}
+ if(a=='dusk')time=T.day;else{if(a=='day')day=clamp($('gday').value|0,1,200)-1;dawn()}
+ open_(null);hud()}
+$('bGod').onclick=()=>godDo('open');$('bSpeed').onclick=()=>{gspeed={1:2,2:5,5:1}[gspeed];hud()};
+
+/* ================= building mode ================= */
+let btab='Defence';
+function setMode(t){if(t)closeRing();mode=t;$('tools').style.display=t?'block':'none';$('dock').style.display=t?'none':'flex';ring.visible=!!t;ring.scale.setScalar(CAMP[camp].r);ghost.visible=ghostR.visible=rRing.visible=false;const wd=t&&B[t]&&B[t].wild?wildDepots():[];wRings.forEach((r,i)=>{r.visible=!!wd[i];if(wd[i])r.position.set(wd[i].x+.5,.07,wd[i].z+.5)});if(t)tools()}
+function tools(){$('tip').textContent=mode=='remove'?'Tap a building to remove it. You get everything back if it isn\'t finished, or half if it is. Damage lowers both.':B[mode].d+(B[mode].room?` Needs ${B[mode].room} clear square${B[mode].room>1?'s':''} around it.`:'');
+ $('btabs').innerHTML=['Defence','Food','Camp','Work'].map(t=>`<button data-tab="${t}" class="${t==btab?'on':''}">${t}</button>`).join('')+`<button data-t="remove" class="${mode=='remove'?'on':''}">Remove</button><button data-t="" class="main">Done</button>`;
+ $('toolrow').innerHTML=Object.keys(B).filter(t=>B[t].tab==btab).map(t=>{const lk=B[t].need&&!has(B[t].need);return`<button data-t="${t}" class="${t==mode?'on':''}" ${lk?'disabled':''}>${ic(t)}<span>${B[t].n}</span><small>${lk?'Needs tech':cs(B[t].c)}</small></button>`}).join('')}
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){btab=b.dataset.tab;setMode(Object.keys(B).find(t=>B[t].tab==btab&&(!B[t].need||has(B[t].need))))}else setMode(b.dataset.t||null)};$('bBuild').onclick=()=>{btab='Defence';setMode('wall')};
+
+/* ================= input ================= */
+const keys={},KM={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
+function kin(){let x=0,z=0;for(const k in KM)if(keys[k]){x+=KM[k][0];z+=KM[k][1]}inp.x=clamp(x,-1,1);inp.z=clamp(z,-1,1)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/SELECT|INPUT/.test(e.target.tagName))return;if(KM[k]){keys[k]=1;kin();e.preventDefault()}if(panel&&panel!='sheet')return;if(k=='b')mode?setMode(null):$('bBuild').click();if(k=='p')$('bPeople').click();if(k=='t')$('bTech').click();if(k=='m')$('mini').click();if(k=='escape'){if(mode)setMode(null);else open_(null)}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;kin()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;kin()});
+const ptr=new Map(),cv=$('c'),ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);let origin=null,last='',pd=0;
+function hitAt(e,h=0){pl.constant=-h;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const v=new THREE.Vector3();return ray.ray.intersectPlane(pl,v)?[Math.floor(v.x),Math.floor(v.z),v.x,v.z]:[-1,-1,0,0]}
+function showGhost(x,z){const b=inb(x,z)&&G[idx(x,z)],w=mode=='remove'?(b&&!b.hq?'':'x'):whyNot(mode,x,z),D=B[mode];ghost.visible=true;ghost.position.set(x+.5,.5,z+.5);ghost.material.color.set(w?0xe2604a:0xb8e070);const r=D?D.room*2+1:1;ghostR.visible=r>1;ghostR.scale.set(r,.06,r);ghostR.position.set(x+.5,.1,z+.5);ghostR.material.color.copy(ghost.material.color);if(mode=='turret'||mode=='mortar'){rRing.visible=true;rRing.scale.setScalar(mode=='turret'?W.bow.range:14);rRing.position.set(x+.5,.09,z+.5)}if(D)$('tip').textContent=w?w+'.':D.d;return w}
+const dragT=()=>['wall','farm','trap','remove'].includes(mode);
+function tryPlace(e){const[x,z]=hitAt(e),k=x+','+z;const w=showGhost(x,z);if(k==last)return;last=k;const r=net.role=='guest'&&w?'':cmd('build',mode,x,z);if(r===1){tools();if(mode!='remove')$('tip').textContent='Placed. '+(foes(x,z,8)?'Enemies nearby, so building is slow.':'Stand beside it to finish it faster.')}else if(w&&w!='x'&&!(w=='Something is there'&&dragT()))$('tip').textContent=w+'.'}
+const stick=$('stick');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);if(ptr.size==2){origin=null;inp.x=inp.z=0;stick.style.display='none';ghost.visible=ghostR.visible=false;pd=0;return}if(mode){last='';if(dragT())tryPlace(e);else showGhost(...hitAt(e))}else{origin=e;stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';stick.firstChild.style.transform=''}});
+cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,e);if(ptr.size==2){const[a,b]=[...ptr.values()],d=hyp(a.clientX-b.clientX,a.clientY-b.clientY);if(pd)zoom=clamp(zoom*pd/d,.5,2.1);pd=d;return}if(mode){if(ptr.size&&dragT())tryPlace(e);else showGhost(...hitAt(e));return}
+ if(origin&&origin.pointerId==e.pointerId){let x=(e.clientX-origin.clientX)/42,z=(e.clientY-origin.clientY)/42,l=hyp(x,z);if(l>.2)stick.style.display='block';if(l>1){x/=l;z/=l}inp.x=x;inp.z=z;stick.firstChild.style.transform=`translate(${x*36}px,${z*36}px)`}});
+const v3=new THREE.Vector3();function scr(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x+1)*innerWidth/2,(1-v3.y)*innerHeight/2,v3.z]}
+function pick(e){closeRing();let b=null,bd=34;for(const p of ppl){const c=p.g.position,[x,y]=scr(c.x,c.y+.7,c.z),d=hyp(x-e.clientX,y-e.clientY);if(d<bd){bd=d;b=p}}if(b&&bd<24)return openRing({p:b});
+ for(const h of[.9,.5,0]){const[x,z]=hitAt(e,h),q=inb(x,z)&&G[idx(x,z)];if(q)return openRing({b:q})}
+ if(b)return openRing({p:b});const[,,X,Z]=hitAt(e,.4),s=zones.find(q=>q.seen&&hyp(q.x-X,q.z-Z)<2.4);if(s)return sheet({k:'site',b:s});const[a,c]=scr(P.x,.7,P.z);if(hyp(a-e.clientX,c-e.clientY)<30)sheet({k:'you'})}
+function up(e){const o=origin,was=ptr.size;ptr.delete(e.pointerId);if(o&&o.pointerId==e.pointerId){origin=null;inp.x=inp.z=0;stick.style.display='none';if(e.type=='pointerup'&&!mode&&!panel&&hyp(e.clientX-o.clientX,e.clientY-o.clientY)<9&&e.timeStamp-o.timeStamp<400)pick(e)}else if(mode&&e.type=='pointerup'&&was==1&&!dragT()&&ghost.visible){last='';tryPlace(e)}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{zoom=clamp(zoom*(1+Math.sign(e.deltaY)*.08),.5,2.1)},{passive:true});
