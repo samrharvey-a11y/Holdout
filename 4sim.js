@@ -1,7 +1,9 @@
 /* ================= economy ================= */
 const can=c=>Object.keys(c).every(k=>res[k]>=c[k]),pay=(c,f=1)=>{for(const k in c)res[k]-=Math.floor(c[k]*f)};
 const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
-const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap);
+const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap),
+ /* why nobody can join tomorrow, as things stand. '' = someone can, max = there's no bigger camp to be had. Each morning they eat first, and a newcomer needs 2 more */
+ noJoin=()=>ppl.length>=CAMP[camp].cap?nextCamp()?'cap':'max':ppl.length>=beds()?'beds':res.food<eat()+2?'food':'';
 const hunger=p=>Math.max(1,1+JOBS[p.dj].e+JOBS[p.nj].e+(p.trait=='eater'?2:p.trait=='light'?-1:0)-(has('kitchen')?1:0));
 const eat=()=>solo()?SW.food*pls.length:((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
 const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0)+(o.sample||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
@@ -69,7 +71,7 @@ function dawn(){if(solo())return dawnS();tally();if(night&&gs.last&&day>=gs.last
  for(const p of ppl)cheer(p,moods(p).reduce((s,m)=>s+m[1],0)+Math.round((60-p.mo)*.25));
  for(const b of blds){b.deals=4;if(b.t=='pen'&&ready(b)){if(res.food>=b.n&&b.care>=1){res.food-=b.n;b.give=b.n*(has('breed')?5:3.4);if(b.n<4)b.n++}else b.give=0;b.care=0}}
  let k=has('radio')?2:1;const got=[];while(k--&&ppl.length<room()&&res.food>=2&&!hungry)got.push(recruit());
- if(got.length)txt+=got.map(p=>p.name+' ('+TRAIT[p.trait][0].toLowerCase()+')').join(' and ')+' joined. ';else if(ppl.length>=CAMP[camp].cap)txt+='The camp is full, so upgrade the campfire. ';else if(ppl.length>=beds())txt+='Build a shelter so someone can join. ';
+ if(got.length)txt+=got.map(p=>p.name+' ('+TRAIT[p.trait][0].toLowerCase()+')').join(' and ')+' joined. ';else{const j=ppl.length>=room()?noJoin():'food';if(j!='max')txt+='Nobody joined. '+{cap:'The camp is full, so upgrade the campfire. ',beds:'Every bed is taken, so build a shelter. ',food:'There wasn\'t enough food for one more. '}[j]}
  for(const p of pls)p.hp=Math.min(pmax(p),p.hp+40);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.12);
  wx=nwx;nwx=pickWx(day+1);chill=0;txt+=weather();if(BAD[nwx])txt+='Tomorrow: '+WX[nwx].toLowerCase()+'. '+BAD[nwx]()+' ';if(season()!=sWas)txt+=SEASON[season()]+' has come. '+(winter()&&!has('green')?'Crops grow slowly, and wolves are hungry. ':'');
  for(let i=0;i<34;i++){const x=rnd(1,N-1)|0,z=rnd(1,N-1)|0;if(hyp(x-C,z-C)>CAMP[camp].r+1&&!G[idx(x,z)]&&!nat[idx(x,z)]&&!wat[idx(x,z)]&&!zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2)&&!blds.some(b=>Math.abs(b.x-x)<3&&Math.abs(b.z-z)<3))addNat(x,z,Math.random()<.7?'wood':'stone')}
@@ -123,9 +125,11 @@ function puff(x,z,r){relay('puff',x,z,r);const o=new THREE.Mesh(PRIM.d,bm(0xffb3
 function blast(x,z,r,dz,db){snd('boom');puff(x,z,r);for(const q of zs)if(!q.dead&&hyp(q.x-x,q.z-z)<r)hurtZ(q,dz);if(db)for(const b of [...blds])if(hyp(b.x+.5-x,b.z+.5-z)<r)hurtB(b,db)}
 /* armour takes 12 off every hit, so big hits matter. through = it goes straight past */
 function hurtZ(z,d,by,through){if(z.dead)return;if(z.k=='plate'&&!through)d=Math.max(2,d-12);z.hp-=d;z.hit=.12;z.mad=6;if(z.hp<=0){z.dead=1;kills++;if(by)by.nk=(by.nk||0)+1;if(z.who!=null)rest1(z);const g=ZK[z.k].g;if(g)gain('scrap',g,z.x,z.z);if(z.k=='wolf')gain('food',2,z.x,z.z);if(z.k=='bloat')blast(z.x,z.z,1.9,30,35)}}
+/* solo: half of what a building cost is left where it fell, on a heap that's already close by if there is one. Rounded down, so belts leave nothing */
+function salvage(b){const s=emptyBag();let n=0;for(const k in B[b.t].c){const v=B[b.t].c[k]>>1;s[k]=(s[k]||0)+v;n+=v}if(!n)return;const p=piles.find(p=>hyp(p.x-b.x-.5,p.z-b.z-.5)<2.5);if(p)for(const k in s)p.s[k]=(p.s[k]||0)+s[k];else addPile(b.x+.5,b.z+.5,s);if(!gs.w.sv){gs.w.sv=1;say('Half of what a building cost is left where it fell. Walk over it to pick it up.',7)}}
 function hurtB(b,d){if(b.gone||god&&b.hq)return;if(b.con>0)d*=T.frail;b.hp-=d;if(!b.hq)b.hurt=(b.hurt||0)+d/maxHp(b);b.shake=.15;b.hurtT=tt;snd('wall');if(b.hp>0)return;if(b.hq){b.hp=0;return solo()?fireOut():end(false)}if(b.t=='span'){rmB(b);return chapterLost('The bridge is lost','The tower came down on night '+day+', and the crossing went with it.')}
  if(b.t=='depot'){if(isWild(b)){const s=emptyBag();let lost=0;for(const k in s){s[k]=b.store[k]*.35|0;lost+=b.store[k]-s[k]}rmB(b);if(sum(s))addPile(b.x+.5,b.z+.5,s);say('A wild drop-off was destroyed'+(lost?', and '+Math.round(lost)+' resources with it.':'.'),6)}else{let lost=0;for(const k of['wood','stone','ore','fuel']){const l=res[k]*.12|0;res[k]-=l;lost+=l}rmB(b);say('A drop-off in camp was destroyed. You lost '+lost+' resources.',6)}snd('bad');return}
- if(solo()){if(b.t=='cure'&&!b.con)cureLost();return rmB(b)}ruins.push({t:b.t,x:b.x,z:b.z,w:b.w,tr:b.tr,lv:b.lv});rmB(b)}
+ if(solo()){if(b.t=='cure'&&!b.con)cureLost();rmB(b);return salvage(b)}ruins.push({t:b.t,x:b.x,z:b.z,w:b.w,tr:b.tr,lv:b.lv});rmB(b)}
 function hurtP(v,d){if(god&&v.pl)return;if(!v.pl&&has('shield')&&soldier(v))d*=.7;v.hp-=d;v.hurt=.2;snd('hit');if(v.hp>0)return;v.hp=0;if(v.pl){if(v.out>0||solo()&&downS(v))return;v.save=0;v.out=pls.length>1?15:cnt('clinic')?4:8;const s=sum(v.bag);if(s){addPile(v.x,v.z,v.bag);v.bag=emptyBag()}snd('bad');tell(v,'You\'re down. '+(pls.length>1?'A friend can get you up, or you\'ll be back':'Back')+' at the fire in '+v.out+' seconds.'+(s?' You dropped your bag.':''),4)}
  else if(!v.down){v.down=(night||raiders?T.raidDown:T.downTime)*(has('first')?2:1);v.up=0;v.path=null;if(v.cart||sum(v.bag)){const b=v.cart||v.bag;if(sum(b))addPile(v.x,v.z,b);v.cart=null;v.bag=emptyBag()}if(hc)return mourn(v);snd('bad');say(v.name+' is down! Stand beside them, or send a medic. '+Math.ceil(v.down)+' seconds.',5)}}
 function sweep(){for(let i=zs.length;i--;)if(zs[i].dead){S.remove(zs[i].g);zs.splice(i,1)}}

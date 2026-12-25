@@ -9,6 +9,12 @@ const showB=t=>fitsMode(t)&&(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mas
 const bitten=p=>p.bit&&(day>=p.bit||cnt('clinic')>0);
 const someone=(s,j,n)=>ppl.some(p=>p[s+'j']=='rest')?`x:staff:${s}:${j}:${n}`:'x:sheet:people';
 
+/* what would let someone new join tomorrow: icon, words, and the button that sorts it out */
+function joinFix(){const j=noJoin(),con=blds.some(b=>b.t=='shelter'&&b.con),n=ppl.filter(p=>p.dj=='farmer').length;return{cap:()=>['upgrade','The camp is full. A bigger fire takes '+cost(nextCamp().c),'Campfire','x:fire'],max:()=>['people','The camp is as big as it gets','',''],
+ beds:()=>con?['shelter','Every bed is taken, but a shelter is going up','','']:['shelter',ppl.length?'Every bed is taken, so nobody new can join':'There\'s nowhere for anyone to sleep','Build a shelter','x:build:shelter'],
+ food:()=>['food',`Nobody new can join without ${eat()+2} food by morning. You have ${res.food}`,cnt('farm')?'Farming':'Build a farm',cnt('farm')?someone('d','farmer',n+1):'x:build:farm'],'':()=>['people',`Someone new can join in the morning`,'','']}[j]()}
+const joinLine=()=>{const j=noJoin(),f=joinFix();return line(f[0],`<b>${ppl.length}/${room()}</b> people. ${f[1]}.`,f[2],f[3],j&&j!='max')};
+
 /* ---- what's wrong: everything that needs doing, worst first. n = how bad, a = the button that sorts it out ---- */
 function wrongs(){if(solo())return wrongsS();const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x}:${o.z}`,any=t=>blds.some(b=>b.t==t),on=(s,j)=>ppl.filter(p=>p[s+'j']==j).length,need=eat(),name=p=>p.name;
  const dn=ppl.filter(p=>p.down);if(dn.length)add(100,'medic',name(dn[0])+' is down and needs help','Show me',at(dn[0]));
@@ -18,8 +24,7 @@ function wrongs(){if(solo())return wrongsS();const l=[],add=(n,i,t,b,a)=>l.push(
  if(lastNight())add(50,'radio','Tonight is the last night','See report','x:sheet:dusk');
  const st=stands(),em=st-on('n','gunner')-bodies().length;if(!any('turret'))add(85,'turret','There\'s no bow stand','Build one','x:build:turret');else if(em>0&&ppl.length)add(45+em*3,'gunner',plural(em,'stand')+' will be empty tonight','Fill','x:gunners');
  if(!any('farm'))add(75,'farm','Nothing is growing','Build a farm','x:build:farm');else if(res.food<need){const w=farmers(),n=on('d','farmer');n<w?add(80,'food',`Tomorrow needs ${need} food and you have ${res.food}`,'Add a farmer',someone('d','farmer',n+1)):add(72,'food',`Tomorrow needs ${need} food and you have ${res.food}`,'Build a farm','x:build:farm')}
- if(!any('shelter')&&ppl.length<CAMP[camp].cap)add(70,'shelter','There\'s nowhere for anyone to sleep','Build a shelter','x:build:shelter');else if(ppl.length&&ppl.length>=beds()&&ppl.length<CAMP[camp].cap&&!blds.some(b=>b.t=='shelter'&&b.con))add(30,'shelter','Every bed is taken, so nobody new can join','Build a shelter','x:build:shelter');
- const up=nextCamp();if(up&&ppl.length>=CAMP[camp].cap)add(can(up.c)?42:18,'upgrade','The camp is full. A bigger fire takes '+cost(up.c),'Campfire','x:fire');
+ /* a night without anyone new is a night wasted */const nj=noJoin(),jf=joinFix();if(jf[2]&&!lastNight()&&!(nj=='food'&&(res.food<need||!any('farm'))))add(!any('shelter')&&nj=='beds'?70:nj=='cap'&&!can(nextCamp().c)?46:64,...jf);
  const id=ppl.filter(p=>p.dj=='rest'&&p.nj=='rest');if(id.length)add(65,'rest',id.length==1?id[0].name+' has no job':id.length+' people have no job','Give jobs','x:suggest');
  if(BAD[nwx]&&(nwx!='cold'||res.wood<coldWood()))add(nwx=='cold'?55:20,'wood',WX[nwx]+' tomorrow. '+BAD[nwx](),'Resources','x:sheet:use');
  const hu=ppl.filter(p=>p.patient);if(hu.length&&!cnt('clinic')&&has('clinic'))add(48,'clinic',plural(hu.length,'person').replace('persons','people')+' hurt, with no infirmary','Build one','x:build:clinic');else if(hu.length&&cnt('clinic')&&!on('d','medic')&&!on('n','medic'))add(40,'medic',plural(hu.length,'person').replace('persons','people')+' hurt, with no medic','Add a medic',someone('d','medic',1));
@@ -45,10 +50,11 @@ function raidLine(){const k=know(),d=dirs().join(' and the '),sc=ppl.filter(p=>p
 const mixed=l=>{const r={};for(const x of l)r[x]=(r[x]||0)+1;return Object.keys(r).map(k=>plural(r[k],ZK[k].n.toLowerCase())).join(', ')};
 const memorial=()=>`<h3>Remembered</h3>`+([...gs.dead].reverse().map(d=>`<div class="ln">${ic(d.b==1?'grave':'back')}<span><b>${d.n}${d.k?` "${d.k}"`:''}</b>, ${TRAIT[d.t][0].toLowerCase()}. ${d.how}.${d.pal?' '+d.pal+'\'s closest friend.':''}<small>${d.b==1||cnt('grave')?'At rest':d.b==2?'Walking with the dead':'Never buried'}</small></span></div>`).join('')||'<p>Nobody yet. Long may it last.</p>');
 Object.assign(VIEWS,{
- dusk(){const e=eat(),st=stands(),g=ppl.filter(p=>p.nj=='gunner'&&!p.patient).length,em=Math.max(0,st-g-bodies().length),hu=ppl.filter(p=>p.patient||p.down),q=noise(),f=res.food/e,rest=wrongs().filter(w=>!['gunner','food','farm','medic','clinic','radio'].includes(w.i)).slice(0,3);
+ dusk(){const e=eat(),st=stands(),g=ppl.filter(p=>p.nj=='gunner'&&!p.patient).length,em=Math.max(0,st-g-bodies().length),hu=ppl.filter(p=>p.patient||p.down),q=noise(),f=res.food/e,rest=wrongs().filter(w=>!['gunner','food','farm','medic','clinic','radio','shelter','upgrade'].includes(w.i)).slice(0,3);
   return[night?'Night '+day:'Before night '+day,(night?'':raidLine())+(near()&&!night?line('rival',gs.r.help==day?`${gs.r.n} is standing with you tonight, so the attack is a quarter smaller.`:gs.r.offer?`${gs.r.n} is waiting for an answer.`:gs.r.pact?`${gs.r.n} will help tonight.`:gs.r.live&&!gs.r.up?`You've lost touch with ${gs.r.n}.`:`${gs.r.n}: ${gs.r.live?gs.r.news.toLowerCase().replace(/\.$/,''):mood1(gs.r).toLowerCase()}.`,'Visit','x:sheet:rival'):'')+
    line('turret',!st?'You have no stands to shoot from.':em?`${plural(em,'stand')} of ${st} will be empty, even with you on one.`:`All ${st>1?st+' stands':'of your stands'} can be filled.`,!st?'Build one':em&&ppl.some(p=>p.nj=='rest')?'Fill them':'',!st?'x:build:turret':'x:gunners',!st||em)+
    line('food',res.food<e?`Breakfast needs ${e} food and you have ${res.food}. Everyone will be slow tomorrow.`:`Enough food for ${f|0} breakfast${(f|0)==1?'':'s'}.`,res.food<e?'Farming':'',cnt('farm')?someone('d','farmer',ppl.filter(p=>p.dj=='farmer').length+1):'x:build:farm',res.food<e)+
+   (lastNight()?'':joinLine())+
    line('medic',hu.length?`Hurt: ${hu.map(p=>p.name).join(', ')}.`:ppl.length?'Nobody is hurt.':'You\'re on your own.',hu.length&&!cnt('clinic')&&has('clinic')?'Infirmary':'','x:build:clinic',hu.length)+
    (n=>line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
    rest.map(w=>line(w.i,w.t,w.b,w.a,w.n>50)).join('')+

@@ -78,6 +78,9 @@ assert.deepEqual(r,{a:[2,false,true,1,true],up:true,b:[1,false,true],end:[true,t
 r=await ev(()=>{reset();gs.w.die='one';hurtP(P,1e4);const a=over;reset();gs.w.die='bed';for(let i=0;i<5;i++){P.out=0;hurtP(P,1e4)}return[a,over]});assert.deepEqual(r,[true,false]);
 // with a friend still up, going down costs nothing
 assert.deepEqual(await ev(()=>{gs.w.die='one';P.out=0;const q=newPl(PCOL[1],C);pls.push(q);hurtP(P,1e4);const a=over;hurtP(q,1e4);const c=over;over=false;pls.pop();S.remove(q.g);return[a,c]}),[false,true]);
+// half of what a fallen building cost is left on the ground, on one heap for neighbours, and walking over it puts it in stock. Taking one down leaves nothing
+await yard();assert.deepEqual(await ev(()=>{over=false;for(const p of[...piles])S.remove(p.g);piles.length=0;gs.w.sv=0;P.x=C-8;P.z=C-8;const kill=b=>hurtB(b,1e5);kill(mk1('belt',9,9));const a=piles.length;kill(mk1('steelworks',5,5));kill(mk1('store',6,5));kill(mk1('store',12,5));place('remove',mk1('store',9,-5).x,C-5);const c=[piles.length,gs.w.sv];
+ const w={};for(const t of['steelworks','store'])for(const k in B[t].c)w[k]=(w[k]||0)+(B[t].c[k]>>1);const same=Object.keys(w).every(k=>piles[0].s[k]==w[k]);save();reset(getSave('solo'));say('Something for the log to show later on.');const kept=piles.length;const was={...res};P.x=C+5.5;P.z=C+6.3;go(.2);return[a,...c,same,kept,piles.length,Object.keys(w).every(k=>res[k]-was[k]==w[k])]}),[0,2,1,true,2,1,true]);
 // every screen draws, and the ring opens on everything
 await yard();await ev(()=>{over=false;open_(null);for(const[i,t]of Object.keys(MACH).entries())mk1(t,5+i%4*2,5+(i>>2)*2);go(1);for(const b of[HQ,...blds]){openRing({b});closeRing()}for(const m of[null,'Basics','Gather','Make','Defence','Food']){openRing({s:[C-6,C-6],tab:m});closeRing()}});
 for(const k of['ages','craft','danger','you','use','menu','help','log'])assert((await ev(k=>{sheet({k});return $('sbody').textContent.length},k))>20,k);
