@@ -18,6 +18,8 @@ page "\$('bNew').click();\$('fresh').click();opts.tips=opts.pop=false;day=5;save
 grep -q 'day 5' /tmp/saved
 sleep 5
 adb exec-out screencap -p > phone-camp.png
+# holding on to Google Play Services' fonts would let the phone close the app at any time (see make.sh)
+if adb shell dumpsys activity processes $app | grep -i 'FontsProvider'; then echo 'the app is using Google fonts'; exit 1; fi
 # the browser part loses its storage, and the app is closed and opened again
 page "localStorage.clear();'cleared'"
 adb shell am force-stop $app
