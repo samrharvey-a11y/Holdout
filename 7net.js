@@ -56,7 +56,7 @@ function fromGuest(l,s){if(s.length>2000||!net.links.includes(l))return;let m;tr
 
 /* ---- guest: copy the host's world ---- */
 let ids=new Map();
-const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,sweep1,freed,shot:(x,y,z,a,b,l,m,arc,len)=>fire(x,y,z,()=>[a,b],l,MATS[m]||mA,arc,()=>{},len)};
+const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,sweep1,freed,mist,shot:(x,y,z,a,b,l,m,arc,len)=>fire(x,y,z,()=>[a,b],l,MATS[m]||mA,arc,()=>{},len)};
 const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z,d.col),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);q.name=d.name;pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();

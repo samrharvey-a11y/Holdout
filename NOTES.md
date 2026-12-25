@@ -33,6 +33,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `1solo.js` | Solo world: machines, ages, weapon parts and what they cost. Start here for its balance |
 | `4strike.js` | Fighting by hand: swinging, dodging, and zombies rearing back before they hit |
 | `4solo.js` | Solo world: the land, belts, machines, attacks, losing, crafting, and what the machines look like |
+| `4solocure.js` | Solo world: the cure machine, its five nights, the volunteers and the ending |
 | `5world.js` | Solo world: its rings, screens and tutorial |
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
 | `4saga.js` | The campaign's story: scenes, what's remembered, and the endings |
@@ -119,12 +120,12 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land. The snow is the far part of the hills, so it only recolours what an old world had there.
 - Samples in the frozen labs never grow back, so cages are the only steady supply. Serum costs food on purpose: feed yourself or make medicine.
 - `node fighttest.js` checks swinging and dodging.
-- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and quick builds, and `node labtest.js` its snow, cold, lab age and cures. `npm i peer`, then `node sololink.js` checks a friend joining one.
+- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and quick builds, and `node labtest.js` its snow, cold, lab age and cures. `node curetest.js` checks the cure machine and the ending. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
 
-- The solo world is an early version: five lands and five of the six planned ages. The cure machine is only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: five of the planned lands and all six ages. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, four fully loaded bases with everything rebuilt each morning finish the cure in five nights (the weakest has its fire put out on the fourth), and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
@@ -142,6 +143,6 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- The rest of the solo world: the coast, herbs in the marsh, and the cure machine, which has to be fed for about five nights while everything attacks.
+- The rest of the solo world: the coast, and herbs in the marsh.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

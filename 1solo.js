@@ -35,12 +35,13 @@ Object.assign(B,{
  tesla:{n:'Shock tower',tab:'Defence',c:{steel:15,copper:10,circuit:10},hp:240,t:8,room:0,need:'tesla',d:'Lightning that jumps between 4 zombies and goes straight through armour. Needs no ammo, but uses as much power as 3 machines.'},
  drone:{n:'Drone pad',tab:'Defence',c:{steel:12,circuit:14},hp:150,t:8,room:0,need:'drone',d:'Mends buildings and reloads guns within 14 squares, from your stores. Uses as much power as 2 machines.'},
  lab:{n:'Laboratory',tab:'Make',c:{steel:25,circuit:15,copper:15},hp:200,t:9,room:0,need:'lab',d:'Turns 1 sample and 2 food into 1 serum. Uses as much power as 2 machines. It eats the same food you do, so grow plenty.'},
+ cure:{n:'Cure machine',tab:'Make',c:{steel:80,circuit:50,gear:40,copper:40,plank:40,serum:20},hp:900,t:20,room:1,need:'cure',d:'Turns serum into a cure for everyone. It only works in the dark, and it has to work for five nights. Every one of those nights a horde comes for it from all sides. It needs as much power as 6 machines and about 23 serum a night, so fill it before dusk.'},
  cage:{n:'Cage',tab:'Defence',c:{steel:12,gear:8,circuit:2},hp:300,t:7,room:0,need:'cage',d:'Grabs any ordinary zombie that comes close and takes 4 samples from it. Put it where they walk. Needs no power, but the groaning is noisy.'},
  darter:{n:'Dart tower',tab:'Defence',c:{steel:18,circuit:12,serum:6},hp:240,t:8,room:0,need:'darter',d:'One dart turns any ordinary zombie back into a person, however tough it is. It only hurts big ones. Uses 1 serum a shot.'},
  thrower:{n:'Stone thrower',tab:'Defence',c:{plank:25,iron:8,gear:4},hp:160,t:7,room:0,need:'thrower',d:'Throws stones at anything within 8 squares, all by itself. Feed it stone by belt or by hand.'}});
 /* p = needs power. burn = what it burns, and for how many seconds each. range = it shoots, and splash = how wide the hit is. i = what one go uses, o = what it makes, s = seconds a go. near = what has to be around it. z = noise */
 const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:1.3,z:3},
- sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:6,hold:4,grab:1.9,z:2},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
+ sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:6,hold:4,grab:1.9,z:2},/* cap = how much it can be loaded with. The rest is in 4solocure.js */cure:{p:1,load:6,i:{serum:1},cap:40},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
  boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
  dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};
 for(const t of[...Object.keys(MACH),'belt','cross'])B[t].solo=1;
@@ -87,7 +88,12 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['lamps','Grow lamps','Crops grow 60% faster, and winter doesn\'t slow them',{circuit:20,copper:30},'lamps'],
  ['vaccine','Vaccine','You and your friends have 50% more health',{serum:15,food:40},'vaccine'],
  ['darter','Dart tower','Unlocks a tower that turns zombies back into people',{serum:15,steel:25,circuit:15},'darter'],
- ['scent','Scent mask','Every attack but the hordes is a third smaller',{serum:20,oil:40},'scent']]},{n:'The cure',i:'hp',soon:1}];
+ ['scent','Scent mask','Every attack but the hordes is a third smaller',{serum:20,oil:40},'scent'],
+ ['cure','The cure','Unlocks the cure machine. Nothing will want you to finish it',{serum:40,circuit:40,steel:60},'cure']]},
+ {n:'The cure',i:'cure',key:'cure',l:[
+ ['battery','Backup battery','The cure machine runs for 30 seconds without power',{circuit:30,copper:40},'battery'],
+ ['casing','Armoured casing','The cure machine has twice the health',{steel:60},'casing'],
+ ['volun','Call for help','People you\'ve cured come back to fight beside you on the nights the machine runs',{serum:10,food:60},'volun']]}];
 /* weapon parts. d = damage, r = time between hits, far = extra reach, all = hits a whole group, chop and mine = how much faster it gathers, burn = damage a second, shove = how far it knocks them, pierce = goes through armour, leech = health back from each kill.
    s draws the part, for a picture 100 wide and 40 high with the handle running left to right */
 const PART={h:{

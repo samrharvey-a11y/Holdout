@@ -28,7 +28,7 @@ const hard=i=>wat[i]==1||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='tower'),yld=n=>
 function dry(x,z){for(let r=0;r<16;r+=.7)for(let a=0;a<6.28;a+=r?.5:7){const X=clamp(x+Math.cos(a)*r,1,N-2),Z=clamp(z+Math.sin(a)*r,1,N-2),i=idx(X|0,Z|0);if(!hard(i)&&(flow[i]<1e8||N>80))return[X,Z]}return[x,z]}
 const cen=o=>o.hq?{x:C,z:C}:{x:o.x+.5,z:o.z+.5};
 const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
-function maxHp(b){return B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?has('steelw')?4.4:2.2:1)*(1+.4*((b.tr&&b.tr.hp)||0))*(gs.rule=='glass'?.5:1)}
+function maxHp(b){return B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?has('steelw')?4.4:2.2:b.t=='cure'&&has('casing')?2:1)*(1+.4*((b.tr&&b.tr.hp)||0))*(gs.rule=='glass'?.5:1)}
 function addNat(x,z,k,n,rich){const i=idx(x,z),s=rnd(.88,1.2),r=rnd(0,6);for(const l of net.links)l.nat.push([x,z,k,n,rich]);nat[i]={x,z,k,n:n||(rich?90:k=='wood'?12:14),rich,s,r,g:null};/* on the big map, only what's near you is drawn: see natNear */if(N==80||nearCam(x,z))natG(nat[i]);flowDirty=true}
 function natG(n){const k=n.k+(n.rich?'R':solo()&&n.k=='wood'&&hillAt(n.x,n.z,2)?'M':solo()&&n.k=='wood'&&hillAt(n.x,n.z,4)?'S':''),g=n.g=group(n.x+.5,n.z+.5);mk(g,'N'+k,NATP[k]);g.scale.setScalar(n.s);g.rotation.y=n.r;g.visible=!!seen[idx(n.x,n.z)];if(N>80)shown.add(n)}
 function rmNat(n){for(const l of net.links)l.nat.push([idx(n.x,n.z)]);S.remove(n.g);nat[idx(n.x,n.z)]=null;flowDirty=true;gridV++}

@@ -81,7 +81,7 @@ assert.deepEqual(await ev(()=>{gs.w.die='one';P.out=0;const q=newPl(PCOL[1],C);p
 // every screen draws, and the ring opens on everything
 await yard();await ev(()=>{over=false;open_(null);for(const[i,t]of Object.keys(MACH).entries())mk1(t,5+i%4*2,5+(i>>2)*2);go(1);for(const b of[HQ,...blds]){openRing({b});closeRing()}for(const m of[null,'Basics','Gather','Make','Defence','Food']){openRing({s:[C-6,C-6],tab:m});closeRing()}});
 for(const k of['ages','craft','danger','you','use','menu','help','log'])assert((await ev(k=>{sheet({k});return $('sbody').textContent.length},k))>20,k);
-await ev(()=>sheet({k:'tech'}));assert.equal(await p.textContent('#sh'),'Learn');await p.click('[data-a="x:age:5"]');assert.match(await p.textContent('#sbody'),/later version/);
+await ev(()=>sheet({k:'tech'}));assert.equal(await p.textContent('#sh'),'Learn');await p.click('[data-a="x:age:5"]');assert.match(await p.textContent('#sbody'),/Backup battery/);assert(await p.locator('#sbody .main').isDisabled());
 // building a belt by dragging a real pointer
 await ev(()=>{open_(null);tech.add('belts');for(const b of[...blds])rmB(b);P.vx=P.x;P.vz=P.z;zoom=1;for(let i=0;i<80;i++)draw(.05);setMode('belt')});
 const at=(x,z)=>ev(([x,z])=>scr(C+x+.5,0,C+z+.5),[x,z]);const[a,q]=[await at(-5,5),await at(-1,5)];await p.mouse.move(a[0],a[1]);await p.mouse.down();await p.mouse.move((a[0]+q[0])/2,a[1]);await p.mouse.move(q[0],q[1]);await p.mouse.up();
