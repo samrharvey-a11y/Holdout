@@ -33,6 +33,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `1solo.js` | Solo world: machines, ages, weapon parts and what they cost. Start here for its balance |
 | `4strike.js` | Fighting by hand: swinging, dodging, and zombies rearing back before they hit |
 | `4solo.js` | Solo world: the land, belts, machines, attacks, losing, crafting, and what the machines look like |
+| `4solocoast.js` | Solo world: the sea, the ships and the drowned |
 | `4solocure.js` | Solo world: the cure machine, its five nights, the volunteers and the ending |
 | `5world.js` | Solo world: its rings, screens and tutorial |
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
@@ -117,15 +118,15 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Fighting numbers are in `FT` in `4strike.js`, and are the same in every mode. A zombie's `tell` is 1 rearing back, 2 about to slam, 3 stunned. The time it spends rearing back comes off its next wait, so survivors take the same damage as before, and `hurt` makes hits on players count for more, because players can dodge. A full swing does about as much to one enemy as the small hits you give up, whatever the weapon, so it pays off on groups and armour. Keep the stun shorter than a full swing takes, or a crowd never gets to hit back.
 - `fightOn` (enemies within 9 squares) turns taps into fighting: hold still to charge, double tap to dodge, and no build ring from open ground. There are no fight buttons on purpose, because they crowded a phone. A skilled fighter with no base should hold about day 5, struggle at day 10 and lose from day 16. If that stops being true, fighting has started to replace building.
 - Quick builds are `opts.qc` (ordinary game) and `opts.qs` (solo), six each, with '' for empty. `slotIn()` fills them. Tapping the ground opens them as a ring; the Build button opens the tray on a phone.
-- `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land. The snow is the far part of the hills, so it only recolours what an old world had there.
+- `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land. The snow is the far part of the hills, so it only recolours what an old world had there. The coast turns land into sea, so landmarks nobody has found are taken out first and anything seen stays dry. In `wat`, 1 is water, 2 is planks and 3 is a ship, which is solid.
 - Samples in the frozen labs never grow back, so cages are the only steady supply. Serum costs food on purpose: feed yourself or make medicine.
 - `node fighttest.js` checks swinging and dodging.
-- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and quick builds, and `node labtest.js` its snow, cold, lab age and cures. `node curetest.js` checks the cure machine and the ending. `npm i peer`, then `node sololink.js` checks a friend joining one.
+- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and quick builds, and `node labtest.js` its snow, cold, lab age and cures. `node curetest.js` checks the cure machine and the ending, and `node coasttest.js` the coast. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
 
-- The solo world is an early version: five of the planned lands and all six ages. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, four fully loaded bases with everything rebuilt each morning finish the cure in five nights (the weakest has its fire put out on the fourth), and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: all six planned lands and all six ages. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, four fully loaded bases with everything rebuilt each morning finish the cure in five nights (the weakest has its fire put out on the fourth), and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
@@ -143,6 +144,6 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- The rest of the solo world: the coast, and herbs in the marsh.
+- Herbs in the marsh, for the solo world.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

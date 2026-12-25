@@ -1,7 +1,7 @@
 /* ================= Solo world: its screens ================= */
 /* a picture of a weapon, or of one part on its own */
 const wepPic=(h,l,x)=>`<svg class="wp" viewBox="${l?'0 0 100 40':h?'60 0 46 40':'48 0 26 40'}" aria-hidden="true">${l?PART.l[l].s:''}${x?PART.x[x].s:''}${h?PART.h[h].s:''}</svg>`;
-const canLearn=()=>cnt('bench')>0&&lessons().some(t=>!has(t[0])&&can(t[3])),hordeIn=()=>gs.w.hn-day;
+const canLearn=()=>cnt('bench')>0&&lessons().some(t=>!has(t[0])&&!locked(t)&&can(t[3])),hordeIn=()=>gs.w.hn-day;
 const hordeTxt=()=>{const n=hordeIn();return n<=0?'tonight':n==1?'tomorrow night':'in '+n+' nights'};
 const dots=(n,m)=>`<u class="dots">${'●'.repeat(n)}${'○'.repeat(m-n)}</u>`;
 /* the tap ring for each building */
@@ -20,14 +20,14 @@ function ringSolo(b){const l=[],about={a:'about',i:'info',l:'About'},hp=stat('hp
  if(b.t=='cure')s+=stat('night',Math.floor((gs.w.cp||0)*100/CURE.nights)+'%','How much of the cure is done');
  if(m.i||m.p||m.burn||m.hold)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range||m.mend?'<em>Ready</em>':rateOf(b)?`<em>${perS(rateOf(b))} ${m.near&&m.near.length>1?'':m.near?m.near[0]:m.o[0]} a second</em>`:'<em>Working</em>';
  l.push(about);rm();return{n:D.n,h:b.hp/maxHp(b),s,l}}
-const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]&&(MACH[t].mend||MACH[t].grab)||MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:0):0;
+const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]&&(MACH[t].mend||MACH[t].grab)||MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:t=='fisher'?4.3:0):0;
 /* screens of the ordinary game that mean something else here */
 const SWAP={dusk:'danger',tech:'ages',people:'you',squads:'you',trek:'danger'};
 Object.assign(TOPIC,{danger:'noise',ages:'tech',craft:'weapon'});
 Object.assign(VIEWS,{
- ages(){const a=view.a==null?age():view.a,A=AGES[a],open=ageOpen(a),L=A.l||[],i=view.i==null?Math.max(0,L.findIndex(t=>!has(t[0]))):view.i,t=L[i],no=!t?'':has(t[0])?'Done':!open?'Locked':!cnt('bench')?'Build a workbench':can(t[3])?'':'Not enough yet';
+ ages(){const a=view.a==null?age():view.a,A=AGES[a],open=ageOpen(a),L=A.l||[],i=view.i==null?Math.max(0,L.findIndex(t=>!has(t[0]))):view.i,t=L[i],no=!t?'':has(t[0])?'Done':!open?'Locked':locked(t)?t[5]:!cnt('bench')?'Build a workbench':can(t[3])?'':'Not enough yet';
   return['Learn',`<div class="ages">${AGES.map((q,j)=>`<button data-a="x:age:${j}" class="${j==a?'on':''} ${ageOpen(j)?'':'shut'}" aria-pressed="${j==a}">${ic(q.i)}<span>${q.n}</span></button>`).join('')}</div>`+
-   `<div class="tiles les">${L.map((t,j)=>`<button data-a="x:les:${j}" class="tile ${has(t[0])?'got':!open?'shut':can(t[3])?'can':''} ${i==j?'on':''}">${ic(has(t[0])?'tick':t[4])}<b>${t[1]}</b></button>`).join('')}</div><div class="td" style="--b:var(--fire)">${ic(t[4])}<div><b>${t[1]}</b><p>${t[2]}</p><small>${has(t[0])?'':cs(t[3])}</small></div>${has(t[0])?'':`<button data-a="x:learn:${t[0]}" class="main" ${no?'disabled':''}>${no||'Learn'}</button>`}</div>`]},
+   `<div class="tiles les">${L.map((t,j)=>`<button data-a="x:les:${j}" class="tile ${has(t[0])?'got':!open||locked(t)?'shut':can(t[3])?'can':''} ${i==j?'on':''}">${ic(has(t[0])?'tick':t[4])}<b>${t[1]}</b></button>`).join('')}</div><div class="td" style="--b:var(--fire)">${ic(t[4])}<div><b>${t[1]}</b><p>${t[2]}</p><small>${has(t[0])?'':cs(t[3])}</small></div>${has(t[0])?'':`<button data-a="x:learn:${t[0]}" class="main" ${no?'disabled':''}>${no||'Learn'}</button>`}</div>`]},
  craft(){const w=wepOf(P),v=view.w||(view.w={h:w.h,l:w.l,x:w.x}),q=wepStat(v),o=wepStat(w),c=partCost(v,w.own),same=['h','l','x'].every(k=>v[k]==w[k]),no=same?'In your hand':!atBench()?'Stand by a workbench':can(c)?'':'Not enough yet',
    bar1=(i,n,x,y,m)=>`<div class="wb" title="${n}">${ic(i)}<span>${n}</span><i style="--w:${clamp(x/m*100,4,100)}%;--o:${clamp(y/m*100,4,100)}%"></i><b class="${x>y+.01?'up':x<y-.01?'no':''}">${n=='Damage'?Math.round(x):x.toFixed(1)}</b></div>`,
    row=(s,n)=>`<h3>${n}</h3><div class="parts">${Object.keys(PART[s]).map(k=>{const p=PART[s][k],own=!k||w.own.includes(s+'.'+k);return`<button data-a="x:part:${s}:${k}" class="${v[s]==k?'on':''}" aria-pressed="${v[s]==k}">${k?wepPic(s=='h'&&k,s=='l'&&k,s=='x'&&k):'<span class="wp">-</span>'}<span>${p.n}</span><small>${own?k?'Yours':'':cs(p.c)}</small></button>`}).join('')}</div>`;
@@ -75,6 +75,7 @@ const TUTS=[
  ['Find the snow','Follow the marker up past the hills. The labs there still have samples in the ice, and whoever guarded them. The cold hurts, so be quick or learn Heated coats first.',()=>res.sample>=8||has('lab')],
  ['The age of the lab','Learn it, then build a laboratory. It turns samples and food into serum, so you and the lab eat from the same store.',()=>res.serum>0||blds.some(b=>b.on&&b.t=='lab')],
  ['Catch one alive','Learn Cages and put one where zombies walk. Every one it grabs is worth 4 samples.',()=>blds.some(b=>b.held>0)],
+ ['Find the hospital ship','Follow the marker to the coast. The plans for a cure are on board. Go by day, because the drowned come ashore at night.',()=>!!gs.w.log||has('cure')],
  ['The cure','Turn some back with a dart tower, if you like. When you have the serum, learn The cure at the end of the lab age.',()=>has('cure')],
  ['Build the cure machine','Put it by the fire, inside your best defences. It needs a lot of power, and it goes through about 23 serum a night.',()=>!!cureB()||!!gs.w.done],
  ['Five nights','It works in the dark, and every night it works they come from all sides. Fill it before dusk. If it stops, get it going again and you only lose time.',()=>!!gs.w.done],

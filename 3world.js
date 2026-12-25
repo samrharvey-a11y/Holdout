@@ -23,14 +23,14 @@ const has=k=>!!tech&&tech.has(k),season=()=>gs&&gs.rule=='winter'?3:((day-1)/T.s
 const isWild=b=>!solo()&&(b.t=='span'||hyp(b.x+.5-C,b.z+.5-C)>CAMP[camp].r);
 const blk=(x,z)=>{const b=G[idx(x,z)];return b&&(b.hq||solidT(b.t))?b:null};
 /* nothing walks through water or old walls */
-const hard=i=>wat[i]==1||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='tower'),yld=n=>n.k=='ruin'||n.k=='tower'?'stone':n.k;
+const hard=i=>wat[i]==1||wat[i]==3||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='tower'),yld=n=>n.k=='ruin'||n.k=='tower'?'stone':n.k;
 /* the nearest square to x,z that you can stand on */
 function dry(x,z){for(let r=0;r<16;r+=.7)for(let a=0;a<6.28;a+=r?.5:7){const X=clamp(x+Math.cos(a)*r,1,N-2),Z=clamp(z+Math.sin(a)*r,1,N-2),i=idx(X|0,Z|0);if(!hard(i)&&(flow[i]<1e8||N>80))return[X,Z]}return[x,z]}
 const cen=o=>o.hq?{x:C,z:C}:{x:o.x+.5,z:o.z+.5};
 const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
 function maxHp(b){return B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?has('steelw')?4.4:2.2:b.t=='cure'&&has('casing')?2:1)*(1+.4*((b.tr&&b.tr.hp)||0))*(gs.rule=='glass'?.5:1)}
 function addNat(x,z,k,n,rich){const i=idx(x,z),s=rnd(.88,1.2),r=rnd(0,6);for(const l of net.links)l.nat.push([x,z,k,n,rich]);nat[i]={x,z,k,n:n||(rich?90:k=='wood'?12:14),rich,s,r,g:null};/* on the big map, only what's near you is drawn: see natNear */if(N==80||nearCam(x,z))natG(nat[i]);flowDirty=true}
-function natG(n){const k=n.k+(n.rich?'R':solo()&&n.k=='wood'&&hillAt(n.x,n.z,2)?'M':solo()&&n.k=='wood'&&hillAt(n.x,n.z,4)?'S':''),g=n.g=group(n.x+.5,n.z+.5);mk(g,'N'+k,NATP[k]);g.scale.setScalar(n.s);g.rotation.y=n.r;g.visible=!!seen[idx(n.x,n.z)];if(N>80)shown.add(n)}
+function natG(n){const k=n.k+(n.rich?'R':solo()&&n.k=='wood'&&hillAt(n.x,n.z,2)?'M':solo()&&n.k=='wood'&&hillAt(n.x,n.z,4)?'S':solo()&&n.k=='wood'&&hillAt(n.x,n.z,5)?'P':''),g=n.g=group(n.x+.5,n.z+.5);mk(g,'N'+k,NATP[k]);g.scale.setScalar(n.s);g.rotation.y=n.r;g.visible=!!seen[idx(n.x,n.z)];if(N>80)shown.add(n)}
 function rmNat(n){for(const l of net.links)l.nat.push([idx(n.x,n.z)]);S.remove(n.g);nat[idx(n.x,n.z)]=null;flowDirty=true;gridV++}
 function addB(t,x,z,o){const b=Object.assign({t,x,z,lv:1,st:0,cd:0,deals:4,con:0,tr:{}},o);if(t=='turret'&&!b.w)b.w='bow';if(t=='depot'&&!b.store)b.store={wood:0,stone:0,ore:0,fuel:0};if(t=='pen'&&b.n==null){b.n=1;b.care=0}if(MACH[t]){b.inq=b.inq||{};b.out=b.out||{}}if(t=='belt'&&b.dir==null)b.dir=0;if(t=='gate')b.vert=!!(blk(x,z-1)||blk(x,z+1))&&!(blk(x-1,z)||blk(x+1,z));if(b.hp==null)b.hp=maxHp(b);G[idx(x,z)]=b;bmesh(b);blds.push(b);flowDirty=true;gridV++;return b}
 function rmB(b){S.remove(b.g);if(b.t=='belt')beltV++;G[idx(b.x,b.z)]=null;b.gone=1;blds.splice(blds.indexOf(b),1);flowDirty=true;gridV++}
@@ -121,7 +121,7 @@ function buildTown(){for(let g=0,n=0;g<900&&n<34;g++){const w=4+(rand()*4|0),h=4
   const dx=1+(rand()*(w-2)|0),dz=1+(rand()*(h-2)|0);for(let a=0;a<w;a++)for(let c=0;c<h;c++){const edge=!a||!c||a==w-1||c==h-1;if(edge&&!(a==dx||c==dz)&&rand()<.85)addNat(x+a,z+c,'ruin',10)}}}
 function addZone(q){zones.push(q);zoneMesh(q);q.g.visible=!!q.seen}
 function guards(q){const have=zs.filter(z=>z.hz1===q).length,add=(k,n)=>{for(let i=have;i<n;i++){const a=rnd(0,6.28),r=rnd(1.8,q.r+1),[x,z]=dry(q.x+Math.cos(a)*r,q.z+Math.sin(a)*r);addZ(k,x,z,{goal:k=='wolf'?'roam':'guard',hz1:q,hx:x,hz:z})}};
- if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(q.k=='icelab'){add('ice',5);add('brute',1);add('walk',6)}else if(q.k=='city'){add('plate',2);add('run',5);add('walk',8)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
+ if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(q.k=='hosp'){add('drown',7);add('brute',2);add('walk',4)}else if(q.k=='ship'){add('drown',4);add('walk',2)}else if(q.k=='icelab'){add('ice',5);add('brute',1);add('walk',6)}else if(q.k=='city'){add('plate',2);add('run',5);add('walk',8)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
 function pickSides(){fixed('sides'+day,()=>{const a=SIDES.map(s=>[rand(),s]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),d=hard1();sides=a.slice(0,lastNight()||late()?4:d<4?1:d<8?2:d<13?3:4)})}
 /* things to find each day */
 function clearEvent(){if(event)S.remove(event.g);event=null}
