@@ -359,7 +359,7 @@ const B={
  shelter:{n:'Shelter',tab:'Camp',c:{wood:18,stone:6},hp:140,t:6,room:1,d:'Beds for 2 survivors.'},
  hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. Each hut works on its own tech, with room for 3 crafters. The first makes it three times faster.'},
  grave:{n:'Graveyard',tab:'Camp',c:{wood:8,stone:15},hp:120,t:4,room:1,d:'Somewhere to say goodbye. A death hurts everyone\'s mood half as much, and nobody you bury can come back. One is enough.'},
- clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt come here to recover, slowly. A medic speeds it up. Beds go in the space around it.'},
+ clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt recover here three times faster than by the fire. A medic speeds it up more. Beds go in the space around it.'},
  mast:{n:'Radio mast',tab:'Camp',c:{wood:80,stone:40,scrap:60,iron:20},hp:220,t:14,room:1,need:'radio',d:'Call for rescue, then hold out through one enormous attack the following night. It hums, which zombies can hear.'},
  trader:{n:'Trading post',tab:'Camp',c:{wood:30,stone:15},hp:140,t:6,room:1,need:'trade',d:'Swap what you have too much of. Each trade gets dearer the more you use it, and eases a little every morning.'},
  depot:{n:'Drop-off',tab:'Work',c:{wood:15,stone:5},hp:130,t:3,room:1,wild:2,d:'Build it anywhere you have explored. Out in the wild it keeps its own stock until a transporter brings it home. You can build defences around it.'},
@@ -1372,7 +1372,7 @@ function stepPeople(dt){claimed=new Set();budget=6;const sh=shift();for(const p 
   if(hyp(p.x-C,p.z-C)>CAMP[camp].r)reveal(p.x,p.z,j=='scout'?has('lookout')?10:7:4);
   if(p.hp<mx*(j=='gunner'?.3:.45))p.patient=1;
   /* the hurt leave work until they've recovered */
-  if(p.patient){const c=nearest(blds,p,99,b=>b.t=='clinic'&&ready(b)&&ppl.filter(q=>q.bed===b&&q!==p).length<(has('surgery')?5:3));p.bed=c;if(p.cart)dropCart(p);if(c){const sl=ppl.filter(q=>q.bed===c).indexOf(p),bd=[[-1.3,1],[0,1.4],[1.3,1],[-1.4,-.2],[1.4,-.2]][sl]||[0,1.4];if(goTo(p,c.x+.5+bd[0],c.z+.5+bd[1],.45,dt,sp)){p.act='lie';p.ry=0;p.up=.28;p.bx=c.x+.5+bd[0];p.bz=c.z+.5+bd[1];p.hp+=dt*(has('first')?1.5:1)*(.35+(c.doc>0?.75:0))*(has('surgery')?2:1)}if(p.hp>=mx*.92)p.patient=p.bed=null}else{if(hang(p,dt,sp)){p.act='sit';p.hp+=dt*(has('first')?.38:.25)}if(p.hp>=mx*.7)p.patient=null}if(p.patient)continue}
+  if(p.patient){const c=nearest(blds,p,99,b=>b.t=='clinic'&&ready(b)&&ppl.filter(q=>q.bed===b&&q!==p).length<(has('surgery')?5:3));p.bed=c;if(p.cart)dropCart(p);if(c){const sl=ppl.filter(q=>q.bed===c).indexOf(p),bd=[[-1.3,1],[0,1.4],[1.3,1],[-1.4,-.2],[1.4,-.2]][sl]||[0,1.4];if(goTo(p,c.x+.5+bd[0],c.z+.5+bd[1],.45,dt,sp)){p.act='lie';p.ry=0;p.up=.28;p.bx=c.x+.5+bd[0];p.bz=c.z+.5+bd[1];p.hp+=dt*(has('first')?1.5:1)*(.8+(c.doc>0?.6:0))*(has('surgery')?2:1)}if(p.hp>=mx*.75)p.patient=p.bed=null}else{if(hang(p,dt,sp)){p.act='sit';p.hp+=dt*(has('first')?.38:.25)}if(p.hp>=mx*.7)p.patient=null}if(p.patient)continue}
   if(j=='rest'&&!p.cart)p.hp=Math.min(mx,p.hp+dt*.5);
   const near1=nearest(zs,p,1.7,z=>!z.dead);
   if(near1&&j!='patrol'&&!(j=='gunner'&&dist(p,near1)>1.5)){p.ry=Math.atan2(near1.x-p.x,near1.z-p.z);p.job2=old;act(p,'swing','club');if(p.cd<=0){p.cd=.8;p.sw=.2;hurtZ(near1,has('edge')?8:6,p);snd('hit')}continue}
@@ -2703,7 +2703,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='3ef545cc';
+const BUILD='cf560e65';
 /* everything a player can change. A guest's go to the host, which checks them */
 const CMD={
  build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},

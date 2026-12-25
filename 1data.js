@@ -25,7 +25,7 @@ const B={
  shelter:{n:'Shelter',tab:'Camp',c:{wood:18,stone:6},hp:140,t:6,room:1,d:'Beds for 2 survivors.'},
  hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. Each hut works on its own tech, with room for 3 crafters. The first makes it three times faster.'},
  grave:{n:'Graveyard',tab:'Camp',c:{wood:8,stone:15},hp:120,t:4,room:1,d:'Somewhere to say goodbye. A death hurts everyone\'s mood half as much, and nobody you bury can come back. One is enough.'},
- clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt come here to recover, slowly. A medic speeds it up. Beds go in the space around it.'},
+ clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt recover here three times faster than by the fire. A medic speeds it up more. Beds go in the space around it.'},
  mast:{n:'Radio mast',tab:'Camp',c:{wood:80,stone:40,scrap:60,iron:20},hp:220,t:14,room:1,need:'radio',d:'Call for rescue, then hold out through one enormous attack the following night. It hums, which zombies can hear.'},
  trader:{n:'Trading post',tab:'Camp',c:{wood:30,stone:15},hp:140,t:6,room:1,need:'trade',d:'Swap what you have too much of. Each trade gets dearer the more you use it, and eases a little every morning.'},
  depot:{n:'Drop-off',tab:'Work',c:{wood:15,stone:5},hp:130,t:3,room:1,wild:2,d:'Build it anywhere you have explored. Out in the wild it keeps its own stock until a transporter brings it home. You can build defences around it.'},
