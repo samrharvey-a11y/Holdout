@@ -4,7 +4,7 @@ const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
 const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap);
 const hunger=p=>Math.max(1,1+JOBS[p.dj].e+JOBS[p.nj].e+(p.trait=='eater'?2:p.trait=='light'?-1:0)-(has('kitchen')?1:0));
 const eat=()=>solo()?2*pls.length:((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
-const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel,bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
+const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
 const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
@@ -16,7 +16,7 @@ const fixCost=b=>{const c=madeOf(b),f=T.repair*(1-b.hp/maxHp(b)),r={};for(const 
 const price=k=>({[k]:Math.ceil(LOT[k]*(1+T.glut*(glut[k]||0)))}),swap=(a,b)=>({[b]:Math.floor(LOT[a]*VAL[a]*.8/VAL[b])});
 /* can this go here? returns '' if yes, or the reason */
 const quarryAt=(x,z)=>zones.find(q=>q.k=='quarry'&&hyp(q.x-x-.5,q.z-z-.5)<q.r+1);
-function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the map';const i=idx(x,z),D=B[t];if(G[i])return'Something is there';if(!seen[i])return'You haven\'t explored there';if(wat[i]==1)return'You can\'t build on water';if(nat[i])return'Clear that first';if(gs.rule=='nowall'&&(t=='wall'||t=='gate'))return'No walls today';if(t=='mine'&&!quarryAt(x,z))return'Only on a quarry';
+function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the map';const i=idx(x,z),D=B[t];if(G[i])return'Something is there';if(!seen[i])return'You haven\'t explored there';if(wat[i]==1)return'You can\'t build on water';if(nat[i])return'Clear that first';if(gs.rule=='nowall'&&(t=='wall'||t=='gate'))return'No walls today';if(t=='bore'&&!hillAt(x,z))return'Only in the hills';if(t=='mine'&&!quarryAt(x,z))return'Only on a quarry';
  const wild=!solo()&&hyp(x+.5-C,z+.5-C)>CAMP[camp].r,d=wild?nearDepot(x,z):null;if(wild&&!plan){if(!D.wild)return'Too far out. Upgrade the campfire to spread further';if(D.wild==1&&!d)return'Out here, build within '+T.wildRange+' squares of a drop-off'}
  if(zones.some(q=>!q.dead&&(q.k=='nest'||q.k=='den')&&hyp(q.x-x-.5,q.z-z-.5)<2.2))return'Not on top of that';
  for(let a=-2;a<3;a++)for(let c=-2;c<3;c++){const b=inb(x+a,z+c)&&G[idx(x+a,z+c)];if(!b||b.t=='trap'||t=='trap')continue;const m=Math.max(Math.abs(a),Math.abs(c));const w=b.t=='wall'||b.t=='gate',me=t=='wall'||t=='gate';let need;if(b.hq)need=1;else if(w&&me)need=0;else if(me)need=B[b.t].wr!=null?B[b.t].wr:B[b.t].room;else if(w)need=D.wr!=null?D.wr:D.room;else need=Math.max(D.room,B[b.t].room);
@@ -164,7 +164,7 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||b.t=='smelter'||b.t=='mine'&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9}else if(w.t=='mine'){face(cen(w),'mine');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else if(res.ore>1&&res.wood){face(cen(w),'hammer');smelt(w,dt)}}}
 function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n)continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd){bd=d;b=n}}return b}
 function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.hp=pMax(p)*.3;p.patient=1;p.g.rotation.x=0;snd('up');say(p.name+' is back up'+(cnt('clinic')?' and heading for the infirmary.':'.'),4)}
-function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n,cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]+=q;snd(n.k=='wood'?'chop':'mine');pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n)}
+function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n,cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(n.k=='wood'?'chop':'mine');pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n)}
 /* dig ore from a mine. Everyone in it shares the work */
 function shaft(b,bag,dt){b.m2=(b.m2||0)+dt/2.4;if(b.m2<1)return;b.m2--;const n=has('deep')?2:1;bag.ore+=n;snd('mine');pop('+'+n+' ore',b.x+.5,b.z+.5,1);return true}
 /* what a hut is working on. A spare hut helps with the first */
@@ -319,7 +319,7 @@ function stepShots(dt){
 const techOf=k=>{if(solo()){const t=AGES.flatMap(a=>a.l||[]).find(t=>t[0]==k);if(t)return t}for(const b in TREE)for(const t of TREE[b])if(t[0]==k)return t};
 function open1(br,i){const l=TREE[br],h=j=>has(l[j][0]);return i==0||(i==1||i==2)&&h(0)||i==3&&h(1)&&h(2)||(i==4||i==5)&&h(3)||i==6&&h(4)&&h(5)}
 function research(br,i){const t=TREE[br][i];if(rs.length>=cnt('hut')||rs.some(r=>r.k==t[0])||has(t[0])||!open1(br,i)||!can(t[3]))return false;pay(t[3]);rs.push({k:t[0],t:0,T:t[4]});snd('tend');return true}
-function learn(k){const f=blds.map(b=>b.hp/maxHp(b));tech.add(k);blds.forEach((b,i)=>b.hp=maxHp(b)*f[i]);if(['stone','spikes','bunks','surgery','crates','stores'].includes(k))for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b);snd('up');say('Research done: '+techOf(k)[1]+'. '+techOf(k)[2]+'.',7)}
+function learn(k){const f=blds.map(b=>b.hp/maxHp(b));tech.add(k);blds.forEach((b,i)=>b.hp=maxHp(b)*f[i]);if(['stone','steelw','spikes','bunks','surgery','crates','stores'].includes(k))for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b);snd('up');say('Research done: '+techOf(k)[1]+'. '+techOf(k)[2]+'.',7)}
 /* the next campfire, if there is one */
 const nextCamp=()=>gs.rule=='tiny'||solo()?null:CAMP[camp+1];
 function campUp(){const n=nextCamp();if(!n||!can(n.c))return false;pay(n.c);camp++;HQ.hp+=n.hp-HQ.max;HQ.max=n.hp;campMesh();reveal(C,C,n.r+3);flowDirty=true;for(const b of blds)if(b.t=='depot'&&!isWild(b)&&sum(b.store)){for(const k in b.store)res[k]+=b.store[k];b.store=emptyBag()}snd('up');return true}

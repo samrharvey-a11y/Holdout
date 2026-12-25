@@ -107,13 +107,15 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `gs.w` holds the solo world's own facts. The hills are worked out from its two angles, so friends get the same land without sending it.
 - A machine is one row in `MACH`. `inq` is what's loaded, `out` is what's made, `idle` is why it's waiting. A belt holds one thing (`it`), and `cn` counts arrivals so friends' screens can move things smoothly without being sent every step.
 - To add an age, give its row in `AGES` a list and a `key` (the last thing learned in the age before) and take off `soon`.
-- `node solotest.js` checks the solo world. `npm i peer`, then `node sololink.js` checks a friend joining one.
+- Power comes from anything in `POW` (windmills, then boilers). A machine with `burn` in `MACH` needs feeding, and one with `range` shoots.
+- `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land.
+- `node solotest.js` checks the solo world, and `node steamtest.js` its marsh and steam age. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
 
-- The solo world is an early version: two of the planned lands and two of the planned ages. Steam, Electric, Lab and the cure machine are only shown as coming later. A simple test player got to the wind age around day 4 at best and lived through the first horde, but nobody has played it for long.
-- Belts can't cross each other. If two belts run into one square, they take turns.
+- The solo world is an early version: three of the planned lands and three of the planned ages. Electric, Lab and the cure machine are only shown as coming later. A simple test player got to the wind age around day 4 at best and lived through the first horde, but nobody has played it for long. The steam age's costs and speeds are tested for working, not for being fair.
+- If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
 - A friend's camp is a linked second game. You can't walk into it, and only two camps can link.
@@ -130,6 +132,6 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- The rest of the solo world: marsh (herbs, oil), dead city (parts, labs), snow (rare ore, giants) and coast, then the steam, electric and lab ages, and the cure machine, which has to be fed for about five nights while everything attacks.
+- The rest of the solo world: herbs in the marsh, dead city (parts, labs), snow (rare ore, giants) and coast, then the electric and lab ages, and the cure machine, which has to be fed for about five nights while everything attacks.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

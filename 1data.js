@@ -143,7 +143,7 @@ const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter'
  ram:{n:'Wallbreaker',c:0x7a6a58,s:2.3,h:9,sp:1,d:20,g:25,b:'It smashes walls and gates four times faster'},caller:{n:'Howler',c:0x8f5f9c,s:2.1,h:7,sp:.9,d:16,g:25,b:'It keeps calling more zombies until it falls'},douse:{n:'Drencher',c:0x4f86a0,s:2.2,h:7.5,sp:1.15,d:34,g:25,b:'It heads for your campfire and drenches it from a distance'},
  /* someone you lost, back in their own clothes */
  back:{n:'Fallen friend',c:0x7f9a72,s:1,h:2,sp:1.7,d:12,g:0},rogue:{n:'Rival fighter',c:0xe0b48c,s:1,h:1.5,sp:2.2,d:11,g:4},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
-const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win'],rival:['Neighbours','Another camp, trying to survive like you'],cabin:['Cabin','Somebody is still in there']};
+const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],tar:['Tar pits','Oil, bubbling up from below'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win'],rival:['Neighbours','Another camp, trying to survive like you'],cabin:['Cabin','Somebody is still in there']};
 const SIDES=['north','east','south','west'],SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog',storm:'Storm',cold:'Cold snap',dry:'Drought'},BOSS=['boss','ram','caller','douse'];
 /* one colour for each player, host first. Add more to let more people join */
 const PCOL=[0xd9623b,0x4f8fd9,0xe0b83c,0x59b39a];

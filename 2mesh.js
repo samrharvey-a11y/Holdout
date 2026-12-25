@@ -64,10 +64,10 @@ const CART=[0,[['b',0x8a6239,0,.42,0,.7,.28,.9],['b',0x4a3521,-.4,.25,0,.08,.5,.
 CART.push([...CART[2].map(p=>['b',p[1]==0x7a5431?0x5f7a42:p[1],...p.slice(2)]),['b',0x8a5a34,0,.62,1.35,.34,.38,.85],['b',0x8a5a34,0,.98,1.78,.2,.5,.24],['b',0x8a5a34,0,1.16,1.95,.18,.2,.36],['b',0x3a2417,0,1.05,1.64,.08,.46,.1],['b',0x3a2417,0,.6,.9,.1,.36,.08],...[[-.12,1.05],[.12,1.05],[-.12,1.65],[.12,1.65]].map(([x,z])=>['b',0x6b4426,x,.22,z,.1,.44,.1])]);
 
 /* natural things */
-const NATP={ruin:[['b',0x8d8275,0,.35,0,1,.7,1],['b',0x7b7166,.18,.85,.1,.6,.4,.7],['b',0x9a8f80,-.3,.75,-.28,.3,.2,.3]],wood:[['b',0x6b4a2f,0,.4,0,.24,.8,.24],['c',0x3f6b3a,0,1.35,0,.8,1.4,.8],['c',0x4c7b42,0,2,0,.58,1.1,.58]],stone:[['d',0x8d8e88,0,.28,0,.48,.42,.45],['d',0xa3a49d,.28,.15,.22,.25]],
+const NATP={woodM:[['b',0x5c5148,0,.75,0,.2,1.5,.2],['b',0x5c5148,.24,1.3,0,.1,.7,.1,0,0,-.8],['b',0x5c5148,-.2,1.05,.08,.09,.6,.09,.3,0,.9],['d',0x4f573a,0,.04,.06,.34,.1,.3]],oil:[['d',0x1d1a22,0,.06,0,.5,.12,.46],['d',0x3a3148,.14,.14,.1,.16,.1,.16]],oilR:[['d',0x1d1a22,0,.06,0,.62,.14,.58],['d',0x3a3148,.18,.16,.12,.2,.14,.2],['d',0x4a3f60,-.2,.14,-.1,.13,.1,.13]],ruin:[['b',0x8d8275,0,.35,0,1,.7,1],['b',0x7b7166,.18,.85,.1,.6,.4,.7],['b',0x9a8f80,-.3,.75,-.28,.3,.2,.3]],wood:[['b',0x6b4a2f,0,.4,0,.24,.8,.24],['c',0x3f6b3a,0,1.35,0,.8,1.4,.8],['c',0x4c7b42,0,2,0,.58,1.1,.58]],stone:[['d',0x8d8e88,0,.28,0,.48,.42,.45],['d',0xa3a49d,.28,.15,.22,.25]],
  woodR:[['b',0x5a3a22,0,.8,0,.5,1.6,.5],['c',0x2f5a35,0,2.2,0,1.05,1.9,1.05],['c',0x3b6b3f,0,3.2,0,.78,1.6,.78]],stoneR:[['d',0x7d7e7a,0,.45,0,.62,.7,.6],['d',0x9a9b95,.1,.95,.05,.36,.3,.34],['d',0x8d8e88,-.35,.25,.3,.3]],
  oreR:[['d',0x5f5a5c,0,.42,0,.6,.62,.58],['d',0xc96f3a,.25,.6,.25,.2],['d',0xc96f3a,-.28,.45,.28,.17],['d',0xc96f3a,.02,.92,-.1,.18]],fuelR:[['b',0x7b4b3a,0,.4,0,.75,.4,1.15],['b',0x5f6a70,0,.72,-.1,.62,.3,.6],['b',0x26282b,-.4,.2,.35,.1,.36,.36],['b',0x26282b,.4,.2,-.35,.1,.36,.36],['b',0xc0392b,.1,.72,.42,.2,.3,.2]]};
-const zoneFloor={quarry:0x9b9384,wreck:0x6d6250,grove:0x4f6b35,den:0x6f6650,nest:0x4a3f4a,rival:0x8a7a55,cabin:0x7d8a55};
+const zoneFloor={quarry:0x9b9384,wreck:0x6d6250,grove:0x4f6b35,tar:0x34322c,den:0x6f6650,nest:0x4a3f4a,rival:0x8a7a55,cabin:0x7d8a55};
 const floorM={};for(const k in zoneFloor)floorM[k]=new THREE.MeshLambertMaterial({color:lin(zoneFloor[k])});
 function zoneMesh(z){const g=group(z.x,z.z);const f=new THREE.Mesh(new THREE.CircleGeometry(z.r,14),floorM[z.k]);f.rotation.x=-Math.PI/2;f.position.y=.03;f.receiveShadow=true;g.add(f);
  if(z.k=='den')z.m=mk(g,'den',[['d',0x6d675a,0,.4,-.3,1.3,1,1.1],['d',0x7f7869,-1,.25,.2,.6],['d',0x7f7869,1,.25,.3,.65],['b',0x1d1b18,0,.35,.72,.8,.7,.3]]);
@@ -82,7 +82,7 @@ function waterMesh(w){if(waterG){S.remove(waterG);for(const m of waterG.children
  for(const k of[1,2]){const pos=[];for(let i=0;i<N*N;i++)if(w[i]==k){const x=i%N,z=i/N|0,g=k==2?.04:0;pos.push(x+g,0,z+g,x+g,0,z+1-g,x+1-g,0,z+1-g,x+g,0,z+g,x+1-g,0,z+1-g,x+1-g,0,z+g)}if(!pos.length)continue;const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();const m=new THREE.Mesh(o,waterM[k-1]);m.position.y=.02+k*.005;m.receiveShadow=true;waterG.add(m)}}
 
 /* buildings */
-function bparts(b){const s=has('stone'),w1=s?0x9a9a92:0x8a6239,w2=s?0xb0b0a8:0xa0754a,p=[],a=(...x)=>p.push(x),c4=(f)=>{for(const x of[-.28,0,.28])for(const z of[-.28,0,.28])f(x,z)};let k=b.t;
+function bparts(b){const s=has('steelw')?'steel':has('stone'),w1=s=='steel'?0x6f818c:s?0x9a9a92:0x8a6239,w2=s=='steel'?0x9fb3bf:s?0xb0b0a8:0xa0754a,p=[],a=(...x)=>p.push(x),c4=(f)=>{for(const x of[-.28,0,.28])for(const z of[-.28,0,.28])f(x,z)};let k=b.t;
  switch(b.t){
  case'wall':k+=s+'|'+has('spikes');a('b',w1,0,.5,0,1,1,1);a('b',w2,0,1.05,0,.8,.14,.8);if(has('spikes'))for(const x of[-.3,.3])for(const z of[-.3,.3])a('c',0xd8d2bf,x,1.3,z,.1,.4,.1);break;
  case'gate':{const v=b.vert;k+=s+'|'+v;for(const q of[-.42,.42])a('b',w1,v?0:q,.65,v?q:0,.2,1.3,.2);a('b',w2,0,1.25,0,v?.18:1,.16,v?1:.18);break}

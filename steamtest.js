@@ -1,0 +1,39 @@
+// The solo world's marsh and steam age: node steamtest.js
+const {chromium}=require('playwright'),assert=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a);await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);await ev(()=>{window.requestAnimationFrame=()=>0;Object.assign(opts,{gm:'solo',tips:false,pop:false})});
+// every world has tar pits you can walk to, the nearest not too far, and pools that hold nothing
+let r=await ev(()=>{const out=[];for(let i=0;i<8;i++){reset();const t=zones.filter(q=>q.k=='tar'),d=Math.min(...t.map(q=>hyp(q.x-C,q.z-C)));const F=new Float32Array(N*N);field(F,hq4.map(([x,z])=>idx(x,z)));out.push([t.length>2,d<75,t.every(q=>F[idx(q.x,q.z)]<1e8&&hillAt(q.x,q.z,2)&&nat.filter(n=>n&&n.k=='oil'&&hyp(n.x-q.x,n.z-q.z)<6).length>2),wat.some(Boolean),nat.every((n,i)=>!n||!wat[i]),zones.every(q=>!wat[idx(q.x,q.z)])].map(Number).join(''))}return out});
+assert.deepEqual([...new Set(r)],['111111']);
+// a world from before the marsh gets one, and nothing that was there or seen is touched
+r=await ev(()=>{reset();open_(null);const a=gs.w.a+2.5,x=C+Math.cos(a)*56|0,z=C+Math.sin(a)*56|0;delete gs.w.m;for(const q of[...zones])if(q.k=='tar'){S.remove(q.g);zones.splice(zones.indexOf(q),1)}for(const n of nat)if(n&&n.k=='oil')rmNat(n);wat.fill(0);landMap();reveal(x,z,12);for(let i=-3;i<4;i++){const n=nat[idx(x+i,z)];if(n)rmNat(n);addB('wall',x+i,z)}tech.add('wind');
+ save();const d=getSave('solo');delete d.res.oil;delete d.res.steel;const seenN=nat.filter(n=>n&&seen[idx(n.x,n.z)]).length;reset(d);return{oil:res.oil,steel:res.steel,walls:blds.length,wet:blds.some(b=>wat[idx(b.x,b.z)]),seenWet:[...seen].some((s,i)=>s&&wat[i]),same:nat.filter(n=>n&&seen[idx(n.x,n.z)]).length==seenN,tar:zones.filter(q=>q.k=='tar').length>1,far:zones.filter(q=>q.k=='tar').every(q=>blds.every(b=>hyp(b.x-q.x,b.z-q.z)>5)),mark:gs.at&&gs.at.l,poor:can({steel:1})}});
+assert.deepEqual(r,{oil:0,steel:0,walls:7,wet:false,seenWet:false,same:true,tar:true,far:true,mark:'Marsh ',poor:false});
+assert(await ev(()=>{const n=zones.length,w=wat.join('');save();reset(getSave('solo'));return zones.length==n&&wat.join('')==w}),'it only happens once');
+const yard=()=>ev(()=>{zs.forEach(z=>S.remove(z.g));zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<18)rmNat(n);for(const b of[...blds])rmB(b);reveal(C,C,20);Object.assign(res,{wood:900,stone:900,food:200,scrap:200,ore:200,iron:200,fuel:50,plank:200,gear:150,oil:200,steel:200});tech.clear();for(const k of['belts','wind'])tech.add(k);gs.w.rt=1e9;gs.w.hn=99;gs.w.h=0;day=2;night=false;time=5;P.x=C-8;P.z=C-8;P.cd=0;P.out=0;P.hp=100;
+ window.go=s=>{for(let i=0;i<s*20;i++)step(.05)};window.mk1=(t,x,z,d)=>{const q=addB(t,C+x,C+z);if(d!=null)q.dir=d;return q}});
+// learning it
+await yard();assert.deepEqual(await ev(()=>{mk1('bench',0,5);const a=learnS('steelworks'),o=res.oil;return[a,age(),learnS('steam'),age(),o-res.oil,learnS('steelworks'),lessons().length]}),[false,1,true,2,10,true,21]);
+// oil comes out of tar by hand, and by pump
+await yard();assert(await ev(()=>{const o=res.oil;addNat(C+5,C+5,'oil',20,1);P.x=C+5.5;P.z=C+6.6;go(5);const got=P.bag.oil;P.x=C+.5;P.z=C+2;go(2);return got>3&&res.oil>=o+got}));
+// a boiler burns only while it's needed, powers more and further than wind, and stops without fuel
+await yard();r=await ev(()=>{const b=mk1('boiler',5,5);b.inq.wood=2;go(3);const idle=[b.inq.wood,b.fire||0,b.on];for(let i=0;i<4;i++)addNat(C+16,C+3+i,'oil',50,1);const pump=mk1('pump',15,5);go(9);const on=[pump.on,b.on,pump.out.oil>=3];go(5);const out=[b.on,pump.idle,b.idle];b.inq.oil=1;go(12);const again=pump.on;return{idle,on,out,again}});
+assert.deepEqual(r,{idle:[2,0,0],on:[1,1,true],out:[0,'No power','Needs wood or oil'],again:1});
+assert.deepEqual(await ev(()=>{for(const b of[...blds])rmB(b);const b=mk1('boiler',5,5);b.inq.oil=5;for(let i=0;i<16;i++){const s=mk1('sawmill',i%8,8+(i>>3));s.inq.wood=8}const n=()=>blds.filter(b=>b.pw).length;go(.6);const a=n();tech.add('pressure');go(.6);const c=n();mk1('windmill',4,12);go(.6);return[a,c,n(),b.use]}),[9,14,16,13]);
+// loading one by hand, and the whole steel line: ore from the hills to steel in the store
+await yard();assert(await ev(()=>{const b=mk1('boiler',5,5);P.x=C+5.5;P.z=C+6.7;go(4);return b.inq.wood==10&&!b.inq.oil}));
+await yard();r=await ev(()=>{for(let x=0;x<16;x++)for(let z=0;z<16;z++)if(x<4)hillA[idx(C+x,C+z+4)]=1;const no=whyNot('bore',C+8,C+8);const bo=mk1('boiler',5,12);bo.inq={wood:0,oil:8};mk1('bore',2,8);for(const x of[3,4])mk1('belt',x,8,0);const f=mk1('furnace',5,8);f.inq.wood=10;for(const x of[6,7])mk1('belt',x,8,0);const s=mk1('steelworks',8,8);s.inq.oil=9;for(const x of[9,10])mk1('belt',x,8,0);mk1('store',11,8);const a=res.steel;go(45);return{no,made:res.steel-a,ok:whyNot('bore',C+2,C+10)}});
+assert.equal(r.no,'Only in the hills');assert.equal(r.ok,'');assert(r.made>=3&&r.made<=5,'steel '+r.made);
+// two lines cross without mixing, made by tapping the belt in the way
+await yard();r=await ev(()=>{tech.add('cross');for(let x=4;x<9;x++)mk1('belt',x,6,0);mk1('store',9,6);for(const z of[4,5,7,8])mk1('belt',6,z,1);const f=mk1('furnace',6,9),b=G[idx(C+6,C+6)],p=res.plank;ringDo(b,'xing');const c=G[idx(C+6,C+6)];const paid=p-res.plank;go(3);const w=[res.stone,res.ore];let n=0;for(let i=0;i<300;i++){const a=G[idx(C+4,C+6)],d=G[idx(C+6,C+4)];if(n<6&&!a.it&&!d.it){a.it='stone';a.p=0;d.it='ore';d.p=0;n++}step(.05)}go(5);return[c.t,paid,n,res.stone-w[0],res.ore-w[1],f.inq.ore]});
+assert.deepEqual(r,['cross',4,6,6,0,6]);
+// a belt drawn straight over a crossing keeps going
+assert.deepEqual(await ev(()=>{for(const b of[...blds])rmB(b);mk1('cross',6,6);let l=[-9,-9];for(let x=4;x<9;x++){layBelt(C+x,C+6,...l,7);l=[C+x,C+6]}go(2);return[4,5,6,7,8].map(x=>{const b=G[idx(C+x,C+6)];return b.t=='cross'?'x':b.dir})}),[0,0,'x',0,0]);
+// oiled gears, steel walls, and the cannon
+await yard();assert.deepEqual(await ev(()=>{const t=()=>{for(const b of[...blds])rmB(b);mk1('windmill',5,9);const s=mk1('sawmill',5,5);s.inq.wood=10;go(6.6);return s.out.plank};const a=t();tech.add('oiled');const c=t();const w=mk1('wall',9,9);tech.add('stone');const h=maxHp(w);tech.add('steelw');return[a,c,maxHp(w)/h]}),[4,5,2]);
+r=await ev(()=>{for(const b of[...blds])rmB(b);tech.clear();mk1('windmill',5,9);const g=mk1('steamgun',5,5);g.inq.iron=20;const l=[0,.6,1.2].map(i=>{const z=addZ('walk',C+14+i,C+5,{goal:'guard',hx:C+14,hz:C+5});z.hp=500;return z});go(2);return{hurt:l.every(z=>z.hp<500),used:g.inq.iron<20,k:l.map(z=>z.hp)}});assert(r.hurt&&r.used,JSON.stringify(r));
+// steel weapon parts
+await yard();r=await ev(()=>{mk1('bench',5,5);P.x=C+5;P.z=C+4;const s=res.steel,a=craft('chain','piston','tar'),q=wepStat(P.gear.w);draw(.02);return[a,s-res.steel,wepName(P.gear.w),q.d,q.burn,q.all,q.chop>2,P.tl]});assert.deepEqual(r,[true,20,'Flaming steam chainsaw',35,24,1,true,'wchainpistontar']);
+// screens and drawing
+await ev(()=>{over=false;open_(null);for(const[i,t]of[...Object.keys(MACH),'cross'].entries())if(!G[idx(C+2+i%5*2,C+8+(i/5|0)*2)])mk1(t,2+i%5*2,8+(i/5|0)*2);tech.add('steam');tech.add('steelw');for(const x of[-1,-2])mk1('wall',x,9);go(1);for(const b of blds){openRing({b});closeRing()}for(let i=0;i<20;i++)draw(.05);setHQ(true);for(let i=0;i<20;i++)draw(.05);setHQ(false);hud();sheet({k:'ages'});view.a=2;render()});assert.match(await p.textContent('#sbody'),/Steel plating/);
+assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

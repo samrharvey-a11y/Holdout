@@ -4,7 +4,7 @@ try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pag
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await open();
 // chosen and started from the home screen
 await p.click('#bNew');await p.click('[data-gm=solo]');await p.click('[data-die=few]');await p.click('#fresh');
-let r=await ev(()=>{draw(.02);hud();return{N,C,gm:gs.gm,die:gs.w.die,ppl:ppl.length,dog:!!dog,nat:nat.filter(Boolean).length,drawn:nat.filter(n=>n&&n.g).length,z:zones.length,hills:hillA.reduce((s,v)=>s+v,0)/N/N,x:P.x-C,ore:nat.some(n=>n&&n.k=='ore'),people:getComputedStyle($('bPeople')).display}});
+let r=await ev(()=>{draw(.02);hud();return{N,C,gm:gs.gm,die:gs.w.die,ppl:ppl.length,dog:!!dog,nat:nat.filter(Boolean).length,drawn:nat.filter(n=>n&&n.g).length,z:zones.length,hills:hillA.filter(v=>v==1).length/N/N,x:P.x-C,ore:nat.some(n=>n&&n.k=='ore'),people:getComputedStyle($('bPeople')).display}});
 assert.deepEqual([r.N,r.C,r.gm,r.die,r.ppl,r.dog,r.ore,r.people],[240,120,'solo','few',0,true,true,'none']);assert(r.nat>2000&&r.nat<6000,'things on the map '+r.nat);assert(r.drawn>50&&r.drawn<700,'only what is near is drawn: '+r.drawn);assert(r.z>25&&r.hills>.2&&r.hills<.6&&Math.abs(r.x)<1,JSON.stringify(r));
 // walking swaps what's drawn
 assert.deepEqual(await ev(()=>{const old=[...shown];P.x=C+80;P.z=C;P.vx=P.x;P.vz=P.z;cx.x=P.x;natNear();const bad=nat.filter(n=>n&&!!n.g!=nearCam(n.x,n.z)).length;const back=old.filter(n=>n.g&&!nearCam(n.x,n.z)).length;P.x=C;P.z=C+2;cx.x=C;natNear();return[bad,back]}),[0,0]);
@@ -70,7 +70,7 @@ r=await ev(()=>{reset();gs.w.die='one';hurtP(P,1e4);const a=over;reset();gs.w.di
 // with a friend still up, going down costs nothing
 assert.deepEqual(await ev(()=>{gs.w.die='one';P.out=0;const q=newPl(PCOL[1],C);pls.push(q);hurtP(P,1e4);const a=over;hurtP(q,1e4);const c=over;over=false;pls.pop();S.remove(q.g);return[a,c]}),[false,true]);
 // every screen draws, and the ring opens on everything
-await yard();await ev(()=>{over=false;open_(null);for(const[i,t]of Object.keys(MACH).entries())mk1(t,5+i%4*2,5+(i>>2)*2);go(1);for(const b of[HQ,...blds]){openRing({b});closeRing()}for(const m of[null,'Machines','Defence','Food']){openRing({s:[C-6,C-6],tab:m});closeRing()}});
+await yard();await ev(()=>{over=false;open_(null);for(const[i,t]of Object.keys(MACH).entries())mk1(t,5+i%4*2,5+(i>>2)*2);go(1);for(const b of[HQ,...blds]){openRing({b});closeRing()}for(const m of[null,'Basics','Gather','Make','Defence','Food']){openRing({s:[C-6,C-6],tab:m});closeRing()}});
 for(const k of['ages','craft','danger','you','use','menu','help','log'])assert((await ev(k=>{sheet({k});return $('sbody').textContent.length},k))>20,k);
 await ev(()=>sheet({k:'tech'}));assert.equal(await p.textContent('#sh'),'Learn');await p.click('[data-a="x:age:3"]');assert.match(await p.textContent('#sbody'),/later version/);
 // building a belt by dragging a real pointer
