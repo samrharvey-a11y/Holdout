@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>document.getElementById(id),N=80,C=40,rnd=(a,b)=>a+rand()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pickR=a=>a[rand()*a.length|0];
+let N=80,C=40;/* how many squares across, and the middle. The solo world is bigger: see setWorld */
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+rand()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pickR=a=>a[rand()*a.length|0];
 /* swapped for a fixed sequence while the daily map is made */
 let rand=Math.random;
 const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[0].toUpperCase()+s.slice(1);

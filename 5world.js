@@ -1,0 +1,64 @@
+/* ================= Solo world: its screens ================= */
+/* a picture of a weapon, or of one part on its own */
+const wepPic=(h,l,x)=>`<svg class="wp" viewBox="${l?'0 0 100 40':h?'60 0 46 40':'48 0 26 40'}" aria-hidden="true">${l?PART.l[l].s:''}${x?PART.x[x].s:''}${h?PART.h[h].s:''}</svg>`;
+const canLearn=()=>cnt('bench')>0&&lessons().some(t=>!has(t[0])&&can(t[3])),hordeIn=()=>gs.w.hn-day;
+const hordeTxt=()=>{const n=hordeIn();return n<=0?'tonight':n==1?'tomorrow night':'in '+n+' nights'};
+const dots=(n,m)=>`<u class="dots">${'●'.repeat(n)}${'○'.repeat(m-n)}</u>`;
+/* the tap ring for each building */
+function ringSolo(b){const l=[],about={a:'about',i:'info',l:'About'},hp=stat('hp',Math.ceil(b.hp),'Health');
+ if(b.hq){const w=gs.w;return{n:'Campfire',h:b.hp/b.max,s:hp+stat('food',eat(),'Eaten each morning')+(w.die=='few'?stat('rest',w.lives,'Lives left'):''),l:[{a:'tech',i:'tech',l:'Learn'},{a:'danger',i:'noise',l:'Danger'},about]}}
+ const D=B[b.t],m=MACH[b.t]||{},rm=()=>{const r=refund(b);l.push({a:'rm',i:'remove',l:'Remove',t:'Remove it?',d:Object.keys(r).length?'You get back':'Too damaged to get anything back',c:r,plain:1})};
+ if(b.con>0){rm();l.push(about);return{n:D.n,h:b.hp/maxHp(b),s:`<em>Building ${100*(1-b.con/D.t)|0}%</em><em>Stand beside it to go three times faster</em>`,l}}
+ let s=hp;if(b.t=='bench')l.push({a:'craft',i:'weapon',l:'Weapon'},{a:'tech',i:'tech',l:'Learn'});
+ if(b.t=='store'){s=rks().filter(k=>res[k]>0).map(k=>stat(k,res[k],k)).join('')||hp;for(const k of rks())if(res[k]>0||b.pick==k)l.push({a:'snd'+k,i:k,l:cap1(k),on:b.pick==k,tip:b.pick==k?'Stop sending '+k+' out':'Send '+k+' out on a belt'})}
+ if(b.t=='windmill')s+=stat('gear',(b.use||0)+'/'+milP(),'Machines it powers');
+ if(b.t=='farm')s+=stat('food',Math.round((b.gr||0)*100)+'%','Grown');
+ if(m.near||b.t=='reaper')s+=stat(b.t=='reaper'?'farm':m.near[0],b.nn||0,'In reach');
+ for(const k in m.i||{})s+=stat(k,(b.inq[k]||0)+(m.o?'/'+m.i[k]:''),'Loaded');for(const k in b.out||{})if(b.out[k])s+=`<span title="Made">&rarr;${ic(k)}${b.out[k]}</span>`;
+ if(m.i||m.p)s+=b.idle?`<em class="no">${b.idle}</em>`:b.t=='thrower'?'<em>Ready</em>':'<em>Working</em>';
+ l.push(about);rm();return{n:D.n,h:b.hp/maxHp(b),s,l}}
+const reachOf=t=>t=='windmill'?SW.grid:t=='thrower'?MACH.thrower.range:t=='feller'||t=='breaker'?4.3:t=='reaper'?2.8:0;
+/* screens of the ordinary game that mean something else here */
+const SWAP={dusk:'danger',tech:'ages',people:'you',squads:'you',trek:'danger'};
+Object.assign(TOPIC,{danger:'noise',ages:'tech',craft:'weapon'});
+Object.assign(VIEWS,{
+ ages(){const a=view.a==null?age():view.a,A=AGES[a],open=ageOpen(a),L=A.l||[],i=view.i==null?Math.max(0,L.findIndex(t=>!has(t[0]))):view.i,t=L[i],no=!t?'':has(t[0])?'Done':!open?'Locked':!cnt('bench')?'Build a workbench':can(t[3])?'':'Not enough yet';
+  return['Learn',`<div class="ages">${AGES.map((q,j)=>`<button data-a="x:age:${j}" class="${j==a?'on':''} ${ageOpen(j)?'':'shut'}" aria-pressed="${j==a}">${ic(q.i)}<span>${q.n}</span></button>`).join('')}</div>`+
+   (A.soon?`<div class="soon">${ic(A.i)}<p><b>${A.n=='The cure'?'The cure':'The '+A.n.toLowerCase()+' age'}</b> isn't built yet. It's coming in a later version, and this world will carry on into it.</p></div>`:
+   `<div class="tiles les">${L.map((t,j)=>`<button data-a="x:les:${j}" class="tile ${has(t[0])?'got':!open?'shut':can(t[3])?'can':''} ${i==j?'on':''}">${ic(has(t[0])?'tick':t[4])}<b>${t[1]}</b></button>`).join('')}</div><div class="td" style="--b:var(--fire)">${ic(t[4])}<div><b>${t[1]}</b><p>${t[2]}</p><small>${has(t[0])?'':cs(t[3])}</small></div>${has(t[0])?'':`<button data-a="x:learn:${t[0]}" class="main" ${no?'disabled':''}>${no||'Learn'}</button>`}</div>`)]},
+ craft(){const w=wepOf(P),v=view.w||(view.w={h:w.h,l:w.l,x:w.x}),q=wepStat(v),o=wepStat(w),c=partCost(v,w.own),same=['h','l','x'].every(k=>v[k]==w[k]),no=same?'In your hand':!atBench()?'Stand by a workbench':can(c)?'':'Not enough yet',
+   bar1=(i,n,x,y,m)=>`<div class="wb" title="${n}">${ic(i)}<span>${n}</span><i style="--w:${clamp(x/m*100,4,100)}%;--o:${clamp(y/m*100,4,100)}%"></i><b class="${x>y+.01?'up':x<y-.01?'no':''}">${n=='Damage'?Math.round(x):x.toFixed(1)}</b></div>`,
+   row=(s,n)=>`<h3>${n}</h3><div class="parts">${Object.keys(PART[s]).map(k=>{const p=PART[s][k],own=!k||w.own.includes(s+'.'+k);return`<button data-a="x:part:${s}:${k}" class="${v[s]==k?'on':''}" aria-pressed="${v[s]==k}">${k?wepPic(s=='h'&&k,s=='l'&&k,s=='x'&&k):'<span class="wp">-</span>'}<span>${p.n}</span><small>${own?k?'Yours':'':cs(p.c)}</small></button>`}).join('')}</div>`;
+  return['Your weapon',`<div class="wtop">${wepPic(v.h,v.l,v.x)}<b>${wepName(v)}</b><p>${[q.all?'Cuts through groups':'',q.burn?'Sets them alight':'',q.shove>.8?'Knocks them flying':'',q.chop>1?`Chops ${Math.round(q.chop*100-100)}% faster`:'',q.mine>1?`Mines ${Math.round(q.mine*100-100)}% faster`:''].filter(Boolean).join('. ')||'Better than nothing'}.</p></div>`+
+   bar1('dmg','Damage',q.d,o.d,80)+bar1('rate','Hits a second',1/q.cd,1/o.cd,4)+bar1('range','Reach',1.4+q.far,1.4+o.far,2.8)+row('h','Head')+row('l','Handle')+row('x','Extra')+
+   `<div class="td" style="--b:var(--fire)">${ic('weapon')}<div><b>${wepName(v)}</b><p>${Object.keys(c).length?cs(c):same?'':'You already have these parts'}</p></div>${`<button data-a="x:forge" class="main" ${no?'disabled':''}>${no||'Make it'}</button>`}</div>`]},
+ danger(){const w=gs.w,l={};for(const b of blds)if(b.on)l[b.t]=(l[b.t]||0)+(MACH[b.t].z||0);const top=Object.keys(l).filter(k=>l[k]).sort((a,b)=>l[b]-l[a]);
+  return['Danger',`<div class="load noise"><i style="width:${w.h}%"></i><b>Noise ${w.h|0} of 100</b></div><p>Running machines make noise and smoke. When this fills up, zombies come for whatever is loudest, and it starts again.</p>`+(top.length?`<div class="stat">${top.slice(0,4).map(k=>`<span>${ic(k)}<b>${l[k]}</b>${B[k].n}</span>`).join('')}</div>`:'')+
+   line('boss',`A horde comes <b>${hordeTxt()}</b>. About ${hordeN()} zombies${w.hz?', with something huge':''}.`,'','',hordeIn()<2)+line('walk','Small groups can turn up at any time.')+line('bloat',nests()?`${nests()} nests are left out there. Clear them all and every attack is a third smaller.`:'Every nest is gone, so attacks are smaller.')+
+   line(DIE[w.die][2],`<b>${DIE[w.die][0]}.</b> ${w.die=='few'?`${w.lives} left, and you're weaker with each one you lose.`:DIE[w.die][1]+'.'}`)]}});
+Object.assign(XTRA,{
+ age(a){view.a=+a;view.i=null;render()},les(i){/* a second tap learns it */const a=view.a==null?age():view.a,t=AGES[a].l[+i];if(view.i===+i&&performance.now()-view.at<450&&t)cmd('learn',t[0]);view.i=+i;view.at=performance.now();render()},
+ learn(k){cmd('learn',k);view.i=null;render()},part(s,k){view.w[s]=k||'';render()},forge(){const w=view.w;cmd('craft',w.h,w.l,w.x);render()}});
+/* what's wrong, for this world */
+function wrongsS(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x|0}:${o.z|0}`,z=raiders&&nearest(zs,HQ,999,z=>!z.dead&&z.goal=='fire');
+ if(z)add(95,'walk','Zombies are attacking','Show me',at(z));if(hordeIn()<1)add(90,'boss','The horde comes tonight','Danger','x:sheet:danger');
+ if(!cnt('bench')&&day>1)add(80,'bench','There\'s no workbench','Build one','x:build:bench');if(res.food<eat())add(75,'food',`Tomorrow needs ${eat()} food and you have ${res.food}`,'Build a farm','x:build:farm');
+ const nw=blds.filter(b=>b.idle=='No wind');if(nw.length)add(60,'windmill',`${plural(nw.length,'machine')} with no wind`,'Build a windmill','x:build:windmill');
+ const br=blds.filter(b=>!b.con&&b.t!='belt'&&b.hp<maxHp(b)*.6);if(br.length)add(50,'build',`${plural(br.length,'damaged building')}. Stand beside to repair`,'Show me',at(br[0]));
+ const id=blds.find(b=>b.idle&&b.idle!='No wind'&&b.t!='bench');if(id)add(30,id.t,`${B[id.t].n}: ${id.idle[0].toLowerCase()+id.idle.slice(1)}`,'Show me',at(id));if(canLearn())add(25,'tech','You can learn something new','Learn','x:sheet:tech');
+ return l.sort((a,b)=>b.n-a.n)}
+const TUTS=[
+ ['Gather',(finger?'Drag anywhere to walk.':'Hold the mouse button to walk, or use W, A, S and D.')+' Stand next to a tree or rock and you gather by yourself. Empty your bag at the fire.',()=>res.wood>=30||blds.some(b=>b.t=='bench')],
+ ['Build a workbench','Tap open ground, then Machines. Everything starts here.',()=>cnt('bench')>0],
+ ['Make a weapon','Tap the workbench, then Weapon. An axe chops wood much faster.',()=>wepOf(P).own.length>2],
+ ['Grow food','Build a farm plot, and stand by it to work it. You and each friend eat 2 food a morning.',()=>blds.some(b=>b.t=='farm')],
+ ['Learn how to make a furnace','Open Learn. Each thing you learn costs materials, and some of them open up new machines.',()=>has('kiln')],
+ ['Find the hills','Follow the marker. Orange rocks are iron ore. Bring some home. It can be a long walk back in the dark.',()=>res.ore>=6||res.iron>0||has('wind')],
+ ['Make iron','Build a furnace and stand beside it. You load it and take the iron by yourself.',()=>res.iron>=4||has('wind')],
+ ['Belts and a store','Learn Rope belts, then build a store. Drag belts from a machine to the store to empty it for you.',()=>blds.some(b=>b.t=='belt')],
+ ['The age of wind','Learn it, then put a windmill and a tree feller near some trees. Run a belt to a store, and you never chop wood again.',()=>blds.some(b=>b.on&&b.t=='feller')],
+ ['It\'s your world now','Machines make noise, and noise brings zombies. The round button on the right shows how loud you are, and when the next horde comes.',()=>false]];
+const tutL=()=>solo()?TUTS:TUT,tutK=()=>solo()?'tutS':'tut';
+/* choosing how you can lose, before a new world */
+const diePick=()=>`<div class="modes solo-die">${Object.entries(DIE).map(([k,d])=>`<button type="button" data-die="${k}" class="${opts.die==k?'on':''}" aria-pressed="${opts.die==k}">${ic(d[2])}<span>${d[0]}</span></button>`).join('')}</div><p class="note wide">${DIE[opts.die][1]}.${opts.sbest?` Your longest run is day ${opts.sbest}.`:''}</p>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-die]');if(!b)return;const p=b.closest('.picks');opts.die=b.dataset.die;keep();showPicks();if(p)p.querySelector(`[data-die=${opts.die}]`).focus()});

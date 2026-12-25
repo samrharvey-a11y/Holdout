@@ -3,9 +3,9 @@ const can=c=>Object.keys(c).every(k=>res[k]>=c[k]),pay=(c,f=1)=>{for(const k in 
 const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
 const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap);
 const hunger=p=>Math.max(1,1+JOBS[p.dj].e+JOBS[p.nj].e+(p.trait=='eater'?2:p.trait=='light'?-1:0)-(has('kitchen')?1:0));
-const eat=()=>((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
+const eat=()=>solo()?2*pls.length:((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
 const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel,bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
-const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>b.t=='depot'&&ready(b))];
+const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
 const canAt=(c,d)=>Object.keys(c).every(k=>res[k]+((d&&d.store[k])||0)>=c[k]);
@@ -17,7 +17,7 @@ const price=k=>({[k]:Math.ceil(LOT[k]*(1+T.glut*(glut[k]||0)))}),swap=(a,b)=>({[
 /* can this go here? returns '' if yes, or the reason */
 const quarryAt=(x,z)=>zones.find(q=>q.k=='quarry'&&hyp(q.x-x-.5,q.z-z-.5)<q.r+1);
 function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the map';const i=idx(x,z),D=B[t];if(G[i])return'Something is there';if(!seen[i])return'You haven\'t explored there';if(wat[i]==1)return'You can\'t build on water';if(nat[i])return'Clear that first';if(gs.rule=='nowall'&&(t=='wall'||t=='gate'))return'No walls today';if(t=='mine'&&!quarryAt(x,z))return'Only on a quarry';
- const wild=hyp(x+.5-C,z+.5-C)>CAMP[camp].r,d=wild?nearDepot(x,z):null;if(wild&&!plan){if(!D.wild)return'Too far out. Upgrade the campfire to spread further';if(D.wild==1&&!d)return'Out here, build within '+T.wildRange+' squares of a drop-off'}
+ const wild=!solo()&&hyp(x+.5-C,z+.5-C)>CAMP[camp].r,d=wild?nearDepot(x,z):null;if(wild&&!plan){if(!D.wild)return'Too far out. Upgrade the campfire to spread further';if(D.wild==1&&!d)return'Out here, build within '+T.wildRange+' squares of a drop-off'}
  if(zones.some(q=>!q.dead&&(q.k=='nest'||q.k=='den')&&hyp(q.x-x-.5,q.z-z-.5)<2.2))return'Not on top of that';
  for(let a=-2;a<3;a++)for(let c=-2;c<3;c++){const b=inb(x+a,z+c)&&G[idx(x+a,z+c)];if(!b||b.t=='trap'||t=='trap')continue;const m=Math.max(Math.abs(a),Math.abs(c));const w=b.t=='wall'||b.t=='gate',me=t=='wall'||t=='gate';let need;if(b.hq)need=1;else if(w&&me)need=0;else if(me)need=B[b.t].wr!=null?B[b.t].wr:B[b.t].room;else if(w)need=D.wr!=null?D.wr:D.room;else need=Math.max(D.room,B[b.t].room);
   if(m<=need)return b.hq?'Leave a gap around the fire':'Needs '+need+' clear square'+(need>1?'s':'')+' from the '+B[b.t].n.toLowerCase()}
@@ -25,7 +25,7 @@ function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the 
 /* all of the cost back while it's going up, half once it's built, less any damage. Wild buildings pay back into the drop-off that supplied them */
 function refund(b){const f=(b.con?1:.5)*(1-Math.min(1,b.hurt||0)),r={};for(const k in B[b.t].c){const n=Math.round(B[b.t].c[k]*f);if(n)r[k]=n}return r}
 function giveAt(c,d){for(const k in c){let n=c[k];if(d&&k in d.store){const u=Math.max(0,Math.min(n,depCap(d)-sum(d.store)));d.store[k]+=u;n-=u}res[k]+=n}}
-function place(t,x,z,free){if(!inb(x,z))return'';if(t=='remove'){const b=G[idx(x,z)];if(b&&b.t=='span')return'';if(b&&!b.hq){if(b.store&&sum(b.store)){if(isWild(b))addPile(b.x+.5,b.z+.5,b.store);else for(const k in b.store)res[k]+=b.store[k]}snd('wall');rmB(b);giveAt(refund(b),isWild(b)?nearDepot(x,z):null);return 1}return''}
+function place(t,x,z,free){if(!inb(x,z))return'';if(t=='remove'){const b=G[idx(x,z)];if(b&&b.t=='span')return'';if(b&&!b.hq){if(b.store&&sum(b.store)){if(isWild(b))addPile(b.x+.5,b.z+.5,b.store);else for(const k in b.store)res[k]+=b.store[k]}/* whatever a machine was holding */for(const o of[b.inq,b.out])for(const k in o||{})res[k]+=o[k];snd('wall');rmB(b);giveAt(refund(b),isWild(b)?nearDepot(x,z):null);return 1}return''}
  const w=whyNot(t,x,z);if(w)return G[idx(x,z)]?'':w;payAt(B[t].c,isWild({x,z})?nearDepot(x,z):null);snd('build');put(t,x,z,free);return 1}
 function put(t,x,z,free){const b=addB(t,x,z,Object.assign({con:B[t].t},free));b.hp=maxHp(b)*.25;ruins=ruins.filter(r=>r.x!=x||r.z!=z)}
 /* where each piece of a ready-made outpost would go. no = why it can't be placed */
@@ -38,7 +38,7 @@ function planAt(k,x,z){const r=PLAN[k].r,l=[['depot',x,z]],c={...B.depot.c},add=
  const d=nearDepot(x,z);if(!no&&!canAt(c,d))no='Not enough: needs '+cost(c);return{l,c,no,d}}
 function placePlan(k,x,z){const q=planAt(k,x,z);if(q.no)return q.no;payAt(q.c,q.d);for(const[t,a,b]of q.l)put(t,a,b);snd('build');return 1}
 /* what came in and went out. shortcut: things that cancel out inside one step aren't counted, fine until something trades every step */
-function tally(){if(had&&!god)for(const k of RK){const d=res[k]-had[k],u=use[0][k]=use[0][k]||[0,0];if(d>0)u[0]+=d;else u[1]-=d}had={...res}}
+function tally(){if(had&&!god)for(const k of rks()){const d=res[k]-(had[k]||0),u=use[0][k]=use[0][k]||[0,0];if(d>0)u[0]+=d;else u[1]-=d}had={...res}}
 function gain(k,n,x,z){n=Math.round(n);if(!n)return;if(k=='food'&&quest&&quest.k=='food')quest.h+=n;res[k]+=n;pop('+'+n+' '+k,x,z)}
 function store(b,bag,x,z){let left=0;for(const k in bag){if(!bag[k])continue;if(b.hq||!isWild(b))gain(k,bag[k],x,z),bag[k]=0;else{const u=Math.min(bag[k],depCap(b)-sum(b.store));if(u>0){b.store[k]+=u;bag[k]-=u;pop('+'+u+' '+k,x,z,1)}left+=bag[k]}}snd('tend');return left}
 
@@ -63,7 +63,7 @@ const foes=(x,z,r)=>{for(const q of zs)if(!q.dead&&hyp(q.x-x,q.z-z)<r)return tru
 const nearest=(l,p,r,f)=>{let b=null,bd=r;for(const o of l){if(!o||f&&!f(o))continue;const c=o.hq||o.t?cen(o):o,d=hyp(c.x-p.x,c.z-p.z);if(d<bd){bd=d;b=o}}return b};
 
 /* ---- dawn and dusk ---- */
-function dawn(){tally();if(night&&gs.last&&day>=gs.last)return rescued();const sWas=season();night=false;time=0;for(const z of zs)if(z.k=='wolf'&&z.goal=='farm')z.goal='roam';toSpawn=[];const left=zs.filter(z=>z.goal=='fire'||z.goal=='farm').length;if(!left)bell=0;weary=rung;rung=0;for(const k in glut)glut[k]=Math.max(0,glut[k]-1);gs.ease=1;
+function dawn(){if(solo())return dawnS();tally();if(night&&gs.last&&day>=gs.last)return rescued();const sWas=season();night=false;time=0;for(const z of zs)if(z.k=='wolf'&&z.goal=='farm')z.goal='roam';toSpawn=[];const left=zs.filter(z=>z.goal=='fire'||z.goal=='farm').length;if(!left)bell=0;weary=rung;rung=0;for(const k in glut)glut[k]=Math.max(0,glut[k]-1);gs.ease=1;
  let txt='You made it through night '+day+'. ';if(left)txt+=left+' raider'+(left>1?'s are':' is')+' still here, so finish them off. ';if(weary)txt+='The bell wore everyone out, so work is half speed today. ';day++;pickSides();const need=eat();
  if(res.food>=need){res.food-=need;hungry=0}else{res.food=0;hungry++;if(hungry>1&&ppl.some(p=>!p.vip)){const p=pickR(ppl.filter(p=>!p.vip));S.remove(p.g);ppl.splice(ppl.indexOf(p),1);txt+='Two mornings without enough food, and '+p.name+' has left. '}else txt+='There wasn\'t enough food. Everyone is slow today. '}
  for(const p of ppl)cheer(p,moods(p).reduce((s,m)=>s+m[1],0)+Math.round((60-p.mo)*.25));
@@ -122,22 +122,22 @@ function end(w,h,x){over=true;if(!w)toFar({f:'fell'});const dl=gs.gm=='daily';$(
 function puff(x,z,r){relay('puff',x,z,r);const o=new THREE.Mesh(PRIM.d,bm(0xffb35c,.99));o.position.set(x,.4,z);S.add(o);boom.push({o,l:.3,r})}
 function blast(x,z,r,dz,db){snd('boom');puff(x,z,r);for(const q of zs)if(!q.dead&&hyp(q.x-x,q.z-z)<r)hurtZ(q,dz);if(db)for(const b of [...blds])if(hyp(b.x+.5-x,b.z+.5-z)<r)hurtB(b,db)}
 function hurtZ(z,d,by){if(z.dead)return;z.hp-=d;z.hit=.12;z.mad=6;if(z.hp<=0){z.dead=1;kills++;if(by)by.nk=(by.nk||0)+1;if(z.who!=null)rest1(z);const g=ZK[z.k].g;if(g)gain('scrap',g,z.x,z.z);if(z.k=='wolf')gain('food',2,z.x,z.z);if(z.k=='bloat')blast(z.x,z.z,1.9,30,35)}}
-function hurtB(b,d){if(b.gone||god&&b.hq)return;if(b.con>0)d*=T.frail;b.hp-=d;if(!b.hq)b.hurt=(b.hurt||0)+d/maxHp(b);b.shake=.15;b.hurtT=tt;snd('wall');if(b.hp>0)return;if(b.hq){b.hp=0;return end(false)}if(b.t=='span'){rmB(b);return chapterLost('The bridge is lost','The tower came down on night '+day+', and the crossing went with it.')}
+function hurtB(b,d){if(b.gone||god&&b.hq)return;if(b.con>0)d*=T.frail;b.hp-=d;if(!b.hq)b.hurt=(b.hurt||0)+d/maxHp(b);b.shake=.15;b.hurtT=tt;snd('wall');if(b.hp>0)return;if(b.hq){b.hp=0;return solo()?fireOut():end(false)}if(b.t=='span'){rmB(b);return chapterLost('The bridge is lost','The tower came down on night '+day+', and the crossing went with it.')}
  if(b.t=='depot'){if(isWild(b)){const s=emptyBag();let lost=0;for(const k in s){s[k]=b.store[k]*.35|0;lost+=b.store[k]-s[k]}rmB(b);if(sum(s))addPile(b.x+.5,b.z+.5,s);say('A wild drop-off was destroyed'+(lost?', and '+Math.round(lost)+' resources with it.':'.'),6)}else{let lost=0;for(const k of['wood','stone','ore','fuel']){const l=res[k]*.12|0;res[k]-=l;lost+=l}rmB(b);say('A drop-off in camp was destroyed. You lost '+lost+' resources.',6)}snd('bad');return}
- ruins.push({t:b.t,x:b.x,z:b.z,w:b.w,tr:b.tr,lv:b.lv});rmB(b)}
-function hurtP(v,d){if(god&&v.pl)return;if(!v.pl&&has('shield')&&soldier(v))d*=.7;v.hp-=d;v.hurt=.2;snd('hit');if(v.hp>0)return;v.hp=0;if(v.pl){if(v.out>0)return;v.save=0;v.out=pls.length>1?15:cnt('clinic')?4:8;const s=sum(v.bag);if(s){addPile(v.x,v.z,v.bag);v.bag=emptyBag()}snd('bad');tell(v,'You\'re down. '+(pls.length>1?'A friend can get you up, or you\'ll be back':'Back')+' at the fire in '+v.out+' seconds.'+(s?' You dropped your bag.':''),4)}
+ if(solo())return rmB(b);ruins.push({t:b.t,x:b.x,z:b.z,w:b.w,tr:b.tr,lv:b.lv});rmB(b)}
+function hurtP(v,d){if(god&&v.pl)return;if(!v.pl&&has('shield')&&soldier(v))d*=.7;v.hp-=d;v.hurt=.2;snd('hit');if(v.hp>0)return;v.hp=0;if(v.pl){if(v.out>0||solo()&&downS(v))return;v.save=0;v.out=pls.length>1?15:cnt('clinic')?4:8;const s=sum(v.bag);if(s){addPile(v.x,v.z,v.bag);v.bag=emptyBag()}snd('bad');tell(v,'You\'re down. '+(pls.length>1?'A friend can get you up, or you\'ll be back':'Back')+' at the fire in '+v.out+' seconds.'+(s?' You dropped your bag.':''),4)}
  else if(!v.down){v.down=(night||raiders?T.raidDown:T.downTime)*(has('first')?2:1);v.up=0;v.path=null;if(v.cart||sum(v.bag)){const b=v.cart||v.bag;if(sum(b))addPile(v.x,v.z,b);v.cart=null;v.bag=emptyBag()}if(hc)return mourn(v);snd('bad');say(v.name+' is down! Stand beside them, or send a medic. '+Math.ceil(v.down)+' seconds.',5)}}
 function sweep(){for(let i=zs.length;i--;)if(zs[i].dead){S.remove(zs[i].g);zs.splice(i,1)}}
 function hurtSite(q,d){if(q.dead)return;q.hp-=d;q.hit=.15;q.t=tt;if(q.hp<=0){q.dead=1;q.m.visible=false;for(const s of squads)if(s.q===q){s.o='patrol';s.q=null}blast(q.x,q.z,3,60,0);if(q.k=='nest'){res.scrap+=60;res.iron+=20;say('Nest destroyed. '+nests()+' left. You found 60 scrap and 20 iron.',8);if(!nests()&&!won&&['camp','horde','rival'].includes(gs.gm)){won=true;end(true)}}else{res.food+=15;say('Den cleared. No more wolves from here.',6)}snd('up')}}
 
 /* ================= you ================= */
-let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour];
+let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour]*(solo()&&gs.w.die=='few'?.7+.1*gs.w.lives:1);
 /* step off a stand on the side you're heading for, unless a wall is in the way */
 function hop(){const m=P.mount,l=hyp(inp.x,inp.z),x=m.x+.5+inp.x/l*.95,z=m.z+.5+inp.z/l*.95,X=x|0,Z=z|0;P.mount=null;if(!inb(X,Z)||shut(idx(X,Z)))return;const r=route(P.x|0,P.z|0,X,Z);if(r&&r.length<5){P.x=x;P.z=z}}
 /* the horde player floats over the map */
 function walk(dt){if(P.horde){P.x=clamp(P.x+inp.x*14*dt,1,N-1);P.z=clamp(P.z+inp.z*14*dt,1,N-1);return}const l=hyp(inp.x,inp.z);if(l>.12){if(P.mount)hop();const k=Math.min(1,l)/l*GEAR.boots.v[gear.boots]*dt*(hungry?.85:1);P.x+=inp.x*k;P.z+=inp.z*k;P.ry=Math.atan2(inp.x,inp.z);P.mv=1}solid(P,.3,1)}
 /* what your hits do, and the role you've picked */
-const pDmg=k=>GEAR[k].v[gear[k]]*(P.role=='fighter'?1.25:1);
+const pDmg=k=>solo()&&k=='weapon'?wepStat(wepOf(P)).d*(P.role=='fighter'?1.25:1):GEAR[k].v[gear[k]]*(P.role=='fighter'?1.25:1);
 function setRole(k){if(!Object.hasOwn(ROLE,k)||P.role==k||P.role&&P.roleDay==day)return false;P.role=k;P.roleDay=day;snd('up');return true}
 function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)walk(dt);return}if(P.out>0){P.mount=null;P.act='down';P.out-=dt;if(P.out<=0){P.x=C;P.z=C+2;P.tp++;P.hp=pmax()*.6;P.act=null}return}
  if(P.role=='medic'){for(const p of ppl)if(!p.down&&dist(p,P)<3)p.hp=Math.min(pMax(p),p.hp+2*dt);for(const p of pls)if(!(p.out>0)&&dist(p,P)<3)p.hp=Math.min(pmax(p),p.hp+1.5*dt)}
@@ -150,7 +150,7 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  const face=(o,a)=>{P.ry=Math.atan2(o.x-P.x,o.z-P.z);P.act=a||'swing'};
  const pal=bodies().find(p=>p!==P&&p.out>0&&dist(p,P)<1.8),med=P.role=='medic'?2:1;if(pal){face(pal,'heal');pal.save=(pal.save||0)+dt*med;if(pal.save>2){pal.out=pal.save=0;pal.hp=pmax(pal)*.4;pal.act=null;snd('up');say(P.name+' got '+pal.name+' back up.',4)}return}
  const down=ppl.find(p=>p.down&&dist(p,P)<1.6);if(down){face(down,'heal');down.save=(down.save||0)+dt*med;if(down.save>2)revive(down);return}
- P.cd-=dt;const z=nearest(zs,P,1.85,q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b){z.x+=(z.x-P.x)/d*.35;z.z+=(z.z-P.z)/d*.35}P.cd=.45}return}
+ P.cd-=dt;const z=nearest(zs,P,1.85+(solo()?wepStat(wepOf(P)).far:0),q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;if(solo())return hitS(z);hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b){z.x+=(z.x-P.x)/d*.35;z.z+=(z.z-P.z)/d*.35}P.cd=.45}return}
  if(event&&hyp(event.x+.5-P.x,event.z+.5-P.z)<1.6){face({x:event.x+.5,z:event.z+.5},'heal');event.t+=dt;if(event.t>1.2)loot();return}
  const q=zones.find(q=>(q.k=='nest'||q.k=='den')&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<2.6);if(q){face(q);if(P.cd<=0){hurtSite(q,pDmg('weapon'));snd('hit');P.cd=.45}return}
  const t=nearest(blds,P,1.3,b=>armed(b)&&ready(b)&&!b.op);if(t&&!P.mv&&(night||foes(P.x,P.z,12))){t.op=P;P.mount=t;return}
@@ -159,7 +159,8 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  const far=gear.bow&&!P.mv&&nearest(zs,P,7,q=>!q.dead);if(far){face(far,'bow');if(P.cd<=0){P.cd=gear.bow>3?.55:.95;P.sw=.2;snd('arrow');const k=pDmg('bow');fire(P.x,.9,P.z,()=>[far.x,far.z],Math.max(.06,dist(far,P)*.022),mA,0,()=>hurtZ(far,k))}return}
  const f=nearest(blds,P,1.35,b=>(b.t=='farm'||b.t=='pen'&&(b.care<1||b.give))&&ready(b)&&!b.by);if(f&&!P.mv){face(cen(f),'hoe');f.by=P;tend(f,dt*1.2);return}
  const r=nearest(blds,P,1.8,b=>b.hp<maxHp(b)-1);if(r&&!foes(P.x,P.z,7)){if(mend(r,26*(P.role=='builder'?2:1)*dt)){face(cen(r),'hammer');return}if(!(P.nag>tt)){P.nag=tt+5;tell(P,'Repairing this '+B[r.t].n.toLowerCase()+' takes '+cost(fixCost(r))+'. You\'re short of '+r.lack+'.',4)}}
- const n=nearN(P,1.45);if(n){face({x:n.x+.5,z:n.z+.5},n.k=='wood'?'chop':'mine');if(sum(P.bag)>=bagCap()){P.act=null;if(!(P.full>tt)){P.full=tt+4;tell(P,'Your bag is full. Unload at the campfire or a drop-off.',3)}return}if(P.cd<=0){dig(n,P.bag,bagCap());P.cd=.36/(has('tools')?1.4:1)/(P.role=='gatherer'?1.4:1)}return}
+ if(solo()&&!P.mv&&workMach(dt))return;
+ const n=nearN(P,1.45);if(n){face({x:n.x+.5,z:n.z+.5},n.k=='wood'?'chop':'mine');if(sum(P.bag)>=bagCap()){P.act=null;if(!(P.full>tt)){P.full=tt+4;tell(P,'Your bag is full. Unload at the campfire or a drop-off.',3)}return}if(P.cd<=0){dig(n,P.bag,bagCap());P.cd=.36/(solo()?wepStat(wepOf(P))[n.k=='wood'?'chop':'mine']:1)/(has('tools')?1.4:1)/(P.role=='gatherer'?1.4:1)}return}
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||b.t=='smelter'||b.t=='mine'&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9}else if(w.t=='mine'){face(cen(w),'mine');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else if(res.ore>1&&res.wood){face(cen(w),'hammer');smelt(w,dt)}}}
 function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n)continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd){bd=d;b=n}}return b}
 function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.hp=pMax(p)*.3;p.patient=1;p.g.rotation.x=0;snd('up');say(p.name+' is back up'+(cnt('clinic')?' and heading for the infirmary.':'.'),4)}
@@ -275,7 +276,7 @@ function haul(p,dt,sp,old){const sh=shedOf(p);if(!sh)return false;const lv=p.car
 
 /* ================= zombies and wolves ================= */
 function stepZ(dt){const vict=[...bodies(),...ppl].filter(p=>!(p.out>0)&&!p.up&&!p.down&&!p.mount);
- for(const z of [...zs]){if(z.dead)continue;if(z.hit>0)z.hit-=dt;z.cd-=dt;z.mv=0;z.mad=(z.mad||0)-dt;const still=z.goal=='guard'||z.goal=='roam';
+ for(const z of [...zs]){if(z.dead)continue;/* far from everyone on the big map, they stay put */if(N>80&&(z.goal=='guard'||z.goal=='roam')&&bodies().every(p=>Math.abs(p.x-z.x)>34||Math.abs(p.z-z.z)>34))continue;if(z.hit>0)z.hit-=dt;z.cd-=dt;z.mv=0;z.mad=(z.mad||0)-dt;const still=z.goal=='guard'||z.goal=='roam';
   const v=nearest(vict,z,still?(z.k=='wolf'?7:5.5)+(z.mad>0?6:0):z.mad>0?4:2.6);const cx=clamp(z.x|0,0,N-1),cz=clamp(z.z|0,0,N-1),reach=.95+ZK[z.k].s*.12;
   if(v&&dist(v,z)<reach){z.ry=Math.atan2(v.x-z.x,v.z-z.z);if(z.cd<=0){z.cd=z.k=='wolf'?.8:1;z.sw=.25;hurtP(v,z.dmg)}continue}
   const on=G[idx(cx,cz)];if(on&&on.t=='trap'&&ready(on)){z.tr=(z.tr||0)-dt;if(z.tr<=0){z.tr=.7;hurtZ(z,16+day);hurtB(on,2.5)}if(z.dead)continue}
@@ -315,12 +316,12 @@ function stepShots(dt){
  for(let i=shots.length;i--;){const s=shots[i],[x,z]=s.aim(),k=Math.min(1,dt/s.l);s.o.position.x+=(x-s.o.position.x)*k;s.o.position.z+=(z-s.o.position.z)*k;s.l-=dt;if(s.arc)s.o.position.y=s.y+Math.sin(Math.max(0,s.l/s.L)*Math.PI)*s.arc;else s.o.lookAt(x,.9,z);if(s.l<=0){S.remove(s.o);shots.splice(i,1);s.fn()}}
  for(let i=boom.length;i--;){const b=boom[i];b.l-=dt;b.o.scale.setScalar(b.r*(1-b.l/.3*.7));b.o.material.opacity=Math.max(0,b.l/.3);if(b.l<=0){S.remove(b.o);boom.splice(i,1)}}}
 /* research */
-const techOf=k=>{for(const b in TREE)for(const t of TREE[b])if(t[0]==k)return t};
+const techOf=k=>{if(solo()){const t=AGES.flatMap(a=>a.l||[]).find(t=>t[0]==k);if(t)return t}for(const b in TREE)for(const t of TREE[b])if(t[0]==k)return t};
 function open1(br,i){const l=TREE[br],h=j=>has(l[j][0]);return i==0||(i==1||i==2)&&h(0)||i==3&&h(1)&&h(2)||(i==4||i==5)&&h(3)||i==6&&h(4)&&h(5)}
 function research(br,i){const t=TREE[br][i];if(rs.length>=cnt('hut')||rs.some(r=>r.k==t[0])||has(t[0])||!open1(br,i)||!can(t[3]))return false;pay(t[3]);rs.push({k:t[0],t:0,T:t[4]});snd('tend');return true}
 function learn(k){const f=blds.map(b=>b.hp/maxHp(b));tech.add(k);blds.forEach((b,i)=>b.hp=maxHp(b)*f[i]);if(['stone','spikes','bunks','surgery','crates','stores'].includes(k))for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b);snd('up');say('Research done: '+techOf(k)[1]+'. '+techOf(k)[2]+'.',7)}
 /* the next campfire, if there is one */
-const nextCamp=()=>gs.rule=='tiny'?null:CAMP[camp+1];
+const nextCamp=()=>gs.rule=='tiny'||solo()?null:CAMP[camp+1];
 function campUp(){const n=nextCamp();if(!n||!can(n.c))return false;pay(n.c);camp++;HQ.hp+=n.hp-HQ.max;HQ.max=n.hp;campMesh();reveal(C,C,n.r+3);flowDirty=true;for(const b of blds)if(b.t=='depot'&&!isWild(b)&&sum(b.store)){for(const k in b.store)res[k]+=b.store[k];b.store=emptyBag()}snd('up');return true}
 function setW(b,w){const c=W[w].c;if(!can(c)||W[w].need&&!has(W[w].need))return false;pay(c);b.w=w;bmesh(b);snd('up');return true}
 function track(b,k){const l=b.tr[k]||0,c=trkCost(l);if(l>=TRKMAX||!can(c))return false;const f=b.hp/maxHp(b);pay(c);b.tr[k]=l+1;b.hp=maxHp(b)*f;snd('up');return true}
@@ -328,20 +329,21 @@ function lvUp(b,to){const n=b.t=='shed'&&SHEDUP[b.lv].includes(to)&&SHED[to];if(
 function gearUp(k){const l=gear[k];if(l>=GEAR[k].v.length-1||!can(gearCost(l)))return false;pay(gearCost(l));gear[k]++;if(k=='armour')P.hp+=GEAR.armour.v[l+1]-GEAR.armour.v[l];if(k=='weapon')setTool(P,PTOOL[l+1]);snd('up');return true}
 
 let modeT=0;
-function step(dt){if(pending){const f=pending;pending=null;return f()}if(over)return;tt+=dt;if(rage>0)rage-=dt;raiders=raid();if(raiders&&(softT-=dt)<=0){softT=2;softF()}if(bell&&raiders)bell=2;if(bell==2&&!night&&!raiders){bell=0;say('The raiders are gone. Everyone can stand down.',5)}
- if(flowDirty&&(dirtyT-=dt)<=0){calcFlow();dirtyT=.35}time+=dt;
+function step(dt){if(pending){const f=pending;pending=null;return f()}if(over)return;tt+=dt;if(rage>0)rage-=dt;raiders=raid();if(raiders&&!solo()&&(softT-=dt)<=0){softT=2;softF()}if(bell&&raiders)bell=2;if(bell==2&&!night&&!raiders){bell=0;say('The raiders are gone. Everyone can stand down.',5)}
+ if(flowDirty&&(!solo()||raiders)&&(dirtyT-=dt)<=0){calcFlow();dirtyT=.35}time+=dt;
  for(const b of blds){b.op=null;b.by=null}
+ if(solo()){stepSolo(dt);if(over)return}else{
  if(!night&&time-dt<T.day-T.dusk&&time>=T.day-T.dusk){for(const p of ppl)look(p);say('It\'s getting dark. Everyone is heading home.',5)}
  if(!night&&time>T.day-45&&time-dt<=T.day-45){if(spy())say('Your scouts have seen tonight\'s attack: '+spyText()+'.',8);else if(dog&&gs.ease)say(dog.name+' is growling towards the '+dirs().join(' and the ')+'.',6)}
  if(!night&&time>=T.day)dusk();
- if(night){spawnT-=dt;if(toSpawn.length&&spawnT<=0){spawn(toSpawn.shift());spawnT=T.night*.5/Math.max(attack(),4)}if(time>=T.night||!toSpawn.length&&!raid()&&(gs.ease||time>8)&&!(gs.h&&hordePl()&&gs.h.p>1))return dawn()}
+ if(night){spawnT-=dt;if(toSpawn.length&&spawnT<=0){spawn(toSpawn.shift());spawnT=T.night*.5/Math.max(attack(),4)}if(time>=T.night||!toSpawn.length&&!raid()&&(gs.ease||time>8)&&!(gs.h&&hordePl()&&gs.h.p>1))return dawn()}}
  stepPeople(dt);stepDog(dt);for(const q of pls)asPl(q,()=>stepPlayer(dt));stepZ(dt);if(over)return;stepB(dt);if(over)return;
  if(wx=='storm'&&(boltT-=dt)<=0){boltT=rnd(18,32);bolt();if(over)return}
  if(quest&&(questT-=dt)<=0){questT=.5;questStep()}
  if((modeT-=dt)<=0){modeT=.5;if(gs.gm=='story')storyStep();else if(gs.r)rivalStep();if(over)return}
  rs.forEach((r,i)=>{if(i<cnt('hut'))r.t+=dt*(gs.boost==day?2:.5)});for(const r of rs.filter(r=>r.t>=r.T)){rs.splice(rs.indexOf(r),1);learn(r.k)}
  /* never save a lost position: a retry goes back to before the raid */
- tally();if(!night&&!raiders&&(saveT+=dt)>15){saveT=0;save()}}
+ tally();if((solo()||!night&&!raiders)&&(saveT+=dt)>15){saveT=0;save()}}
 /* what someone is kept on, if it fits the job they're doing */
 const foc=(p,j)=>(FOCUS[j]||[]).includes(p.focus)?p.focus:'auto';
 /* one tap for the whole camp. Each is [name, picture, what it does, day jobs, night jobs]. Lists fill in order, best suited first */

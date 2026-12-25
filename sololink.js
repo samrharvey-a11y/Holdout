@@ -1,0 +1,19 @@
+// A friend joins a solo world through a local copy of the matchmaking service: npm i playwright peer, then node sololink.js
+const {chromium}=require('playwright'),assert=require('assert'),{PeerServer}=require('peer');
+(async()=>{const srv=PeerServer({port:9126,host:'127.0.0.1',path:'/'}),b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+try{const errs=[],open=async n=>{const c=await b.newContext({viewport:{width:390,height:640}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.stack.slice(0,300)));await p.addInitScript(()=>{window.peerOpts={host:'127.0.0.1',port:9126,path:'/',config:{iceServers:[]}}});await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForFunction(()=>typeof net!='undefined'&&panel=='pStart');return p};
+const until=(p,f,a)=>p.waitForFunction(f,a,{timeout:15000,polling:50}).catch(e=>{throw Error('gave up waiting for '+f)});const[a,c]=await Promise.all([open('Sam'),open('Alex')]);
+await a.evaluate(()=>{Object.assign(opts,{tips:false,pop:false,gm:'solo'});setName('Sam');reset();open_(null);for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<16)rmNat(n);tech.add('belts');Object.assign(res,{wood:500,stone:500,scrap:50,plank:50,gear:9});addB('bench',C-3,C+3);addB('store',C+8,C+4);for(let i=4;i<8;i++)addB('belt',C+i,C+4);addB('windmill',C-6,C-3);gs.w.rt=1e9;hostGame()});await until(a,()=>net.code);
+// the friend starts on the small map, and gets the big one
+assert.equal(await c.evaluate(()=>N),80);await c.click('#bShowJoin');await c.fill('#jcode',await a.evaluate(()=>net.code));await c.click('#bJoin');await until(c,()=>net.role=='guest'&&solo()&&N==240&&pls.length==2);
+const sum=p=>p.evaluate(()=>JSON.stringify([C,nat.filter(Boolean).length,hillA.reduce((s,v)=>s+v,0),zones.length,blds.map(b=>b.t).join(),res.plank,gs.w.die]));await until(c,()=>nat.filter(Boolean).length>1500);assert.equal(await sum(c),await sum(a));
+// things on belts are seen moving on the other screen
+await a.evaluate(()=>{const b=G[idx(C+4,C+4)];b.it='gear';b.p=0});await until(c,()=>blds.some(b=>b.it=='gear'));await until(a,()=>res.gear==10);await until(c,()=>!blds.some(b=>b.it)&&res.gear==10);
+// the friend can build belts, learn and make a weapon, all decided by the host
+await c.evaluate(()=>{let l=[-9,-9];for(const[x,z]of[[-2,6],[-1,6],[0,6],[0,7]]){cmd('belt',C+x,C+z,...l,5);l=[C+x,C+z]}cmd('learn','tools')});await until(c,()=>has('tools')&&blds.filter(b=>b.z>=C+6).length==4);assert.deepEqual(await c.evaluate(()=>[[-2,6],[-1,6],[0,6],[0,7]].map(([x,z])=>G[idx(C+x,C+z)].dir)),[0,0,1,1]);
+await c.evaluate(()=>{P.x=C-2;P.z=C+4.6;P.vx=P.x;P.vz=P.z});await until(a,()=>pls[1]&&Math.abs(pls[1].x-C+2)<.3);await c.evaluate(()=>cmd('craft','axe','stick','nails'));await until(c,()=>P.gear.w&&P.gear.w.h=='axe'&&P.gear.w.x=='nails');assert.notEqual(await a.evaluate(()=>wepOf(pls[0]).h),'axe');
+// rubbish is turned away
+assert.equal(await a.evaluate(()=>{const n=blds.length;CMD.build('shelter',C+5,C+8);CMD.belt('x',1,2,3,4);CMD.belt(1e9,1,2,3,4);CMD.craft('constructor','stick','');CMD.learn('thrower');return blds.length-n}),0);
+// how much is sent each second with a busy factory
+const kb=await a.evaluate(async()=>{for(let z=0;z<10;z++)for(let x=0;x<20;x++)if(!G[idx(C+10+x,C-12+z)]){const n=nat[idx(C+10+x,C-12+z)];if(n)rmNat(n);const b=addB('belt',C+10+x,C-12+z);b.it='wood';if(x==19)b.dir=2}let n=0;const l=net.links[0]||[...net.links.values()][0],c=l.c||l.conn||l,s=c.send;c.send=function(m){n+=(m.length||m.byteLength||0);return s.apply(this,arguments)};await new Promise(r=>setTimeout(r,4000));return n/4096});console.log('sends',kb.toFixed(0),'KB a second with',await a.evaluate(()=>blds.length),'buildings');
+assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close();srv.close?.()}process.exit(0)})().catch(e=>{console.error(String(e.stack).slice(0,900));process.exit(1)})

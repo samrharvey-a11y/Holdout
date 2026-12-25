@@ -21,10 +21,11 @@ function mk(p,key,parts,x=0,y=0,z=0){const o=new THREE.Mesh(bake(key,parts),VM);
 function group(x,z){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);return g}
 /* ground, fog of war */
 const gMat=new THREE.MeshLambertMaterial({color:lin(0x758a4b)}),pMat=[new THREE.MeshLambertMaterial({color:lin(0x6b8044)}),new THREE.MeshLambertMaterial({color:lin(0x839752)})];
-{const g=new THREE.Mesh(new THREE.PlaneGeometry(N+60,N+60),gMat);g.rotation.x=-Math.PI/2;g.position.set(C,0,C);g.receiveShadow=true;S.add(g);
- for(let i=0;i<110;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(.5,2.2),7),pMat[i%3?0:1]);p.rotation.x=-Math.PI/2;p.position.set(rnd(-2,N+2),.004+i*.0001,rnd(-2,N+2));p.receiveShadow=true;S.add(p)}}
-const fogD=new Uint8Array(N*N*4),fogT=new THREE.DataTexture(fogD,N,N,THREE.RGBAFormat);fogT.magFilter=fogT.minFilter=THREE.LinearFilter;fogT.repeat.set((N+60)/N,(N+60)/N);fogT.offset.set(-30/N,-30/N);
-{const f=new THREE.Mesh(new THREE.PlaneGeometry(N+60,N+60),new THREE.MeshBasicMaterial({map:fogT,transparent:true,depthWrite:false}));f.rotation.x=-Math.PI/2;f.position.set(C,.05,C);f.renderOrder=1;S.add(f)}
+const wide=[],spots=[];/* what has to grow with the map */
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(N+60,N+60),gMat);wide.push(g);g.rotation.x=-Math.PI/2;g.position.set(C,0,C);g.receiveShadow=true;S.add(g);
+ for(let i=0;i<110;i++){const p=new THREE.Mesh(new THREE.CircleGeometry(rnd(.5,2.2),7),pMat[i%3?0:1]);p.rotation.x=-Math.PI/2;p.position.set(rnd(-2,N+2),.004+i*.0001,rnd(-2,N+2));p.receiveShadow=true;S.add(p);spots.push(p)}}
+let fogD=new Uint8Array(N*N*4);const fogT=new THREE.DataTexture(fogD,N,N,THREE.RGBAFormat);fogT.magFilter=fogT.minFilter=THREE.LinearFilter;fogT.repeat.set((N+60)/N,(N+60)/N);fogT.offset.set(-30/N,-30/N);
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(N+60,N+60),new THREE.MeshBasicMaterial({map:fogT,transparent:true,depthWrite:false}));f.rotation.x=-Math.PI/2;f.position.set(C,.05,C);f.renderOrder=1;S.add(f);wide.push(f)}
 const uBox=new THREE.BoxGeometry(1,1,1),bm=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
 const ghost=new THREE.Mesh(uBox,bm(0xffffff,.45)),ghostR=new THREE.Mesh(uBox,bm(0xffffff,.16));S.add(ghost,ghostR);
 const ring=new THREE.Mesh(new THREE.RingGeometry(.985,1,80),bm(0xf08a3c,.75));ring.rotation.x=-Math.PI/2;ring.position.set(C,.07,C);S.add(ring);
@@ -102,12 +103,13 @@ function bparts(b){const s=has('stone'),w1=s?0x9a9a92:0x8a6239,w2=s?0xb0b0a8:0xa
  case'depot':{const v=has('stores')?3:has('crates')?2:1;k+=v;a('b',0x7a5431,0,.08,0,1,.16,1);for(const x of[-.44,.44])for(const z of[-.44,.44])a('b',0x5a3a22,x,.55,z,.1,1.1,.1);a('b',v>2?0xd9623b:v>1?0xd9a441:0x9a8f6a,0,1.14,0,1.08,.1,1.08);break}
  case'shed':k+=b.lv;a('b',0x9c7b4d,0,.45,-.1,1,.9,.8);a('b',0x3a2c1e,0,.4,.31,.7,.7,.04);a('b',0xb8562f,0,1,0,1.12,.12,1.2,.12);if(b.lv>1)a('b',0xd9a441,.35,1.15,0,.16,.2,.16);if(b.lv==3)a('b',0x59636b,-.35,1.25,0,.14,.5,.14);if(b.lv==4)a('b',0xd9b04a,-.25,.2,.45,.4,.3,.25);break;
  case'mine':a('b',0x6e6a66,0,.35,-.15,1,.7,.7);a('b',0x54504d,.1,.85,-.25,.6,.35,.45);a('b',0x14110e,0,.3,.21,.5,.6,.04);for(const x of[-.3,.3])a('b',0x6b4a2f,x,.36,.26,.1,.72,.1);a('b',0x6b4a2f,0,.74,.26,.78,.1,.12);a('b',0xdd7d41,.38,.12,.42,.2,.18,.18);a('b',0xdd7d41,-.4,.09,.4,.15,.14,.15);break;
- case'smelter':a('b',0x6e6a66,0,.45,0,.94,.9,.94);a('b',0x54504d,-.15,1.25,-.15,.4,.9,.4);a('b',0xff8a35,.1,.32,.48,.4,.34,.04);a('b',0x5b5b60,.75,.25,.4,.3,.24,.2);break}
+ case'smelter':a('b',0x6e6a66,0,.45,0,.94,.9,.94);a('b',0x54504d,-.15,1.25,-.15,.4,.9,.4);a('b',0xff8a35,.1,.32,.48,.4,.34,.04);a('b',0x5b5b60,.75,.25,.4,.3,.24,.2);break;
+ default:MPART[b.t](a,b)}
  return[k,p]}
 const HEAD={xbow:[['b',0x7a5431,0,0,.05,.12,.12,.8],['b',0x59636b,0,.02,.35,.85,.07,.1],['b',0x59636b,0,-.2,0,.1,.35,.1]],ballista:[['b',0x7a5431,0,0,.1,.2,.18,1.15],['b',0x8a6239,-.35,.04,.45,.6,.1,.12,0,.35],['b',0x8a6239,.35,.04,.45,.6,.1,.12,0,-.35],['b',0xc9ced2,0,.1,.55,.06,.06,.7],['b',0x59636b,0,-.2,0,.14,.35,.14]],
  repeater:[['b',0x7a5431,0,0,.05,.22,.2,.7],['b',0x59636b,0,.18,-.05,.2,.24,.26],['b',0x59636b,0,.02,.35,.65,.07,.1],['b',0x59636b,0,-.2,0,.12,.35,.12]],cannon:[['b',0x30363a,0,.05,.25,.32,.32,1.1],['b',0x59636b,0,.05,.78,.38,.38,.12],['b',0x7a5431,0,-.18,0,.45,.2,.5]],gatling:[['b',0x59636b,0,0,0,.3,.3,.4],['b',0x30363a,-.07,.06,.5,.08,.08,.75],['b',0x30363a,.07,.06,.5,.08,.08,.75],['b',0x30363a,0,-.07,.5,.08,.08,.75],['b',0xf08a3c,.24,-.05,0,.16,.2,.22]],
  mortar:[['b',0x30363a,0,.15,.12,.34,.34,.8,-.8]]};
-function bmesh(b){if(b.g)S.remove(b.g);const g=group(b.x+.5,b.z+.5),[k,p]=bparts(b);b.g=g;b.m=mk(g,'B'+k,p);b.head=b.crop=null;b.look=-1;b.wd=0;
+function bmesh(b){if(b.g)S.remove(b.g);if(b.t=='belt'){/* drawn all together, in 4solo.js */b.g=b.m=new THREE.Object3D();b.wd=0;beltV++;return}const g=group(b.x+.5,b.z+.5),[k,p]=bparts(b);b.g=g;b.m=mk(g,'B'+k,p);b.head=b.crop=null;b.look=-1;b.wd=0;b.top=MTOP[b.t]?mk(g,'T'+b.t,...MTOP[b.t]):null;
  if(b.t=='gate')b.door=mk(g,'door'+b.vert,[['b',0x6b4a2f,0,0,0,b.vert?.1:.66,1,b.vert?.66:.1],['b',0x59636b,0,.2,0,b.vert?.12:.68,.08,b.vert?.68:.12]],0,.55);
  if(armed(b)&&(b.w!='bow'||b.t=='mortar')){b.head=new THREE.Group();b.head.position.set(0,b.t=='mortar'?.75:.98,0);g.add(b.head);const h=b.t=='mortar'?'mortar':b.w;mk(b.head,'H'+h,HEAD[h],0,0,b.t=='mortar'?0:.3)}
  if(b.t=='farm'){b.crop=mk(g,'crop0',cropP(0x8fbf45));b.crop.visible=false}

@@ -30,6 +30,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
 | `4story.js` | Ways to play, rescue, dawn choices, friendships, noise, the fallen, the dog, Migration, the horde player |
 | `4tour.js` | The campaign: its chapters (`CH`), choices, and who carries on |
+| `1solo.js` | Solo world: machines, ages, weapon parts and what they cost. Start here for its balance |
+| `4solo.js` | Solo world: the land, belts, machines, attacks, losing, crafting, and what the machines look like |
+| `5world.js` | Solo world: its rings, screens and tutorial |
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
 | `4saga.js` | The campaign's story: scenes, what's remembered, and the endings |
 | `5wide.js` | Screens for the campaign and the camp next door |
@@ -99,9 +102,18 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - The daily uses `fixed(name,fn)`, which swaps `rand` for a seeded one. Anything that must match for everyone has to use `rnd` or `pickR` inside it.
 - Old jobs (smith, researcher, engineer) turn into the new ones through `OLDJOB` when a save loads.
 - A horde player can only send `horde`, `side` and `ping`. If nobody is left in the camp, they go back to it.
+- The solo world is the mode `solo`, and `solo()` asks if you're in it. Its map is 240 squares across and every other map is 80, so `N` and `C` change: `setWorld()` remakes everything sized by them. Anything new sized by the map has to be remade there too.
+- On the big map only nearby trees and rocks are in the scene (`natNear`), so `nat[i].g` can be null. The route zombies follow stops 75 squares out, and guards far from everyone stand still.
+- `gs.w` holds the solo world's own facts. The hills are worked out from its two angles, so friends get the same land without sending it.
+- A machine is one row in `MACH`. `inq` is what's loaded, `out` is what's made, `idle` is why it's waiting. A belt holds one thing (`it`), and `cn` counts arrivals so friends' screens can move things smoothly without being sent every step.
+- To add an age, give its row in `AGES` a list and a `key` (the last thing learned in the age before) and take off `soon`.
+- `node solotest.js` checks the solo world. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
+
+- The solo world is an early version: two of the planned lands and two of the planned ages. Steam, Electric, Lab and the cure machine are only shown as coming later. A simple test player got to the wind age around day 4 at best and lived through the first horde, but nobody has played it for long.
+- Belts can't cross each other. If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
 - A friend's camp is a linked second game. You can't walk into it, and only two camps can link.
@@ -117,5 +129,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Difficulty numbers are in `T` at the top of `1data.js`.
 
 ## Ideas not built yet
+
+- The rest of the solo world: marsh (herbs, oil), dead city (parts, labs), snow (rare ore, giants) and coast, then the steam, electric and lab ages, and the cure machine, which has to be fed for about five nights while everything attacks.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

@@ -2,7 +2,7 @@
    gs holds all of it: plain data, so it saves and reaches friends as it is.
    gm = mode, last = the night rescue comes (0 = never), dead = everyone lost, choice = this morning's cards, ease = how big tonight's attack is,
    rule and date = the daily challenge, stop, stops, due and road = Migration, h = the horde player's points and queue */
-const MODE={camp:{n:'Camp',i:'shelter',d:'Build, defend and last as long as you can'},story:{n:'Campaign',i:'quest',d:'Eight camps, each with its own goal. Your best people carry on to the next, and so do your choices. About two hours in all, saved as you go'},rival:{n:'Rival camps',i:'rival',d:'Another camp shares the valley. Trade, help, steal, or join up. A friend can link their own camp to yours and be the neighbour'},trek:{n:'Migration',i:'horse',d:'A huge horde is always behind you. Pack what fits, choose who comes, and keep moving'},horde:{n:'Play as the horde',i:'walk',d:'One of you spends points on zombies while the others hold the camp. Needs a friend to join'},daily:{n:'Daily challenge',i:'day',d:'One map and one strange rule a day, the same for everybody'}};
+const MODE={camp:{n:'Camp',i:'shelter',d:'Build, defend and last as long as you can'},solo:{n:'Solo world',i:'windmill',early:1,d:'You, a dog and a huge open world. Build machines and belts that chop, mine, farm and fight for you, and last as long as you can. This is an early version with the first two ages. Friends can still join'},story:{n:'Campaign',i:'quest',d:'Eight camps, each with its own goal. Your best people carry on to the next, and so do your choices. About two hours in all, saved as you go'},rival:{n:'Rival camps',i:'rival',d:'Another camp shares the valley. Trade, help, steal, or join up. A friend can link their own camp to yours and be the neighbour'},trek:{n:'Migration',i:'horse',d:'A huge horde is always behind you. Pack what fits, choose who comes, and keep moving'},horde:{n:'Play as the horde',i:'walk',d:'One of you spends points on zombies while the others hold the camp. Needs a friend to join'},daily:{n:'Daily challenge',i:'day',d:'One map and one strange rule a day, the same for everybody'}};
 const LEN=[{n:'Quick',last:10,stops:3,d:'About half an hour'},{n:'An evening',last:25,stops:6,d:'Over an hour'},{n:'Long haul',last:0,stops:12,d:'As long as you like, over many sittings'}];
 const lenText=()=>{const l=LEN[opts.len];return l.d+(opts.gm=='trek'?`. ${l.stops} stops to the coast`:l.last?`. Rescue comes after night ${l.last}`:opts.gm=='horde'?'. Rescue comes after night 40':'. Build a radio mast to call for rescue')};
 const RULE={nowall:['No walls','Walls and gates can\'t be built'],winter:['Always winter','Crops grow slowly and the wolves are hungry'],run:['Everything runs','Every walker is a sprinter'],fog:['Thick fog','You can\'t see far, and neither can your stands'],boss:['A boss every night','Smaller than usual, but every single night'],tiny:['Small fire','The campfire can\'t be upgraded'],glass:['Made of glass','Buildings have half the health'],hungry:['Big appetites','Everyone eats twice as much']};
@@ -11,18 +11,19 @@ const ruleOn=d=>Object.keys(RULE)[Math.floor(Date.parse(d)/864e5)%8],landOn=d=>O
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function fixed(k,f){if(gs.gm!='daily')return f();let a=hash(gs.date+k);rand=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rand=Math.random}}
-const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[]});
+const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[],w:null});
 /* called on an empty world, before the map is made */
 function setGame(){gs=newGs(opts.gm,opts.len);
  if(gs.gm=='daily'){gs.date=today();gs.len=0;gs.last=10;gs.rule=ruleOn(gs.date);lev=1;hc=false;land=landOn(gs.date);if(gs.rule=='fog')wx=nwx='fog'}
+ if(gs.gm=='solo'){gs.w=newW();gs.last=0;hc=false;land='forest';for(const k of RKS)res[k]=0}
  if(gs.gm=='horde'){gs.last=gs.last||40;gs.h={p:0,q:[]}}
  if(gs.gm=='story'){gs.len=2;gs.last=0;gs.cp=newCp();land=CH[0].land}
  if(gs.gm=='rival')gs.r=newNear();
  if(gs.gm=='trek'){gs.last=0;gs.stops=LEN[gs.len].stops;gs.due=4;gs.road=roads()}}
 /* short games skip the slowest part */
-function headStart(){if(gs.gm=='story'){Object.assign(res,CH[0].res);return arrive1()}if(gs.gm=='camp'&&gs.len)return;const n=gs.gm=='trek'?3:2;for(const k of['wood','stone','food'])res[k]+=30;res.scrap+=10;for(let i=0;i<n;i++)look(recruit());suggest();if(gs.h)gs.h.p=hBudget()}
+function headStart(){if(solo())return;if(gs.gm=='story'){Object.assign(res,CH[0].res);return arrive1()}if(gs.gm=='camp'&&gs.len)return;const n=gs.gm=='trek'?3:2;for(const k of['wood','stone','food'])res[k]+=30;res.scrap+=10;for(let i=0;i<n;i++)look(recruit());suggest();if(gs.h)gs.h.p=hBudget()}
 /* the day number that decides how big attacks are. On the road camps are new, so it climbs more slowly */
-const hard1=()=>gs.gm=='trek'?1+(day-1)*.55|0:gs.gm=='story'?Math.max(1,CH[gs.m].h+gs.cp.hx+(day-1)*.7|0):day;
+const hard1=()=>solo()?hardS():gs.gm=='trek'?1+(day-1)*.55|0:gs.gm=='story'?Math.max(1,CH[gs.m].h+gs.cp.hx+(day-1)*.7|0):day;
 const lastNight=()=>gs.last&&day==gs.last,late=()=>gs.gm=='trek'&&day>=gs.due;
 /* players with a body. The horde player only watches */
 const bodies=()=>pls.filter(p=>!p.horde),hordePl=()=>pls.find(p=>p.horde);
@@ -75,7 +76,7 @@ let dog=null;const DOGS=['Biscuit','Pickle','Muffin','Waffle','Noodle','Turnip']
 function getDog(name,x,z){dog={name,x,z,fnd:0,t:0,...dogMesh(x,z)}}
 function stepDog(dt){if(!dog)return;const d=dog;d.mv=0;d.zz=0;const near=night&&nearest(zs,{x:C,z:C},CAMP[camp].r+5,z=>!z.dead&&(z.goal=='fire'||z.goal=='farm'));
  if((d.bark=(d.bark||0)-dt)<=0&&near){d.bark=rnd(3,6);d.ry=Math.atan2(near.x-d.x,near.z-d.z);pop('Woof!',d.x,d.z)}
- if(night||foes(d.x,d.z,6)){if(goTo(d,C+1.7,C+1.9,.4,dt,4.6)&&!near)d.zz=1;return}
+ /* out in the open world, it never leaves you */if(solo()){if(dist(d,P)>26){d.x=P.x;d.z=P.z}}else if(night||foes(d.x,d.z,6)){if(goTo(d,C+1.7,C+1.9,.4,dt,4.6)&&!near)d.zz=1;return}
  if((d.t-=dt)<=0||!d.w||d.w.out>0||d.w.down||!ppl.includes(d.w)&&!pls.includes(d.w)){d.t=rnd(8,18);d.w=pickR([...bodies(),...ppl])}
  if(d.w)goTo(d,d.w.x+Math.sin(d.t|0),d.w.z+Math.cos(d.t|0),1,dt,4.2);
  if((d.fnd+=dt)>45){d.fnd=0;const[k,n]=pickR([['scrap',4],['food',3],['wood',5]]);gain(k,n,d.x,d.z)}}

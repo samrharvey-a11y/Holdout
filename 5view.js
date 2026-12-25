@@ -1,14 +1,16 @@
 /* ================= screens and prompts that go with the plan for tonight =================
    buttons here use data-a="x:what:details", and xDo() does them all */
 /* what to show, so day one isn't full of things you can't use yet */
-const known=k=>k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
+const known=k=>solo()&&'ore iron plank gear'.includes(k)?res[k]>0||has({plank:'sawmill',gear:'toolmaker'}[k]||'kiln'):k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
 const jobOn=j=>(!JOBS[j].need||has(JOBS[j].need))&&(j=='crafter'?blds.some(b=>b.t=='hut'||b.t=='smelter'):j=='transporter'?has('carts')||cnt('shed')>0:j=='medic'?has('clinic')||ppl.length>4:true);
-const showB=t=>(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mast'&&(gs.gm=='trek'||gs.last||gs.gm=='story'&&chap().n!='The signal'));
+/* machines belong in the solo world, and most camp buildings don't */
+const fitsMode=t=>solo()?!!B[t].solo||BUILD_S.includes(t):!B[t].solo;
+const showB=t=>fitsMode(t)&&(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mast'&&(gs.gm=='trek'||gs.last||gs.gm=='story'&&chap().n!='The signal'));
 const bitten=p=>p.bit&&(day>=p.bit||cnt('clinic')>0);
 const someone=(s,j,n)=>ppl.some(p=>p[s+'j']=='rest')?`x:staff:${s}:${j}:${n}`:'x:sheet:people';
 
 /* ---- what's wrong: everything that needs doing, worst first. n = how bad, a = the button that sorts it out ---- */
-function wrongs(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x}:${o.z}`,any=t=>blds.some(b=>b.t==t),on=(s,j)=>ppl.filter(p=>p[s+'j']==j).length,need=eat(),name=p=>p.name;
+function wrongs(){if(solo())return wrongsS();const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x}:${o.z}`,any=t=>blds.some(b=>b.t==t),on=(s,j)=>ppl.filter(p=>p[s+'j']==j).length,need=eat(),name=p=>p.name;
  const dn=ppl.filter(p=>p.down);if(dn.length)add(100,'medic',name(dn[0])+' is down and needs help','Show me',at(dn[0]));
  if(!night&&raiders){const z=nearest(zs,{x:C,z:C},99,z=>!z.dead&&z.goal=='fire');if(z)add(95,'walk','Raiders are still in the area','Show me',at(z))}
  const bi=ppl.find(bitten);if(bi)add(90,'back',`${bi.name} has been bitten`+(day>=bi.bit?' and turns tonight':''),'Decide','x:who:'+bi.nid);
@@ -85,10 +87,10 @@ const sideBtn=()=>gs.gm!='horde'?'':P.horde?btn('x:side:0',ic('people')+' Go bac
 
 /* ---- buttons at the side, and reports that open by themselves. With friends the game can't pause, so they wait to be tapped ---- */
 let popD=0,popN=0;
-function extras(){drawWhy();wideExtras();const g=gs.gm;if(P.horde)chip('gchip');else if(g=='story')chip('gchip','blueprint',chap().goal()[1],gs.sc&&SCENE[gs.sc.k].pick?1:'');else if(g=='trek')chip('gchip','horse',day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due,day>=gs.due?'!':'');else chip('gchip','radio',gs.last?lastNight()?'The last night':'Rescue after night '+gs.last:'');
+function extras(){drawWhy();wideExtras();const g=gs.gm;if(P.horde)chip('gchip');else if(solo()){const n=hordeIn();chip('gchip','noise',`Noise ${gs.w.h|0} of 100. A horde comes ${hordeTxt()}`,n<2?'!':n,gs.w.h/100)}else if(g=='story')chip('gchip','blueprint',chap().goal()[1],gs.sc&&SCENE[gs.sc.k].pick?1:'');else if(g=='trek')chip('gchip','horse',day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due,day>=gs.due?'!':'');else chip('gchip','radio',gs.last?lastNight()?'The last night':'Rescue after night '+gs.last:'');
  chip('dchip','quest',gs.choice&&!P.horde&&!night?'Choose one':'','!');hordeBar()}
-$('gchip').onclick=()=>gs.gm=='story'?sheet({k:'brief'}):gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:'card'});
-function popUps(){farTick();if(over&&!panel&&!pending)return open_('pEnd');if(gs.gm=='story'&&!gs.seen&&!panel&&!net.on&&!over&&opts.pop){gs.seen=1;return sheet({k:'brief'})}if(gs.gm=='story'&&gs.sc&&gs.sc.new&&!panel&&!mode&&!ringOn&&!net.on&&!over&&(!night||gs.sc.k=='home')&&opts.pop){gs.sc.new=0;return sheet({k:'scene'})}if(!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
+$('gchip').onclick=()=>solo()?sheet({k:'danger'}):gs.gm=='story'?sheet({k:'brief'}):gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:'card'});
+function popUps(){farTick();if(over&&!panel&&!pending)return open_('pEnd');if(gs.gm=='story'&&!gs.seen&&!panel&&!net.on&&!over&&opts.pop){gs.seen=1;return sheet({k:'brief'})}if(gs.gm=='story'&&gs.sc&&gs.sc.new&&!panel&&!mode&&!ringOn&&!net.on&&!over&&(!night||gs.sc.k=='home')&&opts.pop){gs.sc.new=0;return sheet({k:'scene'})}if(solo()||!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
 $('share').onclick=()=>{const b=$('share'),t=b.txt,ok=s=>{b.textContent=s};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok('Copied. Paste it to a friend'),()=>{$('et').textContent=t;ok('Copy it from above')})};
 
 /* ---- the horde player's controls ---- */
@@ -105,7 +107,7 @@ function addPing(k,x,z,n){if(!Object.hasOwn(PING,k))return;pings.push({k,x,z,n,t
 
 /* ---- map views: tint the ground ---- */
 let lens=0;const LENS=['Normal','Stand range','Raid routes','Too far to gather'],LTEXT=['','Green ground is covered by a stand. Brighter means more than one.','','Red ground is too far from the fire or a drop-off for gatherers.'];
-const lensD=new Uint8Array(N*N*4),lensT=new THREE.DataTexture(lensD,N,N,THREE.RGBAFormat),lensM=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshBasicMaterial({map:lensT,transparent:true,depthWrite:false}));lensM.rotation.x=-Math.PI/2;lensM.position.set(C,.06,C);lensM.renderOrder=2;lensM.visible=false;S.add(lensM);
+let lensD=new Uint8Array(N*N*4);const lensT=new THREE.DataTexture(lensD,N,N,THREE.RGBAFormat),lensM=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshBasicMaterial({map:lensT,transparent:true,depthWrite:false}));lensM.rotation.x=-Math.PI/2;lensM.position.set(C,.06,C);lensM.renderOrder=2;lensM.visible=false;S.add(lensM);
 const tint=(x,z,r,g,b,a)=>{if(!inb(x,z))return;const j=((N-1-z)*N+x)*4;lensD[j]=r;lensD[j+1]=g;lensD[j+2]=b;lensD[j+3]=Math.min(190,lensD[j+3]+a)};
 /* follow the same route a raider would, from where they'd arrive */
 function trail(s,o){const a={north:-1.57,south:1.57,west:3.14,east:0}[s]+o,r=Math.max(CAMP[camp].r+15,land=='island'?28:0),[X,Z]=dry(clamp(C+Math.cos(a)*r,1,N-2),clamp(C+Math.sin(a)*r,1,N-2));let x=X|0,z=Z|0;for(let n=0;n<200;n++){tint(x,z,240,110,50,70);let bv=flow[idx(x,z)],bx=x,bz=z;for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){if(!i&&!k)continue;const p=x+i,q=z+k;if(!inb(p,q)||i&&k&&(blk(p,z)||blk(x,q)||hard(idx(p,z))||hard(idx(x,q))))continue;const w=flow[idx(p,q)];if(w<bv){bv=w;bx=p;bz=q}}if(bx==x&&bz==z)return;x=bx;z=bz}}
@@ -114,7 +116,7 @@ function paintLens(){lensM.visible=lens>0;if(!lens)return;lensD.fill(0);
  if(lens==2&&know()){if(net.role=='guest'&&flowDirty)calcFlow();for(const s of dirs())for(const o of[-.4,-.2,0,.2,.4])trail(s,o)}
  if(lens==3){const ds=wildDepots();for(let i=0;i<N*N;i++){const x=i%N,z=i/N|0;if(seen[i]&&hyp(x-C,z-C)>CAMP[camp].r+7&&!ds.some(d=>hyp(d.x-x,d.z-z)<=9))tint(x,z,226,70,60,80)}}
  lensT.needsUpdate=true}
-function setLens(n){lens=n;drawLens();if(lens)note(lens==2?know()?'Orange shows the way raiders will come tonight, from the '+dirs().join(' and the ')+'.':'Nobody knows which way they\'ll come. Send a scout out first.':LTEXT[lens],6);paintLens()}
+function setLens(n){if(solo())n=0;lens=n;drawLens();if(lens)note(lens==2?know()?'Orange shows the way raiders will come tonight, from the '+dirs().join(' and the ')+'.':'Nobody knows which way they\'ll come. Send a scout out first.':LTEXT[lens],6);paintLens()}
 /* the map stays up while you play. Tap a place on it to look there */
 let mapOn=false;
 const drawLens=()=>{$('lens').innerHTML=LENS.map((t,i)=>`<button data-l="${i}" class="${i==lens?'on':''}" aria-pressed="${i==lens}">${t}</button>`).join('')};

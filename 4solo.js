@@ -1,0 +1,147 @@
+/* ================= Solo world: an open world, machines and belts =================
+   gs.w holds this world's own facts: die = how you can lose, lives, a and b = where the hills run, rt = when the next random attack comes,
+   hn = the night of the next big horde, q = zombies still to arrive, h = noise so far out of 100 */
+const solo=()=>!!gs&&gs.gm=='solo',age=()=>has('wind')?1:0,now=()=>(day-1)*(T.day+T.night)+(night?T.day:0)+time;
+const rks=()=>solo()?[...RK,...RKS]:RK;
+const newW=()=>({die:opts.die,lives:3,a:(rnd(0,628)|0)/100,b:(rnd(0,628)|0)/100,rt:T.day+T.night+rnd(20,60),hn:SW.horde[0],hz:0,q:[],h:0});
+/* attacks grow with the days, and jump with each age */
+const hardS=()=>1+(day-1)*.45+age()*2|0;
+
+/* ---- the land. 1 = hills. Worked out from gs.w, so friends get the same map without sending it ---- */
+let hillA=new Uint8Array(0),landG=null;
+const hillAt=(x,z)=>hillA[idx(x,z)]==1;
+function landMap(){const w=gs.w,c=Math.cos(w.a),s=Math.sin(w.a);hillA=new Uint8Array(N*N);for(let i=0;i<N*N;i++){const X=i%N-C,Z=(i/N|0)-C,l=Z*c-X*s;if(X*c+Z*s>27+Math.sin(l*.09+w.b)*5+Math.sin(l*.031+w.b*3)*9)hillA[i]=1}}
+/* bare, stony ground over the grass */
+function paintLand(){if(landG){S.remove(landG);landG.material.map.dispose();landG.material.dispose();landG.geometry.dispose();landG=null}if(!gs.w)return;landMap();const d=new Uint8Array(N*N*4);
+ for(let i=0;i<N*N;i++)if(hillA[i]){const x=i%N,z=i/N|0,j=((N-1-z)*N+x)*4,v=hash1(x,z,9)*26-13;d[j]=150+v;d[j+1]=132+v;d[j+2]=100+v;d[j+3]=190}
+ const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.encoding=THREE.sRGBEncoding;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;landG=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false}));landG.rotation.x=-Math.PI/2;landG.position.set(C,.02,C);landG.receiveShadow=true;S.add(landG)}
+function genSolo(){const w=gs.w;landMap();const zone=(k,x,z)=>addZone({k,x:clamp(x|0,8,N-9),z:clamp(z|0,8,N-9),r:k=='den'?2.6:k=='nest'?3.6:4.6,hp:k=='nest'?700:k=='den'?160:0}),at=(k,a,d)=>zone(k,C+Math.cos(a)*d,C+Math.sin(a)*d);
+ /* one of each good thing within a short walk, then the rest scattered further and further out */
+ at('quarry',w.a,43);at('wreck',w.a+2.6,28);at('grove',w.a-2.2,25);
+ for(let i=0;i<4000&&zones.length<34;i++){const x=rnd(8,N-9)|0,z=rnd(8,N-9)|0,d=hyp(x-C,z-C),h=hillAt(x,z);if(d<36||zones.some(q=>hyp(q.x-x,q.z-z)<19))continue;const k=pickR(h?['quarry','quarry','quarry','den','nest']:['wreck','wreck','grove','den','nest']);if(k=='nest'&&d<55)continue;zone(k,x,z)}
+ for(const q of zones)seams(q);
+ for(let i=0;i<N*N;i++)grow(i%N,i/N|0,1);
+ reveal(C,C,13);for(const q of zones)guards(q);gs.at={l:'Hills ',x:C+Math.cos(w.a)*36,z:C+Math.sin(w.a)*36};getDog(pickR(DOGS),C+1.7,C+2.4)}
+/* f = how likely something is to stand here. 1 fills an empty map */
+function grow(x,z,f){const i=idx(x,z);if(x<1||z<1||x>N-2||z>N-2||hyp(x+.5-C,z+.5-C)<6||nat[i]||G[i]||zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2))return;const r=rand()/f;
+ if(hillA[i]){if(r<.012)addNat(x,z,'wood');else if(r<.05)addNat(x,z,'stone');else if(r<.0545)addNat(x,z,'ore',45,1)}else if(r<.055)addNat(x,z,'wood');else if(r<.069)addNat(x,z,'stone')}
+/* thousands of trees and rocks, so only the ones around you are in the scene */
+const shown=new Set();let natKey='';const VIEW1=()=>Math.ceil(30*Math.max(1,zoom)+6),nearCam=(x,z)=>Math.abs(x-cx.x)<=VIEW1()&&Math.abs(z-cx.z)<=VIEW1();
+/* shown = everything in the scene now */
+function natNear(){if(N==80)return;const X=cx.x|0,Z=cx.z|0,r=VIEW1(),k=(X>>2)+','+(Z>>2)+','+r;if(k==natKey)return;natKey=k;for(const n of shown)if(!nearCam(n.x,n.z)||nat[idx(n.x,n.z)]!==n){if(n.g)S.remove(n.g);n.g=null;shown.delete(n)}
+ for(let z=Math.max(0,Z-r);z<=Math.min(N-1,Z+r);z++)for(let x=Math.max(0,X-r);x<=Math.min(N-1,X+r);x++){const n=nat[idx(x,z)];if(!n)continue;if(!n.g)natG(n)}}
+const zoneD=q=>solo()&&q.k=='nest'?'Clear it for scrap and iron, and attacks get smaller':ZONE[q.k][1];
+
+/* ---- belts. dir = which way it carries, it = what's on it, from = the way that came in, p = how far along ---- */
+const D4=[[1,0],[0,1],[-1,0],[0,-1]],ahead=b=>{const x=b.x+D4[b.dir][0],z=b.z+D4[b.dir][1];return inb(x,z)?G[idx(x,z)]:null},faces=(b,o)=>!!b&&b.t=='belt'&&ahead(b)===o;
+const beltSp=()=>has('quickb')?3.5:2.2;let beltV=0;
+/* one step of a drag, from px,pz to x,z. k = which drag, so a line can turn as you draw it without spoiling others it touches */
+function layBelt(x,z,px,pz,k){if(![x,z,px,pz,k].every(Number.isInteger)||!inb(x,z)||!solo()||!has('belts'))return'';const d=D4.findIndex(d=>d[0]==x-px&&d[1]==z-pz),p=d>=0&&inb(px,pz)?G[idx(px,pz)]:null;let r='';
+ if(!G[idx(x,z)]){r=place('belt',x,z);if(r===1){const b=G[idx(x,z)];b.dk=k;if(d>=0)b.dir=d}}
+ const c=G[idx(x,z)];if(p&&p.t=='belt'&&c&&!c.hq&&!faces(c,p)&&p.dir!=d&&(p.dk===k||!ahead(p)||faces(ahead(p),p))){p.dir=d;beltV++}
+ return r}
+/* does this machine want one of these? */
+function accept(b,k){if(b.con)return false;if(b.t=='store'){res[k]=(res[k]||0)+1;return true}const m=MACH[b.t];if(!m||!m.i||!m.i[k]||(b.inq[k]||0)>=(b.t=='thrower'?20:10))return false;b.inq[k]=(b.inq[k]||0)+1;return true}
+/* put one on a belt that leads away from b */
+function outTo(b,k){for(let i=0;i<4;i++){const j=(i+(b.oi||0))%4,x=b.x+D4[j][0],z=b.z+D4[j][1],c=inb(x,z)&&G[idx(x,z)];if(c&&c.t=='belt'&&!c.con&&!c.it&&!faces(c,b)){c.it=k;c.p=0;c.from=j;c.cn=(c.cn|0)+1&63;b.oi=j+1;return true}}return false}
+function moveBelts(dt,guest){const sp=beltSp()*dt;for(const b of blds){if(b.t!='belt'||!b.it)continue;b.p=(b.p||0)+sp;if(b.p<1)continue;if(guest){b.p=1;continue}const n=ahead(b);
+ if(!n||n.con||n.t=='belt'&&(n.it||faces(n,b))||n.t!='belt'&&!accept(n,b.it)){b.p=1;continue}if(n.t=='belt'){n.it=b.it;n.p=0;n.from=b.dir;n.cn=(n.cn|0)+1&63}b.it=null}}
+
+/* ---- machines ---- */
+const total=o=>Object.values(o||{}).reduce((s,n)=>s+n,0),milP=()=>has('sails')?5:3,NOUN={wood:'trees',stone:'rocks'};
+/* what a machine is waiting for, or '' */
+function idle1(b){const m=MACH[b.t];if(!m||b.con)return'';if(m.p&&!b.pw)return'No wind';if(m.near&&!b.nn)return'No '+NOUN[m.near[0]]+' near';if(b.t=='reaper'&&!b.nn)return'No farm plots near';if(m.i)for(const k in m.i)if((b.inq[k]||0)<m.i[k])return'Needs '+k;if(total(b.out)>=20)return'Full';return''}
+/* loose ends, twice a second: wind, what's in reach, and putting things on belts */
+function tickMach(){const mills=blds.filter(b=>b.t=='windmill'&&!b.con);for(const b of mills)b.use=0;let z=0;for(const b of blds)if(MACH[b.t]&&MACH[b.t].p&&!b.con){const w=mills.find(w=>w.use<milP()&&hyp(w.x-b.x,w.z-b.z)<=SW.grid);b.pw=w?1:0;if(w)w.use++}
+ for(const b of blds){const m=MACH[b.t];if(!m||b.con)continue;
+  if(m.near){b.nl=[];for(let x=b.x-4;x<=b.x+4;x++)for(let y=b.z-4;y<=b.z+4;y++){const n=inb(x,y)&&nat[idx(x,y)];if(n&&m.near.includes(n.k)&&hyp(x-b.x,y-b.z)<=4.3)b.nl.push(n)}b.nn=b.nl.length}
+  if(b.t=='reaper'){b.nl=blds.filter(f=>f.t=='farm'&&!f.con&&Math.abs(f.x-b.x)<3&&Math.abs(f.z-b.z)<3).slice(0,6);b.nn=b.nl.length}
+  const k=Object.keys(b.out).find(k=>b.out[k]>0);if(k&&outTo(b,k))b.out[k]--;
+  if(b.t=='store'&&b.pick&&res[b.pick]>0&&outTo(b,b.pick))res[b.pick]--;
+  b.idle=idle1(b);b.on=b.t=='windmill'?b.use>0?1:0:m.s||b.t=='reaper'?b.idle?0:1:0;if(b.on)z+=m.z||0}
+ return z}
+function runMach(dt){for(const b of blds){const m=MACH[b.t];if(!m||b.con)continue;
+ if(b.t=='thrower'){b.cd-=dt;if(b.pw&&b.inq.stone>0&&b.cd<=0){const c=cen(b),z=nearest(zs,c,m.range,q=>!q.dead);if(z){b.aim=Math.atan2(z.x-c.x,z.z-c.z);b.cd=m.rate;b.kick=.12;b.inq.stone--;snd('arrow');fire(c.x,1.2,c.z,()=>[z.x,z.z],Math.max(.12,dist(z,c)*.05),shellM,.5,()=>hurtZ(z,m.dmg))}}continue}
+ if(!b.on)continue;
+ if(b.t=='reaper'){for(const f of b.nl||[])if(!f.gone&&!f.by&&(f.gr=(f.gr||0)+dt*.4/T.cropWork*(winter()?.5:1)*(wx=='rain'?1.35:wx=='dry'?.5:1))>=1){f.gr=0;b.out.food=(b.out.food||0)+T.cropFood}continue}
+ if(!m.s)continue;b.m2=(b.m2||0)+dt/m.s*(m.near?Math.min(4,b.nn)/4:1);if(b.m2<1)continue;b.m2=0;if(idle1(b)){b.on=0;continue}for(const k in m.i||{})b.inq[k]-=m.i[k];
+ let[k,n]=m.o;if(m.near){const t=pickR(b.nl);t.sh=.15;k=yld(t)}b.out[k]=(b.out[k]||0)+n;const near2=bodies().some(p=>dist(p,b)<12);if(near2)snd(b.t=='feller'?'chop':b.t=='furnace'||b.t=='toolmaker'?'forge':'mine')}}
+/* you beside a machine: load what it needs and take what it's made */
+function workMach(dt){const need=b=>{const m=MACH[b.t];return m.i&&Object.keys(m.i).find(k=>res[k]>0&&(b.inq[k]||0)<(b.t=='thrower'?20:10))},b=nearest(blds,P,1.6,b=>MACH[b.t]&&!b.con&&(total(b.out)||need(b)));if(!b)return false;
+ const c=cen(b);P.ry=Math.atan2(c.x-P.x,c.z-P.z);P.act='heal';if((P.ld=(P.ld||0)+dt)<.12)return true;P.ld=0;const o=Object.keys(b.out).find(k=>b.out[k]>0);if(o){const n=b.out[o];b.out[o]=0;gain(o,n,c.x,c.z);snd('tend')}else{const k=need(b);res[k]--;b.inq[k]=(b.inq[k]||0)+1}return true}
+
+/* ---- danger: noise builds up, some attacks just happen, and now and then there's a horde ---- */
+const DIRS=['east','south-east','south','south-west','west','north-west','north','north-east'],dirN=a=>DIRS[(Math.round(a/.7854)%8+8)%8];
+const sizeS=n=>Math.min(SW.most,Math.max(2,Math.round(n*(1+T.friend*(bodies().length-1))*DIFF[lev].z*(nests()?1:.7)))),hordeN=()=>sizeS(9+hardS()*2.2);
+function wave(n,why){const h=hardS(),loud=blds.filter(b=>b.on),any=blds.filter(b=>MACH[b.t]),o=why=='noise'&&loud.length?pickR(loud):why=='random'&&any.length&&rand()<.6?pickR(any):HQ,c=cen(o),big=why=='horde',/* from the far side of what they're after, or they'd meet the fire first */a=(hyp(c.x-C,c.z-C)>4?Math.atan2(c.z-C,c.x-C)+rnd(-1.2,1.2):rnd(0,6.28)),sides=big?1+Math.min(3,gs.w.hz):1;n=sizeS(n);
+ for(let i=0;i<n;i++){const b=a+(i%sides)*6.283/sides+rnd(-.3,.3),[x,z]=dry(clamp(c.x+Math.cos(b)*27,2,N-3),clamp(c.z+Math.sin(b)*27,2,N-3));gs.w.q.push([h>7&&i%7==6?'bloat':h>5&&i%8==7?'brute':h>5&&i%6==5?'spit':h>2&&i%4==3?'run':'walk',x,z])}
+ if(big&&gs.w.hz)gs.w.q.splice(n>>1,0,[BOSS[(gs.w.hz-1)%4],...gs.w.q[0].slice(1)]);flowDirty=true;dirtyT=0;snd(big?'howl':'dusk');
+ say(big?`The horde is here, from ${sides>1?'every side':'the '+dirN(a)}!`:`${n} zombies are coming from the ${dirN(a)}`+(o.hq?'.':`, ${why=='noise'?'drawn by the noise':'heading'}${why=='noise'?' of':' for'} your ${B[o.t].n.toLowerCase()}.`),7)}
+let tickT=0,arrT=0;
+function stepSolo(dt){const w=gs.w,was=time-dt;moveBelts(dt);runMach(dt);
+ if((tickT-=dt)<=0){tickT=.5;const z=tickMach();w.h=clamp(w.h+(z?z*.5*SW.heat*(night?1.3:1):-.1),0,100);
+  if(gs.at&&seen[idx(gs.at.x|0,gs.at.z|0)])gs.at=null;for(const q of zs)if(q.burn>0&&!q.dead){q.burn-=.5;hurtZ(q,q.bd*.5);if(rand()<.7)puff(q.x,q.z,.35)}
+  if(gs.ease&&day>1){if(w.h>=100){w.h=0;wave(2+hardS()*.9,'noise')}else if(now()>w.rt&&!raiders&&!(day==w.hn&&!night)){w.rt=now()+rnd(130,340);wave(1+hardS()*.8,'random')}}}
+ if(w.q.length&&(arrT-=dt)<=0){arrT=.45;const[k,x,z]=w.q.shift();addZ(k,x,z,{goal:'fire'})}
+ if(!night&&was<T.day-T.dusk&&time>=T.day-T.dusk)say(day==w.hn?'The horde comes tonight. Get ready!':'It\'s getting dark.',6);
+ if(!night&&time>=T.day){night=true;time=0;snd('dusk');say('Night '+day+'.',4);if(day==w.hn){wave(9+hardS()*2.2,'horde');w.hz++;w.hn=day+rnd(SW.horde[1],SW.horde[2]+1)|0}}
+ else if(night&&time>=T.night)dawnS()}
+function dawnS(){tally();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+='Not enough to eat, so you\'re slow today. '}
+ for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+40);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
+ for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich)n.n=Math.max(n.n,Math.min(90,n.n+15));
+ for(const q of zones)if(bodies().every(p=>dist(p,q)>30))guards(q);newEvent();if(day==w.hn)t+='A horde is coming tonight. ';else if(day==w.hn-1)t+='A horde is coming tomorrow night. ';gs.ease=1;
+ snd('dawn');say(t,9);tally();use=[{},use[0]];save()}
+
+/* ---- losing. Going down with a friend still up just means waiting for them, as in every other mode ---- */
+function lostLife(why){const w=gs.w;if(w.die=='bed')return false;if(w.die=='few'&&--w.lives>0){for(const p of pls)p.hp=Math.min(p.hp,pmax(p));say(why+` You have ${w.lives==1?'one life':w.lives+' lives'} left, and you're weaker now.`,8);return false}
+ const b=day>opts.sbest;if(b){opts.sbest=day;keep()}if(!god)forget('solo');end(false,'You held out until day '+day,`${why} ${kills} zombies went before you, and you reached the ${AGES[age()].n.toLowerCase()} age.${b?' That\'s your best yet.':' Your best is day '+opts.sbest+'.'}`);return true}
+const downS=v=>pls.every(p=>p===v||p.out>0)&&lostLife('You fell.');
+/* the fire going out costs a life too. The dead scatter, and it can be lit again */
+function fireOut(){if(lostLife('The fire went out.'))return;HQ.hp=HQ.max*.5;gs.w.q=[];for(const z of zs)if(z.goal=='fire')z.dead=2;let n=0;for(const k in res){const u=res[k]*.25|0;res[k]-=u;n+=u}snd('bad');say(`The fire went out. You got it lit again, but lost ${n} of what was stored.`,8)}
+
+/* ---- learning, and weapons made from parts ---- */
+const ageOpen=i=>!AGES[i].soon&&(!AGES[i].key||has(AGES[i].key)),lessons=()=>AGES.flatMap((a,i)=>ageOpen(i)?a.l:[]);
+function learnS(k){const t=lessons().find(t=>t[0]==k);if(!t||!solo()||has(k)||!cnt('bench')||!can(t[3]))return false;pay(t[3]);learn(k);beltV++;if(k=='wind')say('The age of wind! Put a windmill near some trees, with a tree feller beside it.',8);return true}
+const PW=()=>({h:'rock',l:'stick',x:'',own:['h.rock','l.stick']}),wepOf=q=>q.gear.w||(q.gear.w=PW());
+/* what a set of parts does */
+function wepStat(w){const h=PART.h[w.h],l=PART.l[w.l],x=PART.x[w.x];return{d:Math.round(h.d*(x.d||1)),cd:.45*(h.r||1)*(l.r||1),far:(h.far||0)+(l.far||0),all:h.all,burn:x.burn||0,shove:.35+(h.shove||0)+(x.shove||0),chop:h.chop||1,mine:h.mine||1}}
+const wepName=w=>cap1([PART.x[w.x].a,PART.l[w.l].a,PART.h[w.h].n.toLowerCase()].filter(Boolean).join(' '));
+/* you only pay for parts you haven't made before */
+function partCost(w,own){const c={};for(const s of['h','l','x'])if(w[s]&&!own.includes(s+'.'+w[s]))for(const k in PART[s][w[s]].c)c[k]=(c[k]||0)+PART[s][w[s]].c[k];return c}
+const atBench=()=>blds.some(b=>b.t=='bench'&&!b.con&&dist(cen(b),P)<4);
+function craft(h,l,x){if(!solo()||!Object.hasOwn(PART.h,h)||!Object.hasOwn(PART.l,l)||!Object.hasOwn(PART.x,x)||!atBench())return false;const w=wepOf(P),n={h,l,x},c=partCost(n,w.own);if(!can(c))return false;pay(c);P.gear.w={...n,own:[...new Set([...w.own,...['h','l','x'].filter(s=>n[s]).map(s=>s+'.'+n[s])])]};snd('forge');tell(P,'You made a '+wepName(n).toLowerCase()+'.',4);return true}
+/* the hit itself */
+function hitS(z){const w=wepStat(wepOf(P)),hit=(q,k)=>{const d=dist(q,P)||1;if(q.k!='brute'&&!ZK[q.k].b){q.x+=(q.x-P.x)/d*w.shove;q.z+=(q.z-P.z)/d*w.shove}if(w.burn){q.burn=3;q.bd=w.burn}hurtZ(q,w.d*(P.role=='fighter'?1.25:1)*k)};P.cd=w.cd;if(w.all)for(const q of zs)if(q!==z&&!q.dead&&dist(q,z)<1.5)hit(q,.6);hit(z,1)}
+/* the 3D weapon, the same shape as its picture */
+const HEAD3={rock:[['d',0x8d8e88,0,0,.62,.17,.16,.18]],axe:[['b',0xb7bcc0,0,-.13,.6,.05,.3,.22],['b',0xdfe3e6,0,-.28,.6,.03,.05,.27]],pick:[['b',0x8f979c,0,0,.64,.07,.7,.09]],spike:[['c',0xc9ced2,0,0,.82,.08,.4,.08,1.57]],saw:[['b',0xb7bcc0,0,0,.72,.04,.42,.42],['b',0x8f979c,0,0,.72,.035,.42,.42,.785],['b',0x5b5b60,0,0,.72,.1,.1,.1]],maul:[['b',0x5b5b60,0,0,.66,.24,.44,.26],['b',0x7d7e86,0,.2,.66,.26,.06,.28]]},
+ HAND3={stick:[['b',0x6b4a2f,0,0,.25,.06,.06,.7]],pole:[['b',0x8a6239,0,0,.2,.05,.05,1.5]],grip:[['b',0xa0754a,0,0,.25,.07,.07,.7],['b',0xe9e2cf,0,0,.05,.09,.09,.08],['b',0xe9e2cf,0,0,.2,.09,.09,.08]],spring:[['b',0xa0754a,0,0,.25,.05,.05,.7],['b',0xc9ced2,0,0,.2,.1,.1,.05],['b',0xc9ced2,0,0,.3,.1,.1,.05],['b',0xc9ced2,0,0,.4,.1,.1,.05]]},
+ EXT3={'':[],nails:[['b',0xdfe3e6,0,0,.48,.2,.03,.03],['b',0xdfe3e6,0,0,.42,.03,.2,.03]],rag:[['c',0xff8a35,0,.12,.48,.11,.24,.11],['b',0xe9e2cf,0,0,.48,.1,.1,.12]],weight:[['b',0x40484e,0,0,.46,.14,.14,.14]]};
+function wepTool(q){const w=wepOf(q),k='w'+w.h+w.l+w.x,up=w.l=='pole'?.3:0;if(!TOOL[k])TOOL[k]=[...HAND3[w.l],...[...HEAD3[w.h],...EXT3[w.x]].map(p=>{const a=[...p];a[4]+=up;return a})];return k}
+
+/* ---- what the machines look like ---- */
+const MPART={
+ bench(a){a('b',0x8a6239,0,.55,0,1,.12,.7);for(const x of[-.4,.4])for(const z of[-.25,.25])a('b',0x6b4a2f,x,.26,z,.1,.52,.1);a('b',0x59636b,-.25,.7,0,.3,.18,.16);a('b',0xb7bcc0,.2,.64,.05,.4,.04,.08,0,.5);a('b',0xd9623b,.32,.68,-.2,.14,.14,.14)},
+ store(a){a('b',0x8a6239,0,.35,0,.92,.7,.92);a('b',0x5a3a22,0,.35,.47,.96,.1,.03);a('b',0x5a3a22,0,.35,-.47,.96,.1,.03);a('b',0xb5793a,0,.75,0,1,.12,1);a('b',0x59636b,0,.76,0,.16,.13,1.02);a('b',0x59636b,0,.62,.48,.18,.2,.04)},
+ furnace(a){a('b',0x7a6a5e,0,.4,0,.92,.8,.92);a('b',0x5f5249,0,.95,0,.66,.4,.66);a('b',0x4a4038,0,1.4,0,.36,.6,.36);a('b',0xff8a35,0,.3,.465,.42,.32,.02);a('b',0x30363a,0,.5,.47,.5,.06,.04)},
+ windmill(a){a('b',0x8d8e88,0,.2,0,.8,.4,.8);a('b',0xa0754a,0,.95,0,.6,1.2,.6);a('b',0x8a6239,0,1.8,0,.48,.6,.48);a('c',0xa8503a,0,2.35,0,.5,.6,.5);a('b',0x59636b,0,1.85,.32,.12,.12,.2)},
+ feller(a){a('b',0x5a3a22,0,.12,0,.92,.24,.92);a('b',0x8a6239,0,.5,0,.5,.6,.5);a('b',0xa8503a,0,.84,0,.6,.1,.6);a('b',0xa0754a,-.3,.32,.3,.16,.16,.3)},
+ breaker(a){a('b',0x59636b,0,.14,0,.94,.28,.94);for(const x of[-.32,.32])a('b',0x6b4a2f,x,.85,0,.12,1.2,.14);a('b',0x6b4a2f,0,1.45,0,.8,.12,.18);a('d',0x8d8e88,0,.32,0,.2)},
+ sawmill(a){a('b',0x6b4a2f,0,.2,0,.94,.4,.8);a('b',0xa0754a,0,.44,0,1,.08,.86);a('b',0x7a5431,-.05,.54,-.24,.8,.14,.16);a('b',0xc9995a,.05,.52,.28,.8,.06,.18)},
+ toolmaker(a){a('b',0x59636b,0,.3,0,.9,.6,.9);a('b',0x7d8a94,0,.62,0,.96,.08,.96);a('b',0x30363a,-.28,.95,-.2,.2,.6,.2);a('b',0xff8a35,.25,.35,.46,.24,.2,.02)},
+ reaper(a){a('b',0x5f7a42,0,.3,0,.8,.4,.8);a('b',0xa8503a,0,.55,0,.6,.12,.6);for(const x of[-.42,.42])a('b',0x3a2c1e,x,.2,0,.12,.4,.4)},
+ thrower(a){a('b',0x6d5236,0,.2,0,.94,.4,.94);a('b',0x59636b,0,.42,0,.8,.06,.8);for(const x of[-.2,.2])a('b',0x8a6239,x,.65,0,.1,.5,.3)}};
+/* the part of each that moves: its shape, then where it sits */
+const MTOP={windmill:[[...[0,1,2,3].flatMap(i=>{const a=i*1.5708,c=Math.cos(a),s=Math.sin(a);return[['b',0x6b4a2f,c*.55,s*.55,0,1.1,.07,.05,0,0,a],['b',0xf3ead6,c*.65-s*.13,s*.65+c*.13,.02,.8,.26,.03,0,0,a]]}),['b',0x59636b,0,0,.03,.18,.18,.1]],0,1.85,.45],
+ feller:[[['b',0x59636b,0,0,.28,.1,.08,.6],['b',0xb7bcc0,0,0,.62,.4,.04,.4],['b',0xb7bcc0,0,0,.62,.4,.035,.4,0,.785]],0,.95,0],breaker:[[['b',0x59636b,0,0,0,.34,.34,.34],['b',0x8a6239,0,.32,0,.1,.4,.1]],0,.75,0],
+ sawmill:[[['b',0xb7bcc0,0,0,0,.56,.56,.04],['b',0x8f979c,0,0,0,.56,.56,.035,0,0,.785]],0,.5,.05],toolmaker:[[['b',0xc9ced2,0,0,0,.34,.1,.34],['b',0xc9ced2,0,0,0,.34,.1,.34,0,.785],['b',0x30363a,0,.02,0,.12,.12,.12]],.18,.74,.05],
+ reaper:[[0,1,2,3,4].map(i=>['b',0xc9ced2,0,Math.sin(i*1.257)*.24,Math.cos(i*1.257)*.24,.8,.05,.05]),0,.45,.5],thrower:[[['b',0x7a5431,0,0,.15,.12,.12,.9],['b',0x59636b,0,.06,-.24,.3,.14,.24],['d',0x8d8e88,0,.12,-.24,.13]],0,.85,0]};
+function turnTop(b,dt){const t=b.top;if(b.t=='thrower'){if(b.aim!=null)t.rotation.y=b.aim;t.rotation.x=b.kick>0?.9:-.25;if(b.kick>0)b.kick-=dt;return}if(!b.on)return;b.tw=(b.tw||0)+dt;const w=b.tw;if(b.t=='windmill')t.rotation.z=w*1.6;else if(b.t=='feller')t.rotation.y=Math.sin(w*.9)*2.5;else if(b.t=='breaker')t.position.y=.62+Math.abs(Math.sin(w*2.6))*.42;else if(b.t=='sawmill')t.rotation.z=w*9;else if(b.t=='toolmaker')t.rotation.y=w*2;else if(b.t=='reaper')t.rotation.x=w*4}
+/* every belt is one draw call, and everything riding on them another. shortcut: up to 4000 of each on screen, plenty until someone builds more than that in one view */
+const ITEM={wood:[0x7a5431,.2,.18,.42],stone:[0x9a9b95,.26,.22,.26],ore:[0xc96f3a,.24,.22,.24],iron:[0xc9ced2,.18,.14,.36],food:[0xe9b53c,.24,.2,.24],plank:[0xd9a86a,.22,.07,.46],gear:[0xe0b83c,.3,.1,.3],scrap:[0x7d8a94,.24,.16,.28],fuel:[0xc0392b,.2,.3,.2]};for(const k in ITEM)ITEM[k][0]=lin(ITEM[k][0]);
+let beltM=null,itemM=null,beltAt='';
+function drawBelts(){if(!solo()){if(beltM)beltM.count=itemM.count=0;beltAt='';return}
+ if(!beltM){const im=(g,m)=>{const q=new THREE.InstancedMesh(g,m,4000);q.frustumCulled=false;q.receiveShadow=true;/* before count goes to 0, as that's how three.js sizes the list */if(m.vertexColors!==true)q.setColorAt(0,TINT);q.count=0;S.add(q);return q};beltM=im(bake('beltG',[['b',0x4a4038,0,.05,0,.72,.08,1],['b',0x8a6239,-.4,.08,0,.1,.16,1],['b',0x8a6239,.4,.08,0,.1,.16,1],['b',0xc9b27a,-.12,.095,.02,.34,.02,.09,0,-.7],['b',0xc9b27a,.12,.095,.02,.34,.02,.09,0,.7]]),new THREE.MeshLambertMaterial({vertexColors:true}));itemM=im(uBox,new THREE.MeshLambertMaterial())}
+ const r=VIEW1(),k=[beltV,cx.x>>2,cx.z>>2,r].join(),l=blds.filter(b=>b.t=='belt'&&Math.abs(b.x-cx.x)<r+4&&Math.abs(b.z-cx.z)<r+4);M4.scale.set(1,1,1);
+ if(k!=beltAt){beltAt=k;let n=0;for(const b of l){if(n>3999)break;M4.position.set(b.x+.5,0,b.z+.5);M4.rotation.set(0,Math.atan2(...D4[b.dir]),0);M4.updateMatrix();beltM.setMatrixAt(n++,M4.matrix)}beltM.count=n;beltM.instanceMatrix.needsUpdate=true}
+ let n=0;for(const b of l){const t=b.it&&ITEM[b.it];if(!t||n>3999)continue;const p=(b.p||0)-.5,f=D4[p<0&&b.from!=null?b.from:b.dir];M4.position.set(b.x+.5+f[0]*p,.1+t[2]/2,b.z+.5+f[1]*p);M4.rotation.set(0,Math.atan2(f[0],f[1]),0);M4.scale.set(t[1],t[2],t[3]);M4.updateMatrix();itemM.setMatrixAt(n,M4.matrix);itemM.setColorAt(n++,t[0])}
+ itemM.count=n;itemM.instanceMatrix.needsUpdate=true;if(itemM.instanceColor)itemM.instanceColor.needsUpdate=true;M4.scale.set(1,1,1)}
