@@ -3,7 +3,7 @@ name: Android app
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, claude/font-check]
     paths: [index.html, app/**, .github/workflows/android.yml]
 permissions:
   contents: read
