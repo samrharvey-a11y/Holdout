@@ -24,4 +24,6 @@ const at0=await c.evaluate(()=>{const x=P.x;inp.x=-1;dodge();inp.x=0;return x});
 assert.equal(await a.evaluate(()=>{const n=blds.length;CMD.build('shelter',C+5,C+8);CMD.belt('x',1,2,3,4);CMD.belt(1e9,1,2,3,4);CMD.craft('constructor','stick','');CMD.learn('thrower');return blds.length-n}),0);
 // how much is sent each second with a busy factory
 const kb=await a.evaluate(async()=>{for(let z=0;z<10;z++)for(let x=0;x<20;x++)if(!G[idx(C+10+x,C-12+z)]){const n=nat[idx(C+10+x,C-12+z)];if(n)rmNat(n);const b=addB('belt',C+10+x,C-12+z);b.it='wood';if(x==19)b.dir=2}let n=0;const l=net.links[0]||[...net.links.values()][0],c=l.c||l.conn||l,s=c.send;c.send=function(m){n+=(m.length||m.byteLength||0);return s.apply(this,arguments)};await new Promise(r=>setTimeout(r,4000));return n/4096});console.log('sends',kb.toFixed(0),'KB a second with',await a.evaluate(()=>blds.length),'buildings');
+// a friend sees what's in a cage, and the person a dart brings back
+await a.evaluate(()=>{const q=addB('cage',C+10,C+8);q.held=3;cured(addZ('walk',C+9,C+11,{goal:'guard',hx:C+9,hz:C+11}))});await until(c,()=>FREED.length==1&&blds.some(b=>b.t=='cage'&&b.held>0)&&gs.w.cured==1);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close();srv.close?.()}process.exit(0)})().catch(e=>{console.error(String(e.stack).slice(0,900));process.exit(1)})

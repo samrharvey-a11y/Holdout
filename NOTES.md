@@ -116,14 +116,15 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Fighting numbers are in `FT` in `4strike.js`, and are the same in every mode. A zombie's `tell` is 1 rearing back, 2 about to slam, 3 stunned. The time it spends rearing back comes off its next wait, so survivors take the same damage as before, and `hurt` makes hits on players count for more, because players can dodge. A full swing does about as much to one enemy as the small hits you give up, whatever the weapon, so it pays off on groups and armour. Keep the stun shorter than a full swing takes, or a crowd never gets to hit back.
 - `fightOn` (enemies within 9 squares) turns taps into fighting: hold still to charge, double tap to dodge, and no build ring from open ground. There are no fight buttons on purpose, because they crowded a phone. A skilled fighter with no base should hold about day 5, struggle at day 10 and lose from day 16. If that stops being true, fighting has started to replace building.
 - Quick builds are `opts.qc` (ordinary game) and `opts.qs` (solo), six each, with '' for empty. `slotIn()` fills them. Tapping the ground opens them as a ring; the Build button opens the tray on a phone.
-- `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land.
+- `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land. The snow is the far part of the hills, so it only recolours what an old world had there.
+- Samples in the frozen labs never grow back, so cages are the only steady supply. Serum costs food on purpose: feed yourself or make medicine.
 - `node fighttest.js` checks swinging and dodging.
-- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, and `node electrictest.js` its city, electric age, late hordes and quick builds. `npm i peer`, then `node sololink.js` checks a friend joining one.
+- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and quick builds, and `node labtest.js` its snow, cold, lab age and cures. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
 
-- The solo world is an early version: four of the planned lands and four of the planned ages. Lab and the cure machine are only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: five lands and five of the six planned ages. The cure machine is only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 easily and day 48 with heavy losses, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
@@ -141,6 +142,6 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- The rest of the solo world: herbs in the marsh, labs in the dead city, snow (rare ore, giants) and coast, then the lab age, and the cure machine, which has to be fed for about five nights while everything attacks.
+- The rest of the solo world: the coast, herbs in the marsh, and the cure machine, which has to be fed for about five nights while everything attacks.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

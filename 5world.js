@@ -16,9 +16,10 @@ function ringSolo(b){const l=[],about={a:'about',i:'info',l:'About'},hp=stat('hp
  if(!['bench','store','pylon','solar'].includes(b.t)&&MACH[b.t])l.unshift({a:'off',i:b.off?'speed':'rest',l:b.off?'Turn on':'Turn off',on:!!b.off});
  if(m.near||b.t=='reaper')s+=stat(b.t=='reaper'?'farm':m.near[0],b.nn||0,'In reach');
  for(const k in m.i||m.burn||{})s+=stat(k,(b.inq[k]||0)+(m.o?'/'+m.i[k]:''),'Loaded');for(const k in b.out||{})if(b.out[k])s+=`<span title="Made">&rarr;${ic(k)}${b.out[k]}</span>`;
- if(m.i||m.p||m.burn)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range||m.mend?'<em>Ready</em>':rateOf(b)?`<em>${perS(rateOf(b))} ${m.near&&m.near.length>1?'':m.near?m.near[0]:m.o[0]} a second</em>`:'<em>Working</em>';
+ if(b.held)s+=stat('walk',b.held,'Samples left in this one');
+ if(m.i||m.p||m.burn||m.hold)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range||m.mend?'<em>Ready</em>':rateOf(b)?`<em>${perS(rateOf(b))} ${m.near&&m.near.length>1?'':m.near?m.near[0]:m.o[0]} a second</em>`:'<em>Working</em>';
  l.push(about);rm();return{n:D.n,h:b.hp/maxHp(b),s,l}}
-const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]&&MACH[t].mend||MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:0):0;
+const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]&&(MACH[t].mend||MACH[t].grab)||MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:0):0;
 /* screens of the ordinary game that mean something else here */
 const SWAP={dusk:'danger',tech:'ages',people:'you',squads:'you',trek:'danger'};
 Object.assign(TOPIC,{danger:'noise',ages:'tech',craft:'weapon'});
@@ -30,12 +31,12 @@ Object.assign(VIEWS,{
  craft(){const w=wepOf(P),v=view.w||(view.w={h:w.h,l:w.l,x:w.x}),q=wepStat(v),o=wepStat(w),c=partCost(v,w.own),same=['h','l','x'].every(k=>v[k]==w[k]),no=same?'In your hand':!atBench()?'Stand by a workbench':can(c)?'':'Not enough yet',
    bar1=(i,n,x,y,m)=>`<div class="wb" title="${n}">${ic(i)}<span>${n}</span><i style="--w:${clamp(x/m*100,4,100)}%;--o:${clamp(y/m*100,4,100)}%"></i><b class="${x>y+.01?'up':x<y-.01?'no':''}">${n=='Damage'?Math.round(x):x.toFixed(1)}</b></div>`,
    row=(s,n)=>`<h3>${n}</h3><div class="parts">${Object.keys(PART[s]).map(k=>{const p=PART[s][k],own=!k||w.own.includes(s+'.'+k);return`<button data-a="x:part:${s}:${k}" class="${v[s]==k?'on':''}" aria-pressed="${v[s]==k}">${k?wepPic(s=='h'&&k,s=='l'&&k,s=='x'&&k):'<span class="wp">-</span>'}<span>${p.n}</span><small>${own?k?'Yours':'':cs(p.c)}</small></button>`}).join('')}</div>`;
-  return['Your weapon',`<div class="wtop">${wepPic(v.h,v.l,v.x)}<b>${wepName(v)}</b><p>${[q.all?'Cuts through groups':'',q.burn?'Sets them alight':'',q.shove>.8?'Knocks them flying':'',q.chop>1?`Chops ${Math.round(q.chop*100-100)}% faster`:'',q.mine>1?`Mines ${Math.round(q.mine*100-100)}% faster`:''].filter(Boolean).join('. ')||'Better than nothing'}.</p></div>`+
+  return['Your weapon',`<div class="wtop">${wepPic(v.h,v.l,v.x)}<b>${wepName(v)}</b><p>${[q.all?'Cuts through groups':'',q.burn?'Sets them alight':'',q.shove>.8?'Knocks them flying':'',q.chop>1?`Chops ${Math.round(q.chop*100-100)}% faster`:'',q.pierce?'Goes through armour':'',q.leech?`Each kill heals you ${q.leech}`:'',q.mine>1?`Mines ${Math.round(q.mine*100-100)}% faster`:''].filter(Boolean).join('. ')||'Better than nothing'}.</p></div>`+
    bar1('dmg','Damage',q.d,o.d,80)+bar1('rate','Hits a second',1/q.cd,1/o.cd,4)+bar1('range','Reach',1.4+q.far,1.4+o.far,2.8)+row('h','Head')+row('l','Handle')+row('x','Extra')+
    `<div class="td" style="--b:var(--fire)">${ic('weapon')}<div><b>${wepName(v)}</b><p>${Object.keys(c).length?cs(c):same?'':'You already have these parts'}</p></div>${`<button data-a="x:forge" class="main" ${no?'disabled':''}>${no||'Make it'}</button>`}</div>`]},
  danger(){const w=gs.w,l={};for(const b of blds)if(b.on)l[b.t]=(l[b.t]||0)+(MACH[b.t].z||0);const top=Object.keys(l).filter(k=>l[k]).sort((a,b)=>l[b]-l[a]);
   return['Danger',`<div class="load noise"><i style="width:${w.h}%"></i><b>Noise ${w.h|0} of 100</b></div><p>Running machines make noise and smoke. When this fills up, zombies come for whatever is loudest, and it starts again.</p><div class="row">${btn('x:hush:1',ic('rest')+' Turn noisy machines off')}${btn('x:hush:0',ic('speed')+' Turn them back on')}</div>`+(top.length?`<div class="stat">${top.slice(0,4).map(k=>`<span>${ic(k)}<b>${l[k]}</b>${B[k].n}</span>`).join('')}</div>`:'')+
-   line('boss',`A horde comes <b>${hordeTxt()}</b>. About ${hordeN()} zombies${w.hz?', with something huge':''}.`,'','',hordeIn()<2)+line('walk','A few zombies come every night, and small groups come by day. You get a warning and a marker each time.')+line('bloat',nests()?`${nests()} nests are left out there. Clear them all and every attack is a third smaller.`:'Every nest is gone, so attacks are smaller.')+(hardS()>7?line('plate','Armoured zombies take 12 off every hit. Heavy weapons, cannons and lightning get through.'):'')+line('bag','Beat a horde and you keep what they were carrying.')+
+   line('boss',`A horde comes <b>${hordeTxt()}</b>. About ${hordeN()} zombies${w.hz?', with something huge':''}.`,'','',hordeIn()<2)+line('walk','A few zombies come every night, and small groups come by day. You get a warning and a marker each time.')+line('bloat',nests()?`${nests()} nests are left out there. Clear them all and every attack is a third smaller.`:'Every nest is gone, so attacks are smaller.')+(hardS()>7?line('plate','Armoured zombies take 12 off every hit. Heavy weapons, cannons and lightning get through.'):'')+line('bag','Beat a horde and you keep what they were carrying.')+(w.cured?line('serum',`${folkN(w.cured)} cured and sent home.`):'')+
    line(DIE[w.die][2],`<b>${DIE[w.die][0]}.</b> ${w.die=='few'?`${w.lives} left, and you're weaker with each one you lose.`:DIE[w.die][1]+'.'}`)]}});
 /* made and used a second, for the numbers under each resource */
 const perS=n=>n>=10?n.toFixed(0):n>=.95?n.toFixed(1):n.toFixed(2),flowOf=k=>solo()&&gs.w.fl&&gs.w.fl[k]||[0,0];
@@ -54,7 +55,7 @@ function wrongsS(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:$
  if(!cnt('bench')&&day>1)add(80,'bench','There\'s no workbench','Build one','x:build:bench');if(res.food<eat())add(75,'food',`Tomorrow needs ${eat()} food and you have ${res.food}`,'Build a farm','x:build:farm');
  const nw=blds.filter(b=>b.idle=='No power');if(nw.length)add(60,'windmill',`${plural(nw.length,'machine')} with no power`,...(has('steam')?['Build a boiler','x:build:boiler']:['Build a windmill','x:build:windmill']));
  const br=blds.filter(b=>!b.con&&b.t!='belt'&&b.hp<maxHp(b)*.6);if(br.length)add(50,'build',`${plural(br.length,'damaged building')}. Stand beside to repair`,'Show me',at(br[0]));
- const id=blds.find(b=>b.idle&&b.idle!='Off'&&b.idle!='No power'&&b.t!='bench');if(id)add(30,id.t,`${B[id.t].n}: ${id.idle[0].toLowerCase()+id.idle.slice(1)}`,'Show me',at(id));if(canLearn())add(25,'tech','You can learn something new','Learn','x:sheet:tech');
+ const id=blds.find(b=>b.idle&&b.idle!='Off'&&b.idle!='No power'&&b.t!='bench'&&b.t!='cage');if(id)add(30,id.t,`${B[id.t].n}: ${id.idle[0].toLowerCase()+id.idle.slice(1)}`,'Show me',at(id));if(canLearn())add(25,'tech','You can learn something new','Learn','x:sheet:tech');
  return l.sort((a,b)=>b.n-a.n)}
 const TUTS=[
  ['Gather',(finger?'Drag anywhere to walk.':'Hold the mouse button to walk, or use W, A, S and D.')+' Stand next to a tree or rock and you gather by yourself. Empty your bag at the fire.',()=>res.wood>=30||blds.some(b=>b.t=='bench')],
@@ -70,6 +71,9 @@ const TUTS=[
  ['The age of steam','Learn it, then build a boiler. It powers more machines than a windmill, and further away, but it has to be fed. Run a belt of wood to it.',()=>blds.some(b=>b.on&&b.t=='boiler')],
  ['Find the dead city','Follow the marker and strip copper from the wrecks. The armoured ones shrug off small hits, so bring a heavy weapon.',()=>res.copper>=8||has('electric')],
  ['The age of electricity','Learn it, then build a generator and feed it oil. Pylons carry its power as far as you like, so machines can go anywhere.',()=>blds.some(b=>b.on&&b.t=='dynamo')],
+ ['Find the snow','Follow the marker up past the hills. The labs there still have samples in the ice, and whoever guarded them. The cold hurts, so be quick or learn Heated coats first.',()=>res.sample>=8||has('lab')],
+ ['The age of the lab','Learn it, then build a laboratory. It turns samples and food into serum, so you and the lab eat from the same store.',()=>res.serum>0||blds.some(b=>b.on&&b.t=='lab')],
+ ['Catch one alive','Learn Cages and put one where zombies walk. Every one it grabs is worth 4 samples.',()=>blds.some(b=>b.held>0)],
  ['It\'s your world now','Machines make noise, and noise brings zombies. The round button on the right shows how loud you are, and when the next horde comes.',()=>false]];
 const tutL=()=>solo()?TUTS:TUT,tutK=()=>solo()?'tutS':'tut';
 /* choosing how you can lose, before a new world */

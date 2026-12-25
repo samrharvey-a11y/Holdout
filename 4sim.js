@@ -4,7 +4,7 @@ const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
 const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap);
 const hunger=p=>Math.max(1,1+JOBS[p.dj].e+JOBS[p.nj].e+(p.trait=='eater'?2:p.trait=='light'?-1:0)-(has('kitchen')?1:0));
 const eat=()=>solo()?SW.food*pls.length:((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
-const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
+const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0)+(o.sample||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
 const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
@@ -16,7 +16,7 @@ const fixCost=b=>{const c=madeOf(b),f=T.repair*(1-b.hp/maxHp(b)),r={};for(const 
 const price=k=>({[k]:Math.ceil(LOT[k]*(1+T.glut*(glut[k]||0)))}),swap=(a,b)=>({[b]:Math.floor(LOT[a]*VAL[a]*.8/VAL[b])});
 /* can this go here? returns '' if yes, or the reason */
 const quarryAt=(x,z)=>zones.find(q=>q.k=='quarry'&&hyp(q.x-x-.5,q.z-z-.5)<q.r+1);
-function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the map';const i=idx(x,z),D=B[t];if(G[i])return'Something is there';if(!seen[i])return'You haven\'t explored there';if(wat[i]==1)return'You can\'t build on water';if(nat[i])return'Clear that first';if(gs.rule=='nowall'&&(t=='wall'||t=='gate'))return'No walls today';if(t=='bore'&&!hillAt(x,z))return'Only in the hills';if(t=='mine'&&!quarryAt(x,z))return'Only on a quarry';
+function whyNot(t,x,z,plan){if(!inb(x,z)||x<1||z<1||x>N-2||z>N-2)return'Off the map';const i=idx(x,z),D=B[t];if(G[i])return'Something is there';if(!seen[i])return'You haven\'t explored there';if(wat[i]==1)return'You can\'t build on water';if(nat[i])return'Clear that first';if(gs.rule=='nowall'&&(t=='wall'||t=='gate'))return'No walls today';if(t=='bore'&&!hillAt(x,z)&&!hillAt(x,z,4))return'Only in the hills or the snow';if(t=='mine'&&!quarryAt(x,z))return'Only on a quarry';
  const wild=!solo()&&hyp(x+.5-C,z+.5-C)>CAMP[camp].r,d=wild?nearDepot(x,z):null;if(wild&&!plan){if(!D.wild)return'Too far out. Upgrade the campfire to spread further';if(D.wild==1&&!d)return'Out here, build within '+T.wildRange+' squares of a drop-off'}
  if(zones.some(q=>!q.dead&&(q.k=='nest'||q.k=='den')&&hyp(q.x-x-.5,q.z-z-.5)<2.2))return'Not on top of that';
  for(let a=-2;a<3;a++)for(let c=-2;c<3;c++){const b=inb(x+a,z+c)&&G[idx(x+a,z+c)];if(!b||b.t=='trap'||t=='trap')continue;const m=Math.max(Math.abs(a),Math.abs(c));const w=b.t=='wall'||b.t=='gate',me=t=='wall'||t=='gate';let need;if(b.hq)need=1;else if(w&&me)need=0;else if(me)need=B[b.t].wr!=null?B[b.t].wr:B[b.t].room;else if(w)need=D.wr!=null?D.wr:D.room;else need=Math.max(D.room,B[b.t].room);
@@ -132,7 +132,7 @@ function sweep(){for(let i=zs.length;i--;)if(zs[i].dead){S.remove(zs[i].g);zs.sp
 function hurtSite(q,d){if(q.dead)return;q.hp-=d;q.hit=.15;q.t=tt;if(q.hp<=0){q.dead=1;q.m.visible=false;for(const s of squads)if(s.q===q){s.o='patrol';s.q=null}blast(q.x,q.z,3,60,0);if(q.k=='nest'){res.scrap+=60;res.iron+=20;say('Nest destroyed. '+nests()+' left. You found 60 scrap and 20 iron.',8);if(!nests()&&!won&&['camp','horde','rival'].includes(gs.gm)){won=true;end(true)}}else{res.food+=15;say('Den cleared. No more wolves from here.',6)}snd('up')}}
 
 /* ================= you ================= */
-let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour]*(solo()?(gs.w.die=='few'?.7+.1*gs.w.lives:1)*Math.max(.4,1-.2*hungry):1);
+let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour]*(solo()?(gs.w.die=='few'?.7+.1*gs.w.lives:1)*Math.max(.4,1-.2*hungry)*(has('vaccine')?1.5:1):1);
 /* step off a stand on the side you're heading for, unless a wall is in the way */
 function hop(){const m=P.mount,l=hyp(inp.x,inp.z),x=m.x+.5+inp.x/l*.95,z=m.z+.5+inp.z/l*.95,X=x|0,Z=z|0;P.mount=null;if(!inb(X,Z)||shut(idx(X,Z)))return;const r=route(P.x|0,P.z|0,X,Z);if(r&&r.length<5){P.x=x;P.z=z}}
 /* the horde player floats over the map */
@@ -173,7 +173,7 @@ function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n,cap-sum
 function shaft(b,bag,dt){b.m2=(b.m2||0)+dt/2.4;if(b.m2<1)return;b.m2--;const n=has('deep')?2:1;bag.ore+=n;snd('mine');pop('+'+n+' ore',b.x+.5,b.z+.5,1);return true}
 /* what a hut is working on. A spare hut helps with the first */
 const rsAt=b=>rs[blds.filter(o=>o.t=='hut'&&ready(o)).indexOf(b)]||rs[0];
-function tend(b,dt){if(b.t=='pen'){if(b.give){gain('food',b.give,b.x+.5,b.z+.5);b.give=0;snd('tend')}b.care+=dt/6;return}const w=T.cropWork*(has('compost')?.85:1);b.gr=(b.gr||0)+dt/w*(winter()&&!has('green')?.5:1)*(wx=='rain'||wx=='storm'?1.35:wx=='dry'&&!has('irrigate')?.5:1);if(b.gr>=1){b.gr=0;gain('food',T.cropFood+(has('irrigate')?2:0),b.x+.5,b.z+.5);snd('tend');return true}}
+function tend(b,dt){if(b.t=='pen'){if(b.give){gain('food',b.give,b.x+.5,b.z+.5);b.give=0;snd('tend')}b.care+=dt/6;return}const w=T.cropWork*(has('compost')?.85:1);b.gr=(b.gr||0)+dt/w*(has('lamps')?1.6:winter()&&!has('green')?.5:1)*(wx=='rain'||wx=='storm'?1.35:wx=='dry'&&!has('irrigate')?.5:1);if(b.gr>=1){b.gr=0;gain('food',T.cropFood+(has('irrigate')?2:0),b.x+.5,b.z+.5);snd('tend');return true}}
 /* put dt seconds of work into an unfinished building */
 function raise(b,dt){const u=Math.min(b.con,dt);b.con-=u;b.hp=Math.min(maxHp(b),b.hp+maxHp(b)*.75*u/B[b.t].t);if(b.con<1e-6){b.con=0;snd('build');gridV++}}
 /* repairs use up what the building was made from. False if something has run out */

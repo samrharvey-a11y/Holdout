@@ -1,7 +1,7 @@
 /* ================= screens and prompts that go with the plan for tonight =================
    buttons here use data-a="x:what:details", and xDo() does them all */
 /* what to show, so day one isn't full of things you can't use yet */
-const known=k=>solo()&&'ore iron plank gear oil steel copper circuit'.includes(k)?res[k]>0||has({plank:'sawmill',gear:'toolmaker',oil:'steam',steel:'steelworks',copper:'electric',circuit:'assembler'}[k]||'kiln'):k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
+const known=k=>solo()&&'ore iron plank gear oil steel copper circuit sample serum'.includes(k)?res[k]>0||has({plank:'sawmill',gear:'toolmaker',oil:'steam',steel:'steelworks',copper:'electric',circuit:'assembler',sample:'lab',serum:'lab'}[k]||'kiln'):k=='wood'||k=='stone'||k=='food'||res[k]>0||(k=='scrap'?day>2:k=='fuel'?has('auto')||has('motor'):has('smelt'));
 const jobOn=j=>(!JOBS[j].need||has(JOBS[j].need))&&(j=='crafter'?blds.some(b=>b.t=='hut'||b.t=='smelter'):j=='transporter'?has('carts')||cnt('shed')>0:j=='medic'?has('clinic')||ppl.length>4:true);
 /* machines belong in the solo world, and most camp buildings don't */
 const fitsMode=t=>solo()?!!B[t].solo||BUILD_S.includes(t):!B[t].solo;

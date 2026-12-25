@@ -55,3 +55,5 @@ Every sound here is CC0 (free to use, no credit needed), taken from the npm pack
 | zap1.mp3 | opengameart/electric-1.mp3 | an author on OpenGameArt |
 | swing1.mp3 | opengameart/whoosh-1.mp3 | an author on OpenGameArt |
 | swing2.mp3 | opengameart/whoosh-2.mp3 | an author on OpenGameArt |
+| cage1.mp3 | opengameart/clang-1.mp3 | an author on OpenGameArt |
+| cure1.mp3 | opengameart/chime-1.mp3 | an author on OpenGameArt |

@@ -23,7 +23,7 @@ assert.deepEqual(await ev(()=>{for(const b of[...blds])rmB(b);const b=mk1('boile
 // loading one by hand, and the whole steel line: ore from the hills to steel in the store
 await yard();assert(await ev(()=>{const b=mk1('boiler',5,5);P.x=C+5.5;P.z=C+6.7;go(4);return b.inq.wood==10&&!b.inq.oil}));
 await yard();r=await ev(()=>{for(let x=0;x<16;x++)for(let z=0;z<16;z++)if(x<4)hillA[idx(C+x,C+z+4)]=1;const no=whyNot('bore',C+8,C+8);const bo=mk1('boiler',5,12);bo.inq={wood:0,oil:8};mk1('bore',2,8);for(const x of[3,4])mk1('belt',x,8,0);const f=mk1('furnace',5,8);f.inq.wood=10;for(const x of[6,7])mk1('belt',x,8,0);const s=mk1('steelworks',8,8);s.inq.oil=9;for(const x of[9,10])mk1('belt',x,8,0);mk1('store',11,8);const a=res.steel;go(45);return{no,made:res.steel-a,ok:whyNot('bore',C+2,C+10)}});
-assert.equal(r.no,'Only in the hills');assert.equal(r.ok,'');assert(r.made>=3&&r.made<=5,'steel '+r.made);
+assert.equal(r.no,'Only in the hills or the snow');assert.equal(r.ok,'');assert(r.made>=3&&r.made<=5,'steel '+r.made);
 // two lines cross without mixing, made by tapping the belt in the way
 await yard();r=await ev(()=>{tech.add('cross');for(let x=4;x<9;x++)mk1('belt',x,6,0);mk1('store',9,6);for(const z of[4,5,7,8])mk1('belt',6,z,1);const f=mk1('furnace',6,9),b=G[idx(C+6,C+6)],p=res.plank;ringDo(b,'xing');const c=G[idx(C+6,C+6)];const paid=p-res.plank;go(3);const w=[res.stone,res.ore];let n=0;for(let i=0;i<300;i++){const a=G[idx(C+4,C+6)],d=G[idx(C+6,C+4)];if(n<6&&!a.it&&!d.it){a.it='stone';a.p=0;d.it='ore';d.p=0;n++}step(.05)}go(5);return[c.t,paid,n,res.stone-w[0],res.ore-w[1],f.inq.ore]});
 assert.deepEqual(r,['cross',4,6,6,0,6]);
