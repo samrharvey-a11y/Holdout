@@ -4,7 +4,7 @@ const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
 const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(has('bunks')?3:2),room=()=>Math.min(beds(),CAMP[camp].cap);
 const hunger=p=>Math.max(1,1+JOBS[p.dj].e+JOBS[p.nj].e+(p.trait=='eater'?2:p.trait=='light'?-1:0)-(has('kitchen')?1:0));
 const eat=()=>solo()?SW.food*pls.length:((has('kitchen')?1:2)+ppl.reduce((s,p)=>s+hunger(p),0))*(gs.rule=='hungry'?2:1);
-const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
+const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)|0;
 const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
@@ -113,7 +113,7 @@ function dusk(){save();clearEvent();if(quest&&quest.k=='rescue')questFail();for(
  snd('dusk');for(const p of ppl)look(p);say((lastNight()?'The last night. Hold on until dawn. ':'Night '+day+'. ')+(toSpawn.length?'They\'re coming from the '+from.join(', ')+'.':'Not a sound out there.')+bs.map(k=>` A ${ZK[k].n} is with them. ${ZK[k].b}.`).join('')+(wd.length?' Raiders are heading for your buildings in the wild.':''),7)}
 /* a second boss joins in after day 20 */
 const bosses=d=>d%5?gs.rule=='boss'?[BOSS[d%4]]:[]:d>20?[BOSS[(d/5-1)%4],BOSS[(d/5)%4]]:[BOSS[d/5-1]];
-function addZ(k,x,z,o){const q=ZK[k],D=DIFF[lev],own=solo(),hp=T.zHp(hard1())*q.h*D.hp*(own?SW.hp:1)*(q.b?D.b*(gs.rule=='boss'?.4:1):1);zs.push(Object.assign(zombieMesh(k,x,z,o&&o.col),{k,x,z,hp,sp:q.sp*rnd(.92,1.08),dmg:q.d*(1+hard1()*.015)*D.d*(own?SW.dmg:1),cd:0,ph:rnd(0,6),goal:'fire'},o));const w=zs[zs.length-1];w.max=hp;return w}
+function addZ(k,x,z,o){const q=ZK[k],D=DIFF[lev],own=solo(),hp=T.zHp(hard1())*q.h*D.hp*(own?SW.hp*(1+SW.tough*Math.max(0,hardS()-SW.late)):1)*(q.b?D.b*(gs.rule=='boss'?.4:1):1);zs.push(Object.assign(zombieMesh(k,x,z,o&&o.col),{k,x,z,hp,sp:q.sp*rnd(.92,1.08),dmg:q.d*(1+hard1()*.015)*D.d*(own?SW.dmg:1),cd:0,ph:rnd(0,6),goal:'fire'},o));const w=zs[zs.length-1];w.max=hp;return w}
 /* k can carry more: 'back:3' is the fourth person you lost, and 'walk:north' comes from the north */
 function spawn(k,gap=15){const[t,w]=k.split(':'),s=SIDES.includes(w)?w:pickR(sides),a={north:-1.57,south:1.57,west:3.14,east:0}[s]+rnd(-.45,.45),r=Math.max(CAMP[camp].r+gap,land=='island'&&gap>9?28:0),[x,z]=dry(clamp(C+Math.cos(a)*r,1,N-2),clamp(C+Math.sin(a)*r,1,N-2));k=t;if(k=='back')return riseZ(x,z,w);return addZ(k,x,z,{goal:k=='grub'?'farm':'fire',soft:k!='grub'&&!ZK[k].b&&Math.random()<.5})}
 function end(w,h,x){over=true;if(!w)toFar({f:'fell'});const dl=gs.gm=='daily';$('again').sure=0;$('again').textContent='Start from day 1';$('eh').textContent=h||(w?'The nests are gone':'The fire went out');$('et').textContent=x||(w?`You cleared the wild on day ${day}, with ${ppl.length} survivor${ppl.length==1?'':'s'} and ${kills} kills. There are still zombies out there, so you can carry on for as long as you last.`:`You lasted until night ${day}, with ${ppl.length} survivor${ppl.length==1?'':'s'} and ${kills} kills.${gs.dead.length?' You remember '+gs.dead.map(d=>d.n).slice(-10).join(', ')+'.':''}`);if(dl){$('et').textContent+=dailyText(w);forget('daily')}$('share').style.display=dl?'':'none';$('share').textContent='Copy my score';$('share').txt=dl?shareText(w):'';$('endless').style.display=w&&!dl&&gs.gm!='trek'&&gs.gm!='story'?'':'none';$('next').style.display=w&&gs.gm=='story'&&!gs.fin?'':'none';$('pEnd').classList.toggle('go',w&&gs.gm=='story'&&!gs.fin);$('next').textContent=gs.m==CH.length-1?'Choose who gets on':'Choose who carries on';$('redo').style.display=gs.gm=='story'&&!w?'':'none';$('retry').style.display=w||dl?'none':'';open_('pEnd')}
@@ -121,7 +121,8 @@ function end(w,h,x){over=true;if(!w)toFar({f:'fell'});const dl=gs.gm=='daily';$(
 /* ================= damage ================= */
 function puff(x,z,r){relay('puff',x,z,r);const o=new THREE.Mesh(PRIM.d,bm(0xffb35c,.99));o.position.set(x,.4,z);S.add(o);boom.push({o,l:.3,r})}
 function blast(x,z,r,dz,db){snd('boom');puff(x,z,r);for(const q of zs)if(!q.dead&&hyp(q.x-x,q.z-z)<r)hurtZ(q,dz);if(db)for(const b of [...blds])if(hyp(b.x+.5-x,b.z+.5-z)<r)hurtB(b,db)}
-function hurtZ(z,d,by){if(z.dead)return;z.hp-=d;z.hit=.12;z.mad=6;if(z.hp<=0){z.dead=1;kills++;if(by)by.nk=(by.nk||0)+1;if(z.who!=null)rest1(z);const g=ZK[z.k].g;if(g)gain('scrap',g,z.x,z.z);if(z.k=='wolf')gain('food',2,z.x,z.z);if(z.k=='bloat')blast(z.x,z.z,1.9,30,35)}}
+/* armour takes 12 off every hit, so big hits matter. through = it goes straight past */
+function hurtZ(z,d,by,through){if(z.dead)return;if(z.k=='plate'&&!through)d=Math.max(2,d-12);z.hp-=d;z.hit=.12;z.mad=6;if(z.hp<=0){z.dead=1;kills++;if(by)by.nk=(by.nk||0)+1;if(z.who!=null)rest1(z);const g=ZK[z.k].g;if(g)gain('scrap',g,z.x,z.z);if(z.k=='wolf')gain('food',2,z.x,z.z);if(z.k=='bloat')blast(z.x,z.z,1.9,30,35)}}
 function hurtB(b,d){if(b.gone||god&&b.hq)return;if(b.con>0)d*=T.frail;b.hp-=d;if(!b.hq)b.hurt=(b.hurt||0)+d/maxHp(b);b.shake=.15;b.hurtT=tt;snd('wall');if(b.hp>0)return;if(b.hq){b.hp=0;return solo()?fireOut():end(false)}if(b.t=='span'){rmB(b);return chapterLost('The bridge is lost','The tower came down on night '+day+', and the crossing went with it.')}
  if(b.t=='depot'){if(isWild(b)){const s=emptyBag();let lost=0;for(const k in s){s[k]=b.store[k]*.35|0;lost+=b.store[k]-s[k]}rmB(b);if(sum(s))addPile(b.x+.5,b.z+.5,s);say('A wild drop-off was destroyed'+(lost?', and '+Math.round(lost)+' resources with it.':'.'),6)}else{let lost=0;for(const k of['wood','stone','ore','fuel']){const l=res[k]*.12|0;res[k]-=l;lost+=l}rmB(b);say('A drop-off in camp was destroyed. You lost '+lost+' resources.',6)}snd('bad');return}
  if(solo())return rmB(b);ruins.push({t:b.t,x:b.x,z:b.z,w:b.w,tr:b.tr,lv:b.lv});rmB(b)}
@@ -135,7 +136,7 @@ let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour]*(solo()?(gs.w.die=='few'?
 /* step off a stand on the side you're heading for, unless a wall is in the way */
 function hop(){const m=P.mount,l=hyp(inp.x,inp.z),x=m.x+.5+inp.x/l*.95,z=m.z+.5+inp.z/l*.95,X=x|0,Z=z|0;P.mount=null;if(!inb(X,Z)||shut(idx(X,Z)))return;const r=route(P.x|0,P.z|0,X,Z);if(r&&r.length<5){P.x=x;P.z=z}}
 /* the horde player floats over the map */
-function walk(dt){if(P.horde){P.x=clamp(P.x+inp.x*14*dt,1,N-1);P.z=clamp(P.z+inp.z*14*dt,1,N-1);return}const l=hyp(inp.x,inp.z);if(l>.12){if(P.mount)hop();const k=Math.min(1,l)/l*GEAR.boots.v[gear.boots]*dt*(hungry?.85:1);P.x+=inp.x*k;P.z+=inp.z*k;P.ry=Math.atan2(inp.x,inp.z);P.mv=1}solid(P,.3,1)}
+function walk(dt){if(P.horde){P.x=clamp(P.x+inp.x*14*dt,1,N-1);P.z=clamp(P.z+inp.z*14*dt,1,N-1);return}const l=hyp(inp.x,inp.z);if(l>.12){if(P.mount)hop();const k=Math.min(1,l)/l*GEAR.boots.v[gear.boots]*dt*(hungry?.85:1);P.x+=inp.x*k;P.z+=inp.z*k;P.ry=Math.atan2(inp.x,inp.z);P.mv=1;/* walk the way a belt runs and it carries you along */const b=solo()&&!P.mount&&G[idx(P.x|0,P.z|0)];if(b&&b.t=='belt'&&!b.con){const f=D4[b.dir];if((inp.x*f[0]+inp.z*f[1])/l>.6){P.x+=f[0]*beltSp()*dt;P.z+=f[1]*beltSp()*dt}}}solid(P,.3,1)}
 /* what your hits do, and the role you've picked */
 const pDmg=k=>solo()&&k=='weapon'?wepStat(wepOf(P)).d*(P.role=='fighter'?1.25:1):GEAR[k].v[gear[k]]*(P.role=='fighter'?1.25:1);
 function setRole(k){if(!Object.hasOwn(ROLE,k)||P.role==k||P.role&&P.roleDay==day)return false;P.role=k;P.roleDay=day;snd('up');return true}
@@ -299,7 +300,7 @@ function stepZ(dt){const vict=[...bodies(),...ppl].filter(p=>!(p.out>0)&&!p.up&&
 
 /* ================= buildings ================= */
 const mA=new THREE.MeshBasicMaterial({color:0xf3e3b0}),shotM=new THREE.MeshBasicMaterial({color:0xffe08a}),spitM=new THREE.MeshBasicMaterial({color:0xc97fd0}),shellM=new THREE.MeshBasicMaterial({color:0x2b2b2b}),waterS=new THREE.MeshBasicMaterial({color:0x7fc4dd});
-const MATS=[mA,shotM,spitM,shellM,waterS];
+const zapM=new THREE.MeshBasicMaterial({color:0x8fe8ff}),MATS=[mA,shotM,spitM,shellM,waterS,zapM];
 function fire(x,y,z,aim,l,mt,arc,fn,len){relay('shot',x,y,z,...aim(),l,MATS.indexOf(mt),arc||0,len||0);const o=new THREE.Mesh(uBox,mt);if(arc)o.scale.setScalar(.28);else o.scale.set(.06,.06,len||.4);o.position.set(x,y,z);S.add(o);shots.push({o,aim,l,L:l,arc,y,fn})}
 const wOf=b=>b.t=='mortar'?{n:'Mortar',dmg:45,rate:3.1,range:14,splash:2}:W[b.w];
 const gDmg=b=>wOf(b).dmg*(1+.2*(b.tr.dmg||0))*(has('barb')?1.25:1),gRate=b=>wOf(b).rate/(1+.15*(b.tr.rate||0))/(has('quick')?1.25:1),gRange=b=>wOf(b).range*(1+.08*(b.tr.range||0))*(has('flood')?night?1.2:1:wx=='fog'?.75:wx=='storm'?.85:1);

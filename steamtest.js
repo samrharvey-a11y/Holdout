@@ -13,7 +13,7 @@ assert(await ev(()=>{const n=zones.length,w=wat.join('');save();reset(getSave('s
 const yard=()=>ev(()=>{zs.forEach(z=>S.remove(z.g));zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<18)rmNat(n);for(const b of[...blds])rmB(b);reveal(C,C,20);Object.assign(res,{wood:900,stone:900,food:200,scrap:200,ore:200,iron:200,fuel:50,plank:200,gear:150,oil:200,steel:200});tech.clear();for(const k of['belts','wind'])tech.add(k);gs.w.rt=1e9;gs.w.hn=99;gs.w.h=0;day=2;night=false;time=5;P.x=C-8;P.z=C-8;P.cd=0;P.out=0;P.hp=100;
  window.go=s=>{for(let i=0;i<s*20;i++)step(.05)};window.mk1=(t,x,z,d)=>{const q=addB(t,C+x,C+z);if(d!=null)q.dir=d;return q}});
 // learning it
-await yard();assert.deepEqual(await ev(()=>{mk1('bench',0,5);const a=learnS('steelworks'),o=res.oil;return[a,age(),learnS('steam'),age(),o-res.oil,learnS('steelworks'),lessons().length]}),[false,1,true,2,10,true,21]);
+await yard();assert.deepEqual(await ev(()=>{mk1('bench',0,5);const a=learnS('steelworks'),o=res.oil;return[a,age(),learnS('steam'),age(),o-res.oil,learnS('steelworks'),lessons().length]}),[false,1,true,2,10,true,22]);
 // oil comes out of tar by hand, and by pump
 await yard();assert(await ev(()=>{const o=res.oil;addNat(C+5,C+5,'oil',20,1);P.x=C+5.5;P.z=C+6.6;go(5);const got=P.bag.oil;P.x=C+.5;P.z=C+2;go(2);return got>3&&res.oil>=o+got}));
 // a boiler burns only while it's needed, powers more and further than wind, and stops without fuel

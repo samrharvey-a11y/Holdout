@@ -8,7 +8,7 @@ let lev=1,land='forest',wat=new Uint8Array(N*N),nwx='clear',chill=0,quest=null,q
 /* choices kept on this device: difficulty and map for the next camp, and how far through the tutorial you are */
 /* gs = the kind of game being played, see 4story.js */
 let gs=null;
-const opts={diff:1,land:'forest',tips:true,tut:0,tutS:0,seenS:0,die:'bed',sbest:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null,rec:['wall','turret','farm','shelter'],/* phones start without it, to save their battery, and so do computers with no graphics card */px:false,hq:matchMedia('(pointer:fine)').matches&&realGPU()};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.tutS=o.tutS|0;opts.seenS=o.seenS|0;opts.sbest=o.sbest|0;if(Object.hasOwn(DIE,o.die))opts.die=o.die;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(typeof o.hq=='boolean')opts.hq=o.hq;opts.px=o.px===true;if(['camp','solo','story','trek','rival','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;if(Array.isArray(o.rec)&&o.rec.length==4&&o.rec.every(t=>Object.hasOwn(B,t)))opts.rec=o.rec;for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
+const opts={diff:1,land:'forest',tips:true,tut:0,tutS:0,seenS:0,die:'bed',sbest:0,hc:false,sfx:.7,bg:.4,gm:'camp',len:2,pop:true,best:null,/* your quick builds, for the ordinary game and for solo. An empty one is '' */qc:['wall','gate','turret','farm','shelter',''],qs:['bench','wall','farm','store','belt','windmill'],/* phones start without it, to save their battery, and so do computers with no graphics card */px:false,hq:matchMedia('(pointer:fine)').matches&&realGPU()};try{const o=JSON.parse(localStorage.getItem('holdout-opts'));if(o){if(DIFF[o.diff])opts.diff=o.diff;if(Object.hasOwn(LAND,o.land))opts.land=o.land;opts.tips=o.tips!==false;opts.tut=o.tut|0;opts.tutS=o.tutS|0;opts.seenS=o.seenS|0;opts.sbest=o.sbest|0;if(Object.hasOwn(DIE,o.die))opts.die=o.die;opts.hc=!!o.hc;opts.pop=o.pop!==false;if(typeof o.hq=='boolean')opts.hq=o.hq;opts.px=o.px===true;if(['camp','solo','story','trek','rival','horde','daily'].includes(o.gm))opts.gm=o.gm;if([0,1,2].includes(o.len))opts.len=o.len;opts.best=o.best||null;for(const k of['qc','qs'])if(Array.isArray(o[k])&&o[k].length==6&&o[k].every(t=>t===''||Object.hasOwn(B,t)))opts[k]=o[k];for(const k of['sfx','bg'])if(o[k]>=0&&o[k]<=1)opts[k]=o[k]}}catch(e){}
 const keep=()=>{try{localStorage.setItem('holdout-opts',JSON.stringify(opts))}catch(e){}};
 /* hc = hardcore. use = what came in and went out, [today, yesterday], each {wood:[in,out]}. had = the stock last time we looked */
 let hc=false,use=[{},{}],had=null;
@@ -23,7 +23,7 @@ const has=k=>!!tech&&tech.has(k),season=()=>gs&&gs.rule=='winter'?3:((day-1)/T.s
 const isWild=b=>!solo()&&(b.t=='span'||hyp(b.x+.5-C,b.z+.5-C)>CAMP[camp].r);
 const blk=(x,z)=>{const b=G[idx(x,z)];return b&&(b.hq||solidT(b.t))?b:null};
 /* nothing walks through water or old walls */
-const hard=i=>wat[i]==1||!!nat[i]&&nat[i].k=='ruin',yld=n=>n.k=='ruin'?'stone':n.k;
+const hard=i=>wat[i]==1||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='tower'),yld=n=>n.k=='ruin'||n.k=='tower'?'stone':n.k;
 /* the nearest square to x,z that you can stand on */
 function dry(x,z){for(let r=0;r<16;r+=.7)for(let a=0;a<6.28;a+=r?.5:7){const X=clamp(x+Math.cos(a)*r,1,N-2),Z=clamp(z+Math.sin(a)*r,1,N-2),i=idx(X|0,Z|0);if(!hard(i)&&(flow[i]<1e8||N>80))return[X,Z]}return[x,z]}
 const cen=o=>o.hq?{x:C,z:C}:{x:o.x+.5,z:o.z+.5};
@@ -102,7 +102,7 @@ function blank(gm=opts.gm){natKey='';
 function reset(sv){blank(sv?(sv.gs||{}).gm||'camp':opts.gm);
  if(sv){load(sv);if(solo())newer()}else fixed('map',solo()?genSolo:genWorld);paintLand();waterMesh(wat);campMesh();calcFlow();seenDirty=1;richMap();say('');if(!sv){headStart();fixed('event',()=>newEvent())}for(const l of net.links)seat(l)}
 /* the riches in a quarry, wreck yard or grove */
-function seams(q){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood'],tar:['oil','oil','oil','oil','oil']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)])addNat(x,z,k,0,1)})}
+function seams(q){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood'],tar:['oil','oil','oil','oil','oil'],city:['copper','copper','copper','copper','copper']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)])addNat(x,z,k,0,1)})}
 function genWorld(){const a0=rnd(0,6.28),L=[['quarry',25],['den',25],['nest',35],['wreck',27],['grove',25],['nest',35],['quarry',33],['den',28],['wreck',33],['nest',35]];
  if(land=='town')L[4][0]=L[9][0]='wreck',L.push(['nest',36]);
  if(gs.gm=='rival')L[4]=['rival',29];L.forEach(([k,d],i)=>{if(land=='island')d=Math.max(d,30);const a=a0+i*6.283/L.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:k=='rival'?5:4.6,hp:k=='nest'?700:k=='den'?160:0})});
@@ -121,7 +121,7 @@ function buildTown(){for(let g=0,n=0;g<900&&n<34;g++){const w=4+(rand()*4|0),h=4
   const dx=1+(rand()*(w-2)|0),dz=1+(rand()*(h-2)|0);for(let a=0;a<w;a++)for(let c=0;c<h;c++){const edge=!a||!c||a==w-1||c==h-1;if(edge&&!(a==dx||c==dz)&&rand()<.85)addNat(x+a,z+c,'ruin',10)}}}
 function addZone(q){zones.push(q);zoneMesh(q);q.g.visible=!!q.seen}
 function guards(q){const have=zs.filter(z=>z.hz1===q).length,add=(k,n)=>{for(let i=have;i<n;i++){const a=rnd(0,6.28),r=rnd(1.8,q.r+1),[x,z]=dry(q.x+Math.cos(a)*r,q.z+Math.sin(a)*r);addZ(k,x,z,{goal:k=='wolf'?'roam':'guard',hz1:q,hx:x,hz:z})}};
- if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
+ if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest')add(day>7?'brute':'walk',5+(day/3|0));else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(q.k=='city'){add('plate',2);add('run',5);add('walk',8)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
 function pickSides(){fixed('sides'+day,()=>{const a=SIDES.map(s=>[rand(),s]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),d=hard1();sides=a.slice(0,lastNight()||late()?4:d<4?1:d<8?2:d<13?3:4)})}
 /* things to find each day */
 function clearEvent(){if(event)S.remove(event.g);event=null}

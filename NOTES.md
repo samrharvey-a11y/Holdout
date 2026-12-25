@@ -110,13 +110,16 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - A machine is one row in `MACH`. `inq` is what's loaded, `out` is what's made, `idle` is why it's waiting. A belt holds one thing (`it`), and `cn` counts arrivals so friends' screens can move things smoothly without being sent every step.
 - To add an age, give its row in `AGES` a list and a `key` (the last thing learned in the age before) and take off `soon`.
 - Power comes from anything in `POW` (windmills, then boilers). A machine with `burn` in `MACH` needs feeding, and one with `range` shoots.
+- Generators, solar panels and pylons are in `GRID`, and `gridNow()` joins those within `LINK` squares of each other into grids. `load` in `MACH` is how many machines' worth of power something takes, `mend` is a drone's reach, and `chain` is how many zombies lightning jumps between.
+- `SW.late`, `tough` and `swell` set how fast hordes grow once `hardS()` is past `late`. Armoured zombies (`plate`) take 12 off every hit.
+- Quick builds are `opts.qc` (ordinary game) and `opts.qs` (solo), six each, with '' for empty. `slotIn()` fills them. Tapping the ground opens them as a ring; the Build button opens the tray on a phone.
 - `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land.
-- `node solotest.js` checks the solo world, and `node steamtest.js` its marsh and steam age. `npm i peer`, then `node sololink.js` checks a friend joining one.
+- `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, and `node electrictest.js` its city, electric age, late hordes and quick builds. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
 
-- The solo world is an early version: three of the planned lands and three of the planned ages. Electric, Lab and the cure machine are only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. Six stone throwers and a ring of walls and spikes beat every horde up to day 24 in a staged test, so late hordes may be too easy. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: four of the planned lands and four of the planned ages. Lab and the cure machine are only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
@@ -134,6 +137,6 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Ideas not built yet
 
-- The rest of the solo world: herbs in the marsh, dead city (parts, labs), snow (rare ore, giants) and coast, then the electric and lab ages, and the cure machine, which has to be fed for about five nights while everything attacks.
+- The rest of the solo world: herbs in the marsh, labs in the dead city, snow (rare ore, giants) and coast, then the lab age, and the cure machine, which has to be fed for about five nights while everything attacks.
 
 - Moving to Godot with bought models. Check the Animpic licence first, and keep raw models out of public repos.

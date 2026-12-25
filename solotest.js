@@ -65,7 +65,7 @@ assert(r.h<5&&r.q>=2&&r.m&&r.gone,JSON.stringify(r));
 // day and night turn by themselves. A horde comes on its night, and the next is set
 await yard();
 r=await ev(()=>{gs.w.hn=2;time=T.day-.1;const f=res.food;go(1);const n=night,q=gs.w.q.length+zs.length,nx=gs.w.hn;for(const z of zs)z.dead=2;gs.w.q=[];sweep();time=T.night-.1;const d=day;go(.3);return{n,q,nx,d:day-d,ate:f-res.food,night}});
-assert(r.n&&r.q>=6&&r.nx>=7&&r.nx<=10,JSON.stringify(r));assert.deepEqual([r.d,r.ate,r.night],[1,6,false]);
+assert(r.n&&r.q>=6&&r.nx>=6&&r.nx<=10,JSON.stringify(r));assert.deepEqual([r.d,r.ate,r.night],[1,6,false]);
 // saving, even at night, brings back machines, belts, cargo and the weapon
 r=await ev(()=>{night=true;time=20;tech.add('belts');mk1('store',5,5);const b=mk1('belt',6,5);b.dir=2;b.it='gear';b.p=.4;const f=mk1('furnace',9,9);f.inq={ore:3,wood:2};f.out={iron:4};P.gear.w={h:'maul',l:'pole',x:'nails',own:[]};const w=()=>JSON.stringify([N,day,night,Math.round(time),res,gs.w,wepOf(P),blds.map(b=>[b.t,b.x,b.z,b.dir,b.it,b.inq,b.out]),nat.filter(Boolean).length,seen.reduce((a,c)=>a+c,0),hillA.reduce((a,c)=>a+c,0),zones.length]);const a=w();save();const size=localStorage.getItem('holdout3-solo').length;reset();reset(getSave('solo'));const c=w();draw(.02);return{same:a==c,a,c,size}});
 assert(r.same,r.a.slice(0,400)+'\n'+r.c.slice(0,400));assert(r.size<6e5,'save size '+r.size);
@@ -81,7 +81,7 @@ assert.deepEqual(await ev(()=>{gs.w.die='one';P.out=0;const q=newPl(PCOL[1],C);p
 // every screen draws, and the ring opens on everything
 await yard();await ev(()=>{over=false;open_(null);for(const[i,t]of Object.keys(MACH).entries())mk1(t,5+i%4*2,5+(i>>2)*2);go(1);for(const b of[HQ,...blds]){openRing({b});closeRing()}for(const m of[null,'Basics','Gather','Make','Defence','Food']){openRing({s:[C-6,C-6],tab:m});closeRing()}});
 for(const k of['ages','craft','danger','you','use','menu','help','log'])assert((await ev(k=>{sheet({k});return $('sbody').textContent.length},k))>20,k);
-await ev(()=>sheet({k:'tech'}));assert.equal(await p.textContent('#sh'),'Learn');await p.click('[data-a="x:age:3"]');assert.match(await p.textContent('#sbody'),/later version/);
+await ev(()=>sheet({k:'tech'}));assert.equal(await p.textContent('#sh'),'Learn');await p.click('[data-a="x:age:4"]');assert.match(await p.textContent('#sbody'),/later version/);
 // building a belt by dragging a real pointer
 await ev(()=>{open_(null);tech.add('belts');for(const b of[...blds])rmB(b);P.vx=P.x;P.vz=P.z;zoom=1;for(let i=0;i<80;i++)draw(.05);setMode('belt')});
 const at=(x,z)=>ev(([x,z])=>scr(C+x+.5,0,C+z+.5),[x,z]);const[a,q]=[await at(-5,5),await at(-1,5)];await p.mouse.move(a[0],a[1]);await p.mouse.down();await p.mouse.move((a[0]+q[0])/2,a[1]);await p.mouse.move(q[0],q[1]);await p.mouse.up();

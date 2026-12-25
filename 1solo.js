@@ -1,13 +1,15 @@
 /* ================= Solo world: its numbers =================
    A big open world where machines do the work. The rules are in 4solo.js and the screens in 5world.js */
 /* size = squares across. grid = how far a windmill reaches. heat = how fast noise builds up. horde = first big one, then the fewest and most nights between them */
-const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:80,
+const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
  /* lead = seconds of warning before zombies set off. gap = seconds between daytime attacks, fewest and most. hp and dmg = how much tougher they are than in a camp */
  lead:12,gap:[80,160],hp:1.2,dmg:1.2,
+ /* once danger passes late, every zombie gets this much tougher for each step, and hordes grow by an extra swell */
+ late:7,tough:.04,swell:2,
  /* food = what each player eats a morning, larder = what you start with, heal = health from 1 food by the fire, reap = how fast a harvester works a plot next to you doing it */
  food:6,larder:12,heal:12,reap:.08};
 /* what only this world has, on top of the usual resources */
-const RKS=['plank','gear','oil','steel'];
+const RKS=['plank','gear','oil','steel','copper','circuit'];
 Object.assign(B,{
  bench:{n:'Workbench',tab:'Basics',c:{wood:20,stone:8},hp:140,t:5,room:0,d:'Learn new machines here, and build weapons from parts.'},
  store:{n:'Store',tab:'Basics',c:{wood:20,stone:5},hp:140,t:3,room:0,d:'Belts that run into it fill your stores, and you can unload here too. Tap it to send something back out on a belt.'},
@@ -17,7 +19,7 @@ Object.assign(B,{
  feller:{n:'Tree feller',tab:'Gather',c:{wood:40,iron:6},hp:130,t:6,room:0,need:'wind',d:'Cuts wood from trees within 4 squares and replants as it goes, so they never run out. Faster with 4 trees or more.'},
  breaker:{n:'Rock breaker',tab:'Gather',c:{wood:30,stone:20,iron:8},hp:150,t:6,room:0,need:'breaker',d:'Chips stone and ore from rocks within 4 squares, and never runs out. Faster with 4 rocks or more.'},
  sawmill:{n:'Sawmill',tab:'Make',c:{wood:50,iron:6},hp:140,t:6,room:0,need:'sawmill',d:'Cuts 2 wood into 1 plank.'},
- toolmaker:{n:'Toolmaker',tab:'Make',c:{plank:30,stone:20,iron:10},hp:140,t:7,room:0,need:'toolmaker',d:'Turns 1 plank and 1 iron into 1 gear.'},
+ toolmaker:{n:'Toolmaker',tab:'Make',c:{plank:20,stone:20,iron:8},hp:140,t:7,room:0,need:'toolmaker',d:'Turns 1 plank and 1 iron into 1 gear.'},
  reaper:{n:'Harvester',tab:'Food',c:{wood:20,plank:15,iron:4},hp:120,t:6,room:0,need:'reaper',d:'Works up to 6 farm plots within 2 squares, day and night.'},
  cross:{n:'Belt crossing',tab:'Basics',c:{plank:4,gear:1},hp:60,t:1,room:0,need:'cross',d:'Belts carry straight on through it, both ways at once. Build it where two belts meet, or tap a belt to turn it into one.'},
  boiler:{n:'Boiler',tab:'Basics',c:{stone:60,iron:25,gear:8},hp:220,t:8,room:0,need:'steam',d:'Burns wood or oil to power 9 machines within 12 squares. Oil lasts five times longer. It only burns while something is using it, and it is very loud.'},
@@ -25,11 +27,19 @@ Object.assign(B,{
  bore:{n:'Steam drill',tab:'Gather',c:{steel:12,gear:8,stone:30},hp:200,t:8,room:0,need:'bore',d:'Digs iron ore out of the ground, twice as fast as a rock breaker. It works anywhere in the hills, with no rocks needed.'},
  steelworks:{n:'Steelworks',tab:'Make',c:{stone:60,iron:30,gear:10},hp:200,t:8,room:0,need:'steelworks',d:'Turns 2 iron and 1 oil into 1 steel.'},
  steamgun:{n:'Steam cannon',tab:'Defence',c:{steel:15,gear:10,stone:20},hp:260,t:8,room:0,need:'steamgun',d:'Fires iron at groups within 11 squares, and hits everything near where it lands. Feed it iron by belt or by hand.'},
+ dynamo:{n:'Generator',tab:'Power',c:{steel:20,gear:15,copper:10},hp:240,t:8,room:0,need:'electric',d:'Burns oil to power 18 machines. It feeds anything within 8 squares, and any pylon within 12. Loud.'},
+ pylon:{n:'Pylon',tab:'Power',c:{steel:2,copper:2},hp:90,t:2,room:0,need:'electric',d:'Carries power up to 12 squares to the next pylon, and gives it to machines within 8.'},
+ solar:{n:'Solar panel',tab:'Power',c:{steel:6,copper:6,circuit:4},hp:90,t:5,room:0,need:'solar',d:'Powers 4 machines by day. It makes no noise and needs no fuel, but does nothing at night.'},
+ salvager:{n:'Salvager',tab:'Gather',c:{steel:10,gear:10},hp:170,t:7,room:0,need:'electric',d:'Strips copper from the wrecks in the dead city within 4 squares, and never runs out. Faster with 4 wrecks or more.'},
+ assembler:{n:'Assembler',tab:'Make',c:{steel:20,gear:15,copper:10},hp:180,t:8,room:0,need:'assembler',d:'Turns 2 copper and 1 gear into 1 circuit.'},
+ tesla:{n:'Shock tower',tab:'Defence',c:{steel:15,copper:10,circuit:10},hp:240,t:8,room:0,need:'tesla',d:'Lightning that jumps between 4 zombies and goes straight through armour. Needs no ammo, but uses as much power as 3 machines.'},
+ drone:{n:'Drone pad',tab:'Defence',c:{steel:12,circuit:14},hp:150,t:8,room:0,need:'drone',d:'Mends buildings and reloads guns within 14 squares, from your stores. Uses as much power as 2 machines.'},
  thrower:{n:'Stone thrower',tab:'Defence',c:{plank:25,iron:8,gear:4},hp:160,t:7,room:0,need:'thrower',d:'Throws stones at anything within 8 squares, all by itself. Feed it stone by belt or by hand.'}});
 /* p = needs power. burn = what it burns, and for how many seconds each. range = it shoots, and splash = how wide the hit is. i = what one go uses, o = what it makes, s = seconds a go. near = what has to be around it. z = noise */
 const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:1.3,z:3},
  sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
- boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0}};
+ boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
+ dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};
 for(const t of[...Object.keys(MACH),'belt','cross'])B[t].solo=1;
 {const d=B.trap.d;Object.defineProperty(B.trap,'d',{get:()=>solo()?'Too sharp for anyone to walk over, you included. Zombies that try to break through it get hurt.':d})}
 const BUILD_S=['wall','gate','trap','farm'];/* the ordinary buildings that fit here */
@@ -45,7 +55,7 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['breaker','Rock breaker','Unlocks a machine that breaks rocks for stone and ore',{wood:60,iron:10},'breaker'],
  ['sawmill','Sawmill','Unlocks a machine that saws planks',{wood:60,iron:8},'sawmill'],
  ['reaper','Harvester','Unlocks a machine that farms for you',{plank:20,iron:6},'reaper'],
- ['toolmaker','Toolmaker','Unlocks a machine that makes gears',{plank:40,iron:15},'toolmaker'],
+ ['toolmaker','Toolmaker','Unlocks a machine that makes gears',{plank:22,iron:8},'toolmaker'],
  ['thrower','Stone thrower','Unlocks a machine that guards itself',{plank:30,gear:6},'thrower'],
  ['quickb','Quick belts','Belts run 60% faster',{plank:20,gear:12},'speed'],
  ['cross','Belt crossing','Belts can cross over each other',{plank:20,gear:6},'cross'],
@@ -57,7 +67,16 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['steamgun','Steam cannon','Unlocks a cannon that hits whole groups by itself',{steel:20,gear:15},'steamgun'],
  ['steelw','Steel plating','Walls and gates have twice the health again',{steel:30,stone:80},'wall'],
  ['oiled','Oiled gears','Machines that use power work 40% faster',{oil:50,gear:25},'oil'],
- ['pressure','High pressure','Every boiler powers 14 machines, up from 9',{steel:35,gear:25},'boiler']]},{n:'Electric',i:'floodlight',soon:1},{n:'Lab',i:'clinic',soon:1},{n:'The cure',i:'hp',soon:1}];
+ ['pressure','High pressure','Every boiler powers 14 machines, up from 9',{steel:35,gear:25},'boiler'],
+ ['electric','The age of electricity','Unlocks generators, pylons and the salvager, and opens the next age. The copper is in the dead city',{steel:40,gear:30,copper:20},'dynamo']]},
+ {n:'Electric',i:'tesla',key:'electric',l:[
+ ['assembler','Assembler','Unlocks a machine that makes circuits',{steel:20,copper:25},'assembler'],
+ ['solar','Solar panels','Unlocks silent power that needs no fuel',{circuit:10,steel:15},'solar'],
+ ['tesla','Shock tower','Unlocks a tower that throws lightning, and needs no ammo',{circuit:15,steel:20},'tesla'],
+ ['drone','Drones','Unlocks a pad whose drone mends and reloads for you',{circuit:20,gear:20},'drone'],
+ ['quiet','Silencers','Every machine makes 40% less noise',{circuit:12,oil:40},'noise'],
+ ['motors','Electric motors','Machines that use power work 40% faster again',{circuit:20,copper:40},'speed'],
+ ['hvolt','High voltage','Every generator powers 30 machines, up from 18',{circuit:15,copper:30},'pylon']]},{n:'Lab',i:'clinic',soon:1},{n:'The cure',i:'hp',soon:1}];
 /* weapon parts. d = damage, r = time between hits, far = extra reach, all = hits a whole group, chop and mine = how much faster it gathers, burn = damage a second, shove = how far it knocks them.
    s draws the part, for a picture 100 wide and 40 high with the handle running left to right */
 const PART={h:{
@@ -68,6 +87,7 @@ const PART={h:{
  saw:{n:'Saw',d:30,all:1,chop:1.3,c:{iron:10},s:'<circle fill="#b7bcc0" cx="82" cy="20" r="13"/><path fill="#8f979c" d="M82 3l4 6h-8zM82 37l4-6h-8zM65 20l6-4v8zM99 20l-6-4v8zM70 8l7 2-5 5zM94 8l-7 2 5 5zM70 32l7-2-5-5zM94 32l-7-2 5-5z"/><circle fill="#5b5b60" cx="82" cy="20" r="3"/>'},
  maul:{n:'Maul',d:62,r:1.7,shove:1.2,mine:1.3,c:{iron:16},s:'<rect fill="#5b5b60" x="72" y="3" width="20" height="34" rx="3"/><path fill="#7d7e86" d="M72 6h20v5H72z"/>'},
  blade:{n:'Steel blade',d:52,far:.3,c:{steel:8},s:'<path fill="#8fa3b0" d="M64 14h24l12 6-12 6H64z"/><path fill="#dfe8ee" d="M64 14h24l12 6H64z"/><rect fill="#59636b" x="61" y="9" width="4" height="22" rx="1"/>'},
+ volt:{n:'Shock blade',d:50,r:.85,all:1,c:{steel:8,circuit:5},s:'<path fill="#40484e" d="M62 14h30l8 6-8 6H62z"/><path fill="none" stroke="#7fe0ff" stroke-width="2.500" d="M64 20l7-4 5 8 6-8 5 8 7-4"/><rect fill="#d08a4a" x="58" y="9" width="5" height="22" rx="1"/>'},
  chain:{n:'Chainsaw',d:26,r:.6,all:1,chop:2.2,c:{steel:12,gear:8},s:'<rect fill="#d9623b" x="60" y="9" width="16" height="22" rx="3"/><path fill="#8fa3b0" d="M76 14h20a5 6 0 0 1 0 12H76z"/><path fill="none" stroke="#30363a" stroke-width="2.500" stroke-dasharray="3 2" d="M76 13h20a6 7 0 0 1 0 14H76"/>'}},
 l:{
  stick:{n:'Stick',c:{wood:4},s:'<rect fill="#6b4a2f" x="14" y="17" width="64" height="6" rx="2"/>'},
@@ -80,6 +100,7 @@ x:{
  nails:{n:'Nails',a:'spiked',d:1.25,c:{scrap:12},s:'<path stroke="#dfe3e6" stroke-width="2.500" d="M68 12l-4-9M62 13l-6-8M68 28l-4 9M62 27l-6 8"/>'},
  rag:{n:'Burning rag',a:'burning',burn:9,c:{fuel:6},s:'<path fill="#f08a3c" d="M60 24c-4-9 4-12 4-21 9 7 10 14 4 21z"/><path fill="#ffe08a" d="M63 24c-2-5 2-6 2-10 4 4 4 7 1 10z"/>'},
  tar:{n:'Flaming tar',a:'flaming',burn:24,c:{oil:12},s:'<path fill="#d9482b" d="M56 26c-6-12 5-15 4-25 12 8 14 18 6 25z"/><path fill="#ffb347" d="M60 26c-4-7 3-9 2-15 7 6 7 11 2 15z"/><ellipse fill="#1d1a22" cx="62" cy="26" rx="7" ry="3"/>'},
+ cell:{n:'Power cell',a:'charged',d:1.45,c:{circuit:6,copper:8},s:'<rect fill="#d08a4a" x="54" y="11" width="12" height="18" rx="2"/><path fill="#7fe0ff" d="M61 13l-4 8h3l-1 6 5-8h-3z"/>'},
  weight:{n:'Lead weight',a:'heavy',d:1.12,shove:.9,c:{iron:6},s:'<rect fill="#40484e" x="58" y="12" width="9" height="16" rx="2"/>'}}};
 /* ways to lose */
 const DIE={bed:['Wake by the fire','You drop what you carried and wake up. The world never ends','rest'],few:['Three lives','You wake weaker each time, and the third is the last','hp'],one:['One life','See how many days you can last','grave']};
