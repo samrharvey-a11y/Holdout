@@ -1866,7 +1866,7 @@ addEventListener('keydown',e=>{if(!fightOn||/SELECT|INPUT/.test(e.target.tagName
 addEventListener('keyup',e=>{if(e.key.toLowerCase()=='e')charge(0);if(e.key==' '&&fightOn)e.preventDefault()});addEventListener('blur',()=>{charge(0);holdId=null;downs.clear()});
 /* what's drawn over the top: where a slam will land, who is about to hit, and how charged you are */
 function fightDraw(dt){const ringP=(x,z,r,f,c,w)=>{ox.beginPath();for(let i=0;i<=28;i++){const a=i/28*6.283*f-1.57,[X,Y]=scr(x+Math.cos(a)*r,.08,z+Math.sin(a)*r);i?ox.lineTo(X,Y):ox.moveTo(X,Y)}if(w){ox.strokeStyle=c;ox.lineWidth=w;ox.stroke()}else{ox.fillStyle=c;ox.fill()}};
- for(const z of zs){z.tl=z.tell==1||z.tell==2?(z.tl||0)+dt:0;if(!z.g.visible||!z.tell)continue;if(z.tell==2){const R=slamR(z);ringP(z.x,z.z,R*Math.min(1,z.tl/FT.big),1,'#e2604a66');ringP(z.x,z.z,R,1,'#ff8a70',2.5)}else if(z.tell==1&&dist(z,P)<3){const[a,b,d]=scr(z.x,ZK[z.k].s*1.35+.45,z.z);if(d<1)tag('!',a,b,'#26180c','#ff8a70','#26180c')}}
+ for(const z of zs){z.tl=z.tell==2?(z.tl||0)+dt:0;if(z.tell==2&&z.g.visible){const R=slamR(z);ringP(z.x,z.z,R*Math.min(1,z.tl/FT.big),1,'#e2604a66');ringP(z.x,z.z,R,1,'#ff8a70',2.5)}}
  if(P.ch!=null){const k=Math.min(1,(tt-P.ch)/FT.chg);ringP(P.vx,P.vz,.75,k,k==1?'#ffc27a':'#f3ead6',k==1?6:4)}}
 
 /* ================= the campaign: eight camps, one after another =================
@@ -2541,7 +2541,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='8442241e';
+const BUILD='f55b1779';
 /* everything a player can change. A guest's go to the host, which checks them */
 const CMD={
  build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},
