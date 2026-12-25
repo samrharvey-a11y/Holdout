@@ -151,7 +151,7 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound =================
    chop1.mp3 and chop2.mp3 in the sounds folder take turns as snd('chop'). Ones that start with bg- loop in the background */
-let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3,zap:.12};
+let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3,zap:.12,swing:.22};
 /* here = only on this screen */
 function snd(k,here){if(!here)relay('snd',k);if(!AC||!opts.sfx||!Object.hasOwn(BUF,k))return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=pickR(BUF[k]);o.playbackRate.value=rnd(.93,1.07);g.gain.value=(VOL[k]||.3)*opts.sfx;o.connect(g).connect(AC.destination);o.start()}
 function loadSounds(){for(const f in SFX){const k=f.replace(/\d+$/,''),d=AC.decodeAudioData(Uint8Array.from(atob(SFX[f]),c=>c.charCodeAt(0)).buffer,b=>{if(!f.startsWith('bg-'))return void(BUF[k]=BUF[k]||[]).push(b);const o=AC.createBufferSource(),g=LOOP[k.slice(3)]=AC.createGain();g.gain.value=0;o.buffer=b;o.loop=true;o.connect(g).connect(AC.destination);o.start()},()=>{});if(d)d.catch(()=>{})}}

@@ -19,7 +19,7 @@ const CMD={
  role:setRole,noquest(){if(quest){questFail()}},
  choose,preset,pet:petDog,trek,redo,answer,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
- belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo};
+ belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo,dodge:dodgeDo,swing:swingDo};
 /* the horde player can't touch the camp */
 const may=n=>!P.horde||['horde','side','ping'].includes(n);
 function cmd(n,...a){if(!may(n))return'';if(net.role!='guest')return CMD[n](...a);send({c:n,a:a.map(o=>o&&o.nid?{r:o.nid}:o)});net.fresh=performance.now()+800;return 1}
@@ -31,7 +31,7 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire','off','grid'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol'],
- z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde'],
+ z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);
 /* the world as text, worked out once a tick and shared by every friend's message */
@@ -56,7 +56,7 @@ function fromGuest(l,s){if(s.length>2000||!net.links.includes(l))return;let m;tr
 
 /* ---- guest: copy the host's world ---- */
 let ids=new Map();
-const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,shot:(x,y,z,a,b,l,m,arc,len)=>fire(x,y,z,()=>[a,b],l,MATS[m]||mA,arc,()=>{},len)};
+const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,sweep1,shot:(x,y,z,a,b,l,m,arc,len)=>fire(x,y,z,()=>[a,b],l,MATS[m]||mA,arc,()=>{},len)};
 const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z,d.col),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);q.name=d.name;pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();

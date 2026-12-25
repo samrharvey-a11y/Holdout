@@ -12,7 +12,7 @@ function drawMap(c,s,big){if(!miniBase){miniBase=1;let a=N,b=0;for(let i=0;i<N*N
 function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x,uz=m?m.z+.5:p.up&&p.bz?p.bz:p.z,uy=m?.62:p.up||0;
  p.vx=p.vx==null?ux:p.vx;p.vz=p.vz==null?uz:p.vz;p.vy=p.vy||0;const s=p.up||m||p.vy>.06?Math.min(1,dt*9):1;if(hyp(ux-p.vx,uz-p.vz)>3||s==1&&hyp(ux-p.vx,uz-p.vz)<.12){p.vx=ux;p.vz=uz}else{const f=Math.min(1,dt*(s==1?16:9));p.vx+=(ux-p.vx)*f;p.vz+=(uz-p.vz)*f}p.vy+=(uy-p.vy)*Math.min(1,dt*10);p.g.position.set(p.vx,p.vy,p.vz);
  if(m&&m.aim!=null&&!p.mv)p.ry=m.aim;let d=(p.ry||0)-p.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));p.g.rotation.y+=d*Math.min(1,dt*12);
- if(p.sw>0)p.sw-=dt;let a=m?m.w=='bow'&&m.t!='mortar'?'bow':'crew':p.act;const t=tt+(p.ph||0),w=p.mv?Math.sin(t*11):0;let A=w*.6,B2=-w*.6,by=p.mv?Math.abs(Math.cos(t*11))*.05:0,lean=0,L=w*.7,L2=-w*.7,rx=0,Az=0,push=0;
+ if(p.sw>0)p.sw-=dt;let a=m?m.w=='bow'&&m.t!='mortar'?'bow':'crew':isP&&p.rt>0?'roll':isP&&p.ch!=null?'charge':p.act;const t=tt+(p.ph||0),w=p.mv?Math.sin(t*11):0;let A=w*.6,B2=-w*.6,by=p.mv?Math.abs(Math.cos(t*11))*.05:0,lean=0,L=w*.7,L2=-w*.7,rx=0,Az=0,push=0;
  const saw=(q)=>{const f=t*q%1;return f<.6?f/.6:1-(f-.6)/.4};
  switch(a){
  case'chop':{const f=saw(1.5);A=-.5-2.1*f;B2=A+.25;lean=.28-.3*f;break}
@@ -21,6 +21,8 @@ function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x
  case'hoe':{const f=saw(.9);A=-.7-.8*f;B2=A-.15;lean=.42-.15*f;break}
  case'water':A=-1.05;B2=-.2;Az=Math.sin(t*2.4)*.3;lean=.18;break;
  case'swing':{const f=p.sw>0?p.sw/.25:0;A=-.6-1.8*f;lean=.2*(1-f);break}
+ case'charge':A=-2.7+Math.sin(t*30)*.04;B2=-2.3;lean=-.12;break;
+ case'roll':A=B2=-1.6;L=L2=-1.3;by=-.18;lean=1.1;break;
  case'stab':{const f=p.sw>0?Math.sin(p.sw/.25*3.14):0;A=-.75-.4*f;B2=-1;push=.22*f;lean=.15+.15*f;break}
  case'bow':{const f=p.sw>0?p.sw/.2:0;A=-1.52;B2=-1.35+f*.5;lean=-.04-f*.06;break}
  case'crew':A=-1.25+(p.sw>0?.3:0);B2=-1.25;lean=.12;break;
@@ -34,7 +36,7 @@ function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x
  const l=sum(p.bag);p.pack.visible=l>0;p.pack.scale.setScalar(.2+Math.min(1,l/30)*.3);if(p.cm){p.cm.position.y=0;p.cm.rotation.x=p.mv?Math.sin(t*14)*.02:0}}
 let camAt=null;
 function poseDog(dt){const d=dog;d.g.position.set(d.x,0,d.z);let r=(d.ry||0)-d.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));d.g.rotation.y+=r*Math.min(1,dt*9);const w=d.mv?Math.sin(tt*15):0;d.L.rotation.x=w*.7;d.L2.rotation.x=-w*.7;d.tail.rotation.z=d.zz?0:Math.sin(tt*11)*.5;d.b.position.y=d.zz?-.1:Math.abs(w)*.05;d.L.scale.y=d.L2.scale.y=d.zz?.5:1}
-function poseZ(z,dt){z.g.visible=!!seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))];if(!z.g.visible)return;z.g.position.set(z.x,0,z.z);let d=(z.ry||0)-z.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));z.g.rotation.y+=d*Math.min(1,dt*9);const f=z.k=='wolf'?15:z.k=='run'?14:7,w=z.mv?Math.sin((tt+z.ph)*f):0;z.L.rotation.x=w*.7;z.L2.rotation.x=-w*.7;if(z.sw>0)z.sw-=dt;const s=z.sw>0?Math.sin(z.sw/.25*3.14):0;z.b.rotation.x=(z.k=='run'&&z.mv?.3:.06)+s*.3;z.b.position.z=s*.18;z.b.position.x=z.hit>0?rnd(-.06,.06):0;z.b.position.y=Math.abs(w)*(z.k=='wolf'?.08:.04);if(z.A)z.A.rotation.x=Math.sin((tt+z.ph)*2)*.15-s*.6}
+function poseZ(z,dt){z.g.visible=!!seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))];if(!z.g.visible)return;z.g.position.set(z.x,0,z.z);let d=(z.ry||0)-z.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));z.g.rotation.y+=d*Math.min(1,dt*9);const f=z.k=='wolf'?15:z.k=='run'?14:7,w=z.mv?Math.sin((tt+z.ph)*f):0;z.L.rotation.x=w*.7;z.L2.rotation.x=-w*.7;if(z.sw>0)z.sw-=dt;const s=z.sw>0?Math.sin(z.sw/.25*3.14):0;const up=z.tell==1||z.tell==2?1:0;z.up=(z.up||0)+(up-(z.up||0))*Math.min(1,dt*14);z.b.rotation.x=(z.k=='run'&&z.mv?.3:.06)+s*.3-z.up*.38;z.b.rotation.z=z.tell==3?Math.sin(tt*14+z.ph)*.22:0;z.b.position.z=s*.18;z.b.position.x=z.hit>0?rnd(-.06,.06):0;z.b.position.y=Math.abs(w)*(z.k=='wolf'?.08:.04);if(z.A)z.A.rotation.x=Math.sin((tt+z.ph)*2)*.15-s*.6-z.up*1.5}
 
 /* ================= overlay: bars, labels, rain ================= */
 const oc=$('o'),ox=oc.getContext('2d');let OP=1;
@@ -60,6 +62,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  for(const p of ppl){const c=p.g.position,f=p.hp/pMax(p);if(p.down>0){const[a,b,d]=scr(c.x,1.2,c.z);if(d<1)tag('Help! '+Math.ceil(p.down),a,b,'#fff','#b3392acc');continue}if(f<.985)bar(c.x,c.y+1.5,c.z,f,hpCol(f),24);if(soldier(p)&&!panel){const[a,b,d]=scr(c.x,c.y+1.72,c.z);if(d<1){ox.fillStyle=SQUAD[p.sq||0][1];ox.strokeStyle='#14180f';ox.lineWidth=1.5;ox.beginPath();ox.arc(a,b,4.5,0,7);ox.fill();ox.stroke()}}
   if(p.dj=='rest'&&p.nj=='rest'&&!panel){const[a,b,d]=scr(c.x,c.y+1.75,c.z);if(d<1)tag('Tap me',a,b-6,'#26180c','#f08a3c')}else if(p.act=='sleep'){const[a,b]=scr(c.x+.3,1.1,c.z),k=(tt*.7+p.ph)%1;ox.globalAlpha=1-k;ox.fillStyle='#e8eef8';ox.font='700 12px sans-serif';ox.fillText('z',a+k*7,b-k*16);ox.globalAlpha=1}}
  for(const p of bodies()){if(p.out>0){const c=p.g.position,[a,b,d]=scr(c.x,1.1,c.z);if(d<1)tag((p===P?'Down ':p.name+' is down! ')+Math.ceil(p.out),a,b,'#fff','#b3392acc');continue}const c=p.g.position,f=p.hp/pmax(p);if(f<.99)bar(c.x,c.y+1.55,c.z,f,hpCol(f),30);if(p===P)bagBar(c);if(p!==P&&!panel){const[a,b,d]=scr(c.x,c.y+1.8,c.z);if(d<1)tag(p.name,a,b-6,'#14180f',css(p.c))}}
+ if(!panel)fightDraw(dt);
  if(!panel)for(const[i,s]of squads.entries())if(s.o=='guard'){const[a,b,d]=scr(s.x,.5,s.z);if(d<1)tag(SQUAD[i][0]+' squad',a,b,'#14180f',SQUAD[i][1])}
  if(net.role=='guest'&&performance.now()-net.last>2500)tag('Waiting for the host\'s game...',W_/2,H/2,'#fff','#b3392acc');
  for(let i=pops.length;i--;){const p=pops[i];p.l-=dt;if(p.l<=0){pops.splice(i,1);continue}const[a,b,d]=scr(p.x,1.4+(.9-p.l)*1.1,p.z);if(d>1||b<30)continue;ox.globalAlpha=Math.min(1,p.l*2.4);ox.font=(p.s?'600 12px':'700 14px')+' "Trebuchet MS",sans-serif';ox.textAlign='center';ox.strokeStyle='#14180f';ox.lineWidth=3;ox.strokeText(p.t,a,b);ox.fillStyle=p.s?'#e3dcc6':'#fff4d8';ox.fillText(p.t,a,b);ox.globalAlpha=1}
@@ -85,14 +88,15 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
   if(b.crop){const g=b.gr||0;b.crop.visible=g>.03;b.crop.scale.set(1,.12+g,1);const r=g>.75?1:0;if(b.look!=r){b.look=r;b.crop.geometry=bake('crop'+r,cropP(r?0xf2c545:0x8fbf45))}}
   if(b.an)for(let i=0;i<4;i++){const a=b.an[i];a.visible=i<b.n&&!b.con;a.rotation.y+=Math.sin(tt*.7+i*2)*dt*.6;a.position.y=.05+Math.max(0,Math.sin(tt*3+i*2))*.03}
   if(b.crates){const f=isWild(b)?sum(b.store)/depCap(b):.6;for(let i=0;i<4;i++)b.crates[i].visible=f>i*.25+.02}}
+ if(jolt&&(jolt.t-=dt)<=0)jolt=null;
  /* camAt = somewhere you asked to be shown. Walking brings you back */
- if(camAt&&(camAt.t<performance.now()||inp.x||inp.z))camAt=null;const to=camAt||{x:P.vx,z:P.vz};cx.x+=(to.x-cx.x)*Math.min(1,dt*6);cx.z+=(to.z-cx.z)*Math.min(1,dt*6);const q=zoom*(cam.aspect<1?1.2:1);cam.position.set(cx.x,15*q,cx.z+11*q);cam.lookAt(cx.x,0,cx.z);cam.updateMatrixWorld();
+ if(camAt&&(camAt.t<performance.now()||inp.x||inp.z))camAt=null;const to=camAt||{x:P.vx,z:P.vz};cx.x+=(to.x-cx.x)*Math.min(1,dt*6);cx.z+=(to.z-cx.z)*Math.min(1,dt*6);const q=zoom*(cam.aspect<1?1.2:1);cam.position.set(cx.x,15*q,cx.z+11*q);cam.lookAt(cx.x,0,cx.z);if(jolt&&hyp(jolt.x-P.x,jolt.z-P.z)<jolt.r){cam.position.x+=rnd(-1,1)*jolt.t*.7;cam.position.z+=rnd(-1,1)*jolt.t*.7}cam.updateMatrixWorld();
  const sh=17*Math.max(1,Math.min(1.6,q));if(sun.shadow.camera.right!=sh){Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh});sun.shadow.camera.updateProjectionMatrix()}
  sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();drawBelts();richDraw(p2);R.render(S,cam);overlay(dt);ringAt()}
 function size(){R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);OP=Math.min(devicePixelRatio,2);oc.width=innerWidth*OP;oc.height=innerHeight*OP;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
 const mctx=$('mini').getContext('2d');let lt=0,ut=0,mt=0,slow=0,fr=0,mg=-1,hqSlow=0;
 function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(panel=='pStart'){home(dt);netTick();return requestAnimationFrame(loop)}/* menus pause the game, unless a friend is playing too */
- chase();const go=!panel||net.on;if(net.role=='guest')guestStep(dt);else for(let i=0;i<gspeed&&go;i++)step(dt*(mode&&!net.on?.3:1));netTick();if(sayT>0&&go){sayT-=dt;if(sayT<=0)$('msg').classList.remove('new')}draw(dt);
+ chase();fightUI();const go=!panel||net.on;if(net.role=='guest')guestStep(dt);else for(let i=0;i<gspeed&&go;i++)step(dt*(mode&&!net.on?.3:1));netTick();if(sayT>0&&go){sayT-=dt;if(sayT<=0)$('msg').classList.remove('new')}draw(dt);
  /* if a phone struggles, drop sharpness first, then shadows */
  if(!panel&&raw<.3){slow+=raw;if(++fr==120){const a=slow/fr;if(a>.03){if(hq&&!hqSlow++);else if(hq){setHQ(opts.hq=false);keep();hqSlow=0;note('High quality was slowing the game down, so it\'s off. You can turn it back on in the menu.',7)}else if(PR>1.2){PR=Math.max(1,PR*.72);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;VM.needsUpdate=gMat.needsUpdate=true}}else hqSlow=0;fr=slow=0}}
  ut+=dt;if(ut>.2){ut=0;hud();ambience();popUps()}mt+=dt;if(mt>.35){mt=0;if(mg!=gridV){mg=gridV;miniBase=null}if(mapOn)drawMap(mctx,640,1);paintLens()}requestAnimationFrame(loop)}

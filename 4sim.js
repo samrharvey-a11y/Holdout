@@ -136,11 +136,11 @@ let inp;const pmax=(p=P)=>GEAR.armour.v[p.gear.armour]*(solo()?(gs.w.die=='few'?
 /* step off a stand on the side you're heading for, unless a wall is in the way */
 function hop(){const m=P.mount,l=hyp(inp.x,inp.z),x=m.x+.5+inp.x/l*.95,z=m.z+.5+inp.z/l*.95,X=x|0,Z=z|0;P.mount=null;if(!inb(X,Z)||shut(idx(X,Z)))return;const r=route(P.x|0,P.z|0,X,Z);if(r&&r.length<5){P.x=x;P.z=z}}
 /* the horde player floats over the map */
-function walk(dt){if(P.horde){P.x=clamp(P.x+inp.x*14*dt,1,N-1);P.z=clamp(P.z+inp.z*14*dt,1,N-1);return}const l=hyp(inp.x,inp.z);if(l>.12){if(P.mount)hop();const k=Math.min(1,l)/l*GEAR.boots.v[gear.boots]*dt*(hungry?.85:1);P.x+=inp.x*k;P.z+=inp.z*k;P.ry=Math.atan2(inp.x,inp.z);P.mv=1;/* walk the way a belt runs and it carries you along */const b=solo()&&!P.mount&&G[idx(P.x|0,P.z|0)];if(b&&b.t=='belt'&&!b.con){const f=D4[b.dir];if((inp.x*f[0]+inp.z*f[1])/l>.6){P.x+=f[0]*beltSp()*dt;P.z+=f[1]*beltSp()*dt}}}solid(P,.3,1)}
+function walk(dt){if(rolling(dt))return;if(P.horde){P.x=clamp(P.x+inp.x*14*dt,1,N-1);P.z=clamp(P.z+inp.z*14*dt,1,N-1);return}const l=hyp(inp.x,inp.z);if(l>.12){if(P.mount)hop();const k=Math.min(1,l)/l*GEAR.boots.v[gear.boots]*dt*(hungry?.85:1)*(P.ch!=null?.55:1);P.x+=inp.x*k;P.z+=inp.z*k;P.ry=Math.atan2(inp.x,inp.z);P.mv=1;/* walk the way a belt runs and it carries you along */const b=solo()&&!P.mount&&G[idx(P.x|0,P.z|0)];if(b&&b.t=='belt'&&!b.con){const f=D4[b.dir];if((inp.x*f[0]+inp.z*f[1])/l>.6){P.x+=f[0]*beltSp()*dt;P.z+=f[1]*beltSp()*dt}}}solid(P,.3,1)}
 /* what your hits do, and the role you've picked */
 const pDmg=k=>solo()&&k=='weapon'?wepStat(wepOf(P)).d*(P.role=='fighter'?1.25:1):GEAR[k].v[gear[k]]*(P.role=='fighter'?1.25:1);
 function setRole(k){if(!Object.hasOwn(ROLE,k)||P.role==k||P.role&&P.roleDay==day)return false;P.role=k;P.roleDay=day;snd('up');return true}
-function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)walk(dt);return}if(P.out>0){P.mount=null;P.act='down';P.out-=dt;if(P.out<=0){P.x=C;P.z=C+2;P.tp++;P.hp=pmax()*.6;P.act=null}return}
+function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)walk(dt);return}if(P.out>0){P.mount=null;P.ch=null;P.act='down';P.out-=dt;if(P.out<=0){P.x=C;P.z=C+2;P.tp++;P.hp=pmax()*.6;P.act=null}return}
  if(P.role=='medic'){for(const p of ppl)if(!p.down&&dist(p,P)<3)p.hp=Math.min(pMax(p),p.hp+2*dt);for(const p of pls)if(!(p.out>0)&&dist(p,P)<3)p.hp=Math.min(pmax(p),p.hp+1.5*dt)}
  /* a friend's own screen works out where they walk */
  if(P.remote)P.mv=P.rmv;else walk(dt);P.mount=null;reveal(P.x,P.z,wx=='fog'?5:7);
@@ -149,7 +149,9 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  if(P.hp<pmax()&&nearest(blds,P,3,b=>b.t=='clinic'&&ready(b)))P.hp=Math.min(pmax(),P.hp+2.5*dt);
  if(sum(P.bag)){const d=nearest(drops(),P,2.2,o=>o!==P.noU);if(d)store(d,P.bag,P.x,P.z);if(sum(P.bag))P.noU=d||P.noU}if(P.noU&&dist(cen(P.noU),P)>4)P.noU=null;
  for(const p of [...piles])if(dist(p,P)<1.3){for(const k in p.s)gain(k,p.s[k],p.x,p.z);S.remove(p.g);piles.splice(piles.indexOf(p),1)}
+ if(tt<(P.safe||0)){P.act='roll';return}
  const face=(o,a)=>{P.ry=Math.atan2(o.x-P.x,o.z-P.z);P.act=a||'swing'};
+ if(P.ch!=null){const z=nearest(zs,P,3.5,q=>!q.dead);if(z)face(z);P.act='charge';return}
  const pal=bodies().find(p=>p!==P&&p.out>0&&dist(p,P)<1.8),med=P.role=='medic'?2:1;if(pal){face(pal,'heal');pal.save=(pal.save||0)+dt*med;if(pal.save>2){pal.out=pal.save=0;pal.hp=pmax(pal)*.4;pal.act=null;snd('up');say(P.name+' got '+pal.name+' back up.',4)}return}
  const down=ppl.find(p=>p.down&&dist(p,P)<1.6);if(down){face(down,'heal');down.save=(down.save||0)+dt*med;if(down.save>2)revive(down);return}
  P.cd-=dt;const z=nearest(zs,P,1.85+(solo()?wepStat(wepOf(P)).far:0),q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;if(solo())return hitS(z);hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b){z.x+=(z.x-P.x)/d*.35;z.z+=(z.z-P.z)/d*.35}P.cd=.45}return}
@@ -278,9 +280,9 @@ function haul(p,dt,sp,old){const sh=shedOf(p);if(!sh)return false;const lv=p.car
 
 /* ================= zombies and wolves ================= */
 function stepZ(dt){const vict=[...bodies(),...ppl].filter(p=>!(p.out>0)&&!p.up&&!p.down&&!p.mount);
- for(const z of [...zs]){if(z.dead)continue;/* far from everyone on the big map, they stay put */if(N>80&&(z.goal=='guard'||z.goal=='roam')&&bodies().every(p=>Math.abs(p.x-z.x)>34||Math.abs(p.z-z.z)>34))continue;if(z.hit>0)z.hit-=dt;z.cd-=dt;z.mv=0;z.mad=(z.mad||0)-dt;const still=z.goal=='guard'||z.goal=='roam';
+ for(const z of [...zs]){if(z.dead)continue;/* far from everyone on the big map, they stay put */if(N>80&&(z.goal=='guard'||z.goal=='roam')&&bodies().every(p=>Math.abs(p.x-z.x)>34||Math.abs(p.z-z.z)>34))continue;if(z.hit>0)z.hit-=dt;z.cd-=dt;if(winding(z,vict,dt)){z.mv=0;continue}z.mv=0;z.mad=(z.mad||0)-dt;const still=z.goal=='guard'||z.goal=='roam';
   const v=nearest(vict,z,still?(z.k=='wolf'?7:5.5)+(z.mad>0?6:0):z.mad>0?4:2.6);const cx=clamp(z.x|0,0,N-1),cz=clamp(z.z|0,0,N-1),reach=.95+ZK[z.k].s*.12;
-  if(v&&dist(v,z)<reach){z.ry=Math.atan2(v.x-z.x,v.z-z.z);if(z.cd<=0){z.cd=z.k=='wolf'?.8:1;z.sw=.25;hurtP(v,z.dmg)}continue}
+  if(v&&dist(v,z)<reach){z.ry=Math.atan2(v.x-z.x,v.z-z.z);if(z.cd<=0)rear(z,v);continue}
   const on=G[idx(cx,cz)];if(on&&on.t=='trap'&&ready(on)){z.tr=(z.tr||0)-dt;if(z.tr<=0){z.tr=.7;hurtZ(z,16+day);hurtB(on,2.5)}if(z.dead)continue}
   if(still){const d=hyp(z.x-z.hx,z.z-z.hz);let tx,tz,s;if(v&&(d<13||z.mad>0)&&!(z.k=='wolf'&&hyp(z.x-C,z.z-C)<CAMP[camp].r*.8&&!z.mad)){tx=v.x;tz=v.z;s=z.sp}else{if(!z.wp||hyp(z.wp.x-z.x,z.wp.z-z.z)<.6||z.wt<tt){const r=z.k=='wolf'?rnd(2,9):rnd(0,2.4),a=rnd(0,6.28);z.wp={x:z.hx+Math.cos(a)*r,z:z.hz+Math.sin(a)*r};z.wt=tt+rnd(4,9);z.idle=rnd(0,3)}if(z.idle>0){z.idle-=dt;continue}tx=z.wp.x;tz=z.wp.z;s=z.sp*.4}
    const e=hyp(tx-z.x,tz-z.z)||1;z.x+=(tx-z.x)/e*s*dt;z.z+=(tz-z.z)/e*s*dt;z.ry=Math.atan2(tx-z.x,tz-z.z);z.mv=1;const ox=z.x,oz=z.z;solid(z,.25);if(v&&hyp(ox-z.x,oz-z.z)>s*dt*.5){const b=blk(clamp(z.x+Math.sin(z.ry)*.8|0,0,N-1),clamp(z.z+Math.cos(z.ry)*.8|0,0,N-1));if(b&&!b.hq&&z.cd<=0&&z.k!='wolf'){z.cd=1;z.sw=.2;hurtB(b,z.dmg*(isWild(b)?3:1))}}continue}
@@ -316,7 +318,7 @@ function stepB(dt){for(const b of [...blds]){if(b.t=='hut'||b.t=='smelter'||b.t=
  stepShots(dt)}
 function stepShots(dt){
  for(let i=shots.length;i--;){const s=shots[i],[x,z]=s.aim(),k=Math.min(1,dt/s.l);s.o.position.x+=(x-s.o.position.x)*k;s.o.position.z+=(z-s.o.position.z)*k;s.l-=dt;if(s.arc)s.o.position.y=s.y+Math.sin(Math.max(0,s.l/s.L)*Math.PI)*s.arc;else s.o.lookAt(x,.9,z);if(s.l<=0){S.remove(s.o);shots.splice(i,1);s.fn()}}
- for(let i=boom.length;i--;){const b=boom[i];b.l-=dt;b.o.scale.setScalar(b.r*(1-b.l/.3*.7));b.o.material.opacity=Math.max(0,b.l/.3);if(b.l<=0){S.remove(b.o);boom.splice(i,1)}}}
+ for(let i=boom.length;i--;){const b=boom[i];b.l-=dt;b.o.scale.setScalar(b.r*(1-b.l/.3*(b.own?.25:.7)));b.o.material.opacity=Math.max(0,b.l/.3*(b.own?.6:1));if(b.l<=0){S.remove(b.o);if(b.own){b.o.geometry.dispose();b.o.material.dispose()}boom.splice(i,1)}}}
 /* research */
 const techOf=k=>{if(solo()){const t=AGES.flatMap(a=>a.l||[]).find(t=>t[0]==k);if(t)return t}for(const b in TREE)for(const t of TREE[b])if(t[0]==k)return t};
 function open1(br,i){const l=TREE[br],h=j=>has(l[j][0]);return i==0||(i==1||i==2)&&h(0)||i==3&&h(1)&&h(2)||(i==4||i==5)&&h(3)||i==6&&h(4)&&h(5)}

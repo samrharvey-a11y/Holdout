@@ -40,7 +40,7 @@ Object.assign(VIEWS,{
 /* made and used a second, for the numbers under each resource */
 const perS=n=>n>=10?n.toFixed(0):n>=.95?n.toFixed(1):n.toFixed(2),flowOf=k=>solo()&&gs.w.fl&&gs.w.fl[k]||[0,0];
 /* the first time something dangerous is about to happen, say so properly */
-const HEADS=[[()=>day==1&&time>T.day-28,'night','Night is coming','Zombies come every night. Tonight it\'s only a few. When you hear groaning, a marker shows which way they\'re coming from, and you have a few seconds to get ready.','Stand near them to fight. A better weapon makes a big difference, and so do walls.'],
+const HEADS=[[()=>day==1&&time>T.day-28,'night','Night is coming','Zombies come every night. Tonight it\'s only a few. When you hear groaning, a marker shows which way they\'re coming from, and you have a few seconds to get ready.','Stand near them and you hit them. Hold '+(finger?'Swing':'E')+' to hit a whole group, and '+(finger?'tap Dodge':'press Space')+' when one rears back.'],
  [()=>gs.w.h>=30,'noise','Your machines are loud','Every machine makes noise, and it adds up. When the round button on the right is full, zombies come for your loudest machine.','You can turn any machine off by tapping it, or turn them all off in Danger.'],
  [()=>hordeIn()<=1,'boss','A horde is coming','Every few nights a horde attacks, and it\'s far bigger than anything else. The number on the round button is how many nights are left.','Put walls and spikes around your fire, make a better weapon, and keep some food back to heal with.']];
 function heads(){if(!opts.pop||net.on||god||panel||mode||ringOn||over||raiders)return;const i=HEADS.findIndex((h,i)=>!(opts.seenS>>i&1)&&h[0]());if(i<0)return;opts.seenS|=1<<i;keep();sheet({k:'heads',i})}

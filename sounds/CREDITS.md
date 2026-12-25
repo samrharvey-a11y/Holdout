@@ -53,3 +53,5 @@ Every sound here is CC0 (free to use, no credit needed), taken from the npm pack
 | whistle1.mp3 | opengameart/steam_whistle-1.mp3 | an author on OpenGameArt |
 | bg-works.mp3 | sci-fi-sounds/engineCircular_002.mp3 | Kenney |
 | zap1.mp3 | opengameart/electric-1.mp3 | an author on OpenGameArt |
+| swing1.mp3 | opengameart/whoosh-1.mp3 | an author on OpenGameArt |
+| swing2.mp3 | opengameart/whoosh-2.mp3 | an author on OpenGameArt |

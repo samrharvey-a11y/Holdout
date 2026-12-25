@@ -17,6 +17,9 @@ await c.evaluate(()=>{P.x=C-2;P.z=C+4.6;P.vx=P.x;P.vz=P.z});await until(a,()=>pl
 // a friend can turn a machine off, and sees what machines make each second
 await a.evaluate(()=>{const f=addB('furnace',C+8,C+8);f.inq={ore:20,wood:20};gs.w.fl={iron:[.5,0]}});await c.waitForFunction(()=>blds.some(b=>b.t=='furnace'&&b.x==C+8),null,{timeout:8000});
 assert(await c.evaluate(()=>!!flowOf('iron')));await c.evaluate(()=>cmd('ring',blds.find(b=>b.t=='furnace'&&b.x==C+8),'off'));await a.waitForFunction(()=>blds.find(b=>b.t=='furnace'&&b.x==C+8).off==1,null,{timeout:8000});await c.waitForFunction(()=>blds.find(b=>b.t=='furnace'&&b.x==C+8).off==1,null,{timeout:8000});
+// a friend can swing and dodge, sees zombies rear back, and the host decides what's hit
+await a.evaluate(()=>{for(const z of zs)z.dead=2;sweep();const q=pls[1];q.cd=9e9;for(const d of[-.4,.4]){const z=addZ('walk',q.x+.7,q.z+d,{goal:'guard',hx:q.x+.7,hz:q.z+d});z.sp=0;z.hp=z.max=9e3;z.dmg=0}});await until(c,()=>zs.length==2&&zs.some(z=>z.tell==1)&&fightOn);await c.evaluate(()=>charge(1));await until(a,()=>pls[1].ch!=null&&pls[1].act=='charge');await c.waitForTimeout(900);await c.evaluate(()=>charge(0));await until(a,()=>zs.every(z=>z.hp<9e3));await until(c,()=>zs.some(z=>z.tell==3));
+const at0=await c.evaluate(()=>{const x=P.x;inp.x=-1;dodge();inp.x=0;return x});await until(a,()=>pls[1].safe>0&&pls[1].dcd>0);await c.waitForFunction(x=>x-P.x>1.5&&!(P.rt>0),at0,{timeout:8000});const cx1=await c.evaluate(()=>P.x);await a.waitForFunction(x=>Math.abs(pls[1].x-x)<.3,cx1,{timeout:8000});await a.evaluate(()=>{for(const z of zs)z.dead=2;sweep()});
 // rubbish is turned away
 assert.equal(await a.evaluate(()=>{const n=blds.length;CMD.build('shelter',C+5,C+8);CMD.belt('x',1,2,3,4);CMD.belt(1e9,1,2,3,4);CMD.craft('constructor','stick','');CMD.learn('thrower');return blds.length-n}),0);
 // how much is sent each second with a busy factory

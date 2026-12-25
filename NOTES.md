@@ -31,6 +31,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `4story.js` | Ways to play, rescue, dawn choices, friendships, noise, the fallen, the dog, Migration, the horde player |
 | `4tour.js` | The campaign: its chapters (`CH`), choices, and who carries on |
 | `1solo.js` | Solo world: machines, ages, weapon parts and what they cost. Start here for its balance |
+| `4strike.js` | Fighting by hand: swinging, dodging, and zombies rearing back before they hit |
 | `4solo.js` | Solo world: the land, belts, machines, attacks, losing, crafting, and what the machines look like |
 | `5world.js` | Solo world: its rings, screens and tutorial |
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
@@ -112,8 +113,10 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Power comes from anything in `POW` (windmills, then boilers). A machine with `burn` in `MACH` needs feeding, and one with `range` shoots.
 - Generators, solar panels and pylons are in `GRID`, and `gridNow()` joins those within `LINK` squares of each other into grids. `load` in `MACH` is how many machines' worth of power something takes, `mend` is a drone's reach, and `chain` is how many zombies lightning jumps between.
 - `SW.late`, `tough` and `swell` set how fast hordes grow once `hardS()` is past `late`. Armoured zombies (`plate`) take 12 off every hit.
+- Fighting numbers are in `FT` in `4strike.js`, and are the same in every mode. A zombie's `tell` is 1 rearing back, 2 about to slam, 3 stunned. The time it spends rearing back comes off its next wait, so survivors take the same damage as before, and `hurt` makes hits on players count for more, because players can dodge. A full swing does about as much to one enemy as the small hits you give up, whatever the weapon, so it pays off on groups and armour. Keep the stun shorter than a full swing takes, or a crowd never gets to hit back.
 - Quick builds are `opts.qc` (ordinary game) and `opts.qs` (solo), six each, with '' for empty. `slotIn()` fills them. Tapping the ground opens them as a ring; the Build button opens the tray on a phone.
 - `newer()` gives an old solo world whatever was added since it was saved. The marsh was the first: it only goes where nobody has looked, and never near a building. Do the same for each new land.
+- `node fighttest.js` checks swinging and dodging.
 - `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, and `node electrictest.js` its city, electric age, late hordes and quick builds. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
