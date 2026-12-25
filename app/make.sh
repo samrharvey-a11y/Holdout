@@ -15,5 +15,9 @@ for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
 done
 # the picture shown while the app opens
 find $res -name 'splash.png' | while read -r f; do s=$(identify -format '%wx%h' "$f"); convert -size "$s" xc:'#12162c' "$f"; done
+# fill the whole screen on phones from before Android 15 too, behind the camera hole. Newer ones always do
+mkdir -p $res/values-v27
+sed '/name="AppTheme.NoActionBar" /a <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>' $res/values/styles.xml > $res/values-v27/styles.xml
+grep -q shortEdges $res/values-v27/styles.xml
 # each build needs a higher number than the last, or phones and Google Play refuse it
 sed -i "s/versionCode 1$/versionCode ${BUILD_NUMBER:-1}/;s/versionName \"1.0\"/versionName \"0.${BUILD_NUMBER:-1}\"/" android/app/build.gradle

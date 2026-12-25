@@ -33,8 +33,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
 | `4saga.js` | The campaign's story: scenes, what's remembered, and the endings |
 | `5wide.js` | Screens for the campaign and the camp next door |
-| `5view.js` | What's wrong, the evening report, packing, map views, pings, the horde player's buttons |
-| `5ui.js` | Panels, tap rings, god mode, build mode, touch and keyboard |
+| `5view.js` | What's wrong, the evening report, packing, the map and its ground colours, pings, the horde player's buttons |
+| `5ui.js` | Panels, tap rings, the build ring and placing bar, god mode, touch and keyboard |
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
 | `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
@@ -89,6 +89,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one.
 - A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
 - The story is `SCENE` in `4saga.js`. Each scene has a chapter and day, or is played by an event. `gs.fl` remembers what matters later and `did()` asks about it. The choice that costs nothing goes last, because that's what happens if nobody answers. `gs.cp` keeps a copy of all of it, so starting a chapter again undoes it.
+- Nothing in the game has a bar behind it. Side buttons are round (`.rb`) and set with `chip(id, icon, words, badge, rim)`; empty words hide the button. The words are only seen by screen readers and on mouse hover, so a tap must open something that explains itself.
+- `opts.rec` is the four buildings used last. They go down in one tap from the ring; anything else shows its details first. `ROWS` lists what you can drag.
 - High quality (`hq`) only changes looks, never `rand`, so friends can each pick their own. It's off on phones at first, and turns itself off if frames stay slow. Its shader code sits inside `#ifdef HQ`, so it costs nothing when off. `stuff()` guesses what a part is made of from its colour.
 - Buildings look battered below two thirds and one third of their health (`wear`). Hats are in `HAT`, one for each job.
 - `node richtest.js` checks the models and High quality.

@@ -24,7 +24,7 @@ const hx=await H(()=>P.x);await h.keyboard.down('a');await h.waitForTimeout(500)
 // the guest gathers into their own bag
 await H(()=>{const q=net.links[0].q;for(let a=-1;a<2;a++)addNat((q.x|0)+a,(q.z|0)+1,'wood')});await g.keyboard.down('s');await g.waitForTimeout(300);await g.keyboard.up('s');await until(g,()=>P.bag.wood>2);assert.equal(await H(()=>P.bag.wood),0);await same('gathering');
 // the guest builds, upgrades from the ring, researches, buys gear and gives jobs, all with real taps
-await J(()=>{P.x=C+2.5;P.z=C+5.5});await g.waitForTimeout(900);await g.click('#bBuild');await g.click('[data-t=turret]');const spot=await J(()=>{const e=scr(C+1.5,0,C+3.5);return e});await g.mouse.click(spot[0],spot[1]);await until(h,()=>blds.some(b=>b.t=='turret'));await g.click('#btabs [data-t=""]');
+await J(()=>{P.x=C+2.5;P.z=C+5.5});await g.waitForTimeout(900);await g.click('#bBuild');await g.click('#ring [data-a=putturret]');const spot=await J(()=>{const e=scr(C+1.5,0,C+3.5);return e});await g.mouse.click(spot[0],spot[1]);await until(h,()=>blds.some(b=>b.t=='turret'));await g.click('#tdone');
 await H(()=>{const t=blds.find(b=>b.t=='turret');t.con=0;const k=addB('hut',C-5,C);k.con=0});await until(g,()=>blds.length==2&&blds.every(b=>!b.con));
 await J(()=>openRing({b:blds.find(b=>b.t=='turret')}));for(let i=0;i<2;i++)await g.click('#ring [data-a=wepxbow]');await until(g,()=>blds.some(b=>b.w=='xbow'));
 await J(()=>sheet({k:'tech',tab:'Food'}));await g.click('[data-a=res0]');await until(h,()=>rs.length&&rs[0].k=='compost');

@@ -2,5 +2,6 @@
   "appId": "game.holdout.camp",
   "appName": "Holdout",
   "webDir": "www",
-  "backgroundColor": "#12162c"
+  "backgroundColor": "#12162c",
+  "plugins": { "SystemBars": { "hidden": true } }
 }

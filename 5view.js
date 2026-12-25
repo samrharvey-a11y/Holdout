@@ -30,7 +30,7 @@ function wrongs(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${
  if(has('carts')&&!wildDepots().length&&day>3)add(10,'scout','No drop-off in the wild. Quarries have the most','Map','x:sheet:map');
  return l.sort((a,b)=>b.n-a.n)}
 let whyOn=false,whyHtml='';
-function drawWhy(){const l=(tutHtml&&day<2)||P.horde||night||panel=='pStart'?[]:wrongs().slice(0,3),h=!l.length?'':`<button data-a="x:why" class="top" aria-expanded="${whyOn}">${ic(whyOn?'info':l[0].i)}<span>${whyOn?'What\'s wrong?':l[0].t}</span>${l.length>1&&!whyOn?`<i class="badge">+${l.length-1}</i>`:''}</button>`+(whyOn?l.map(q=>`<button data-a="${q.a}">${ic(q.i)}<span>${q.t}</span><b>${q.b}</b></button>`).join(''):'');document.body.classList.toggle('why',whyOn&&l.length>0);if(h!=whyHtml){whyHtml=h;$('why').innerHTML=h}}
+function drawWhy(){const l=(tutHtml&&day<2)||P.horde||night||panel=='pStart'?[]:wrongs().slice(0,3),h=!l.length?'':`<button data-a="x:why" class="rb top" title="What's wrong?" aria-label="What's wrong? ${plural(l.length,'thing')}" aria-expanded="${whyOn}"><b>!</b>${l.length>1&&!whyOn?`<i class="badge">${l.length}</i>`:''}</button>`+(whyOn?l.map(q=>`<button data-a="${q.a}">${ic(q.i)}<span>${q.t}</span><b>${q.b}</b></button>`).join(''):'');if(h!=whyHtml){whyHtml=h;$('why').innerHTML=h}}
 $('why').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a.slice(2).split(':');if(a[0]=='why')whyOn=!whyOn;else xDo(...a);drawWhy()};
 
 /* ---- the evening report. How much it says about the raid depends on who's been out looking ---- */
@@ -68,8 +68,8 @@ function packIn(t){const k=t.dataset.pack,go=ppl.filter(p=>!view.lv.includes(p.n
 function xDo(k,a,b,c){if(Object.hasOwn(XTRA,k))return XTRA[k](a,b,c);const redraw=()=>panel=='sheet'?render():hud(),flip=(l,v)=>{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);view.sure=0};
  if(k=='at'){open_(null);camAt={x:+a,z:+b,t:performance.now()+3500};return}
  if(k=='who'){const p=ppl.find(p=>p.nid==a);return p&&sheet({k:'person',p})}
- if(k=='build'){open_(null);btab=B[a].tab;return setMode(a)}
- if(k=='sheet')return sheet({k:a,tab:'Defence'});if(k=='pack')return sheet({k:'trek',g:autoPack(),lv:[],kt:[],n:0});
+ if(k=='build'){open_(null);return setMode(a)}
+ if(k=='sheet'&&a=='map'){open_(null);return showMap(1)}if(k=='sheet')return sheet({k:a,tab:'Defence'});if(k=='pack')return sheet({k:'trek',g:autoPack(),lv:[],kt:[],n:0});
  if(k=='fire'){open_(null);camAt={x:C,z:C,t:performance.now()+6e4};cx.x=cx.z=C;draw(0);return openRing({b:HQ})}
  if(k=='staff')cmd('staff',a,b,+c);if(k=='gunners')cmd('staff','n','gunner',Math.min(ppl.length,stands()));if(k=='suggest'){cmd('suggest');if(!panel)return sheet({k:'people'})}
  if(k=='preset')cmd('preset',a);if(k=='night'){popN=day;cmd('dusk');return open_(null)}
@@ -85,9 +85,9 @@ const sideBtn=()=>gs.gm!='horde'?'':P.horde?btn('x:side:0',ic('people')+' Go bac
 
 /* ---- buttons at the side, and reports that open by themselves. With friends the game can't pause, so they wait to be tapped ---- */
 let popD=0,popN=0;
-function extras(){drawWhy();wideExtras();const e=$('gchip'),t=P.horde?'':gs.gm=='story'?ic('quest')+chap().goal()[1]+(gs.sc&&SCENE[gs.sc.k].pick?' <i class="badge">1</i>':''):gs.gm=='trek'?ic('horse')+(day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due):gs.last?ic('radio')+(lastNight()?'The last night':'Rescue after night '+gs.last):'';e.style.display=t?'':'none';if(e.innerHTML!=t)e.innerHTML=t;
- const d=$('dchip'),u=P.horde||night?'':gs.choice?ic('quest')+'Choose one':time>T.day-45?ic('scout')+'Tonight\'s report':'';d.style.display=u?'':'none';if(d.innerHTML!=u)d.innerHTML=u;hordeBar()}
-$('gchip').onclick=()=>gs.gm=='story'?sheet({k:'brief'}):gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:gs.choice?'card':'dusk'});
+function extras(){drawWhy();wideExtras();const g=gs.gm;if(P.horde)chip('gchip');else if(g=='story')chip('gchip','blueprint',chap().goal()[1],gs.sc&&SCENE[gs.sc.k].pick?1:'');else if(g=='trek')chip('gchip','horse',day>=gs.due?'Pack up now!':'Pack up. Horde night '+gs.due,day>=gs.due?'!':'');else chip('gchip','radio',gs.last?lastNight()?'The last night':'Rescue after night '+gs.last:'');
+ chip('dchip','quest',gs.choice&&!P.horde&&!night?'Choose one':'','!');hordeBar()}
+$('gchip').onclick=()=>gs.gm=='story'?sheet({k:'brief'}):gs.gm=='trek'?xDo('pack'):sheet({k:'dusk'});$('dchip').onclick=()=>sheet({k:'card'});
 function popUps(){farTick();if(over&&!panel&&!pending)return open_('pEnd');if(gs.gm=='story'&&!gs.seen&&!panel&&!net.on&&!over&&opts.pop){gs.seen=1;return sheet({k:'brief'})}if(gs.gm=='story'&&gs.sc&&gs.sc.new&&!panel&&!mode&&!ringOn&&!net.on&&!over&&(!night||gs.sc.k=='home')&&opts.pop){gs.sc.new=0;return sheet({k:'scene'})}if(!opts.pop||net.on||god||panel||mode||ringOn||over||night||raiders||aimSq!=null)return;if(gs.choice&&popD!=day){popD=day;sheet({k:'card'})}else if(day>1&&time>T.day-30&&time<T.day-T.dusk&&popN!=day){popN=day;sheet({k:'dusk'})}}
 $('share').onclick=()=>{const b=$('share'),t=b.txt,ok=s=>{b.textContent=s};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok('Copied. Paste it to a friend'),()=>{$('et').textContent=t;ok('Copy it from above')})};
 
@@ -104,7 +104,7 @@ const PING={help:['Help here','medic','#e2604a'],build:['Build here','build','#f
 function addPing(k,x,z,n){if(!Object.hasOwn(PING,k))return;pings.push({k,x,z,n,t:9});if(pings.length>8)pings.shift();snd('up')}
 
 /* ---- map views: tint the ground ---- */
-let lens=0;const LENS=['Map view','Stand range','Raid routes','Too far to gather'],LTEXT=['','Green ground is covered by a stand. Brighter means more than one.','','Red ground is too far from the fire or a drop-off for gatherers.'];
+let lens=0;const LENS=['Normal','Stand range','Raid routes','Too far to gather'],LTEXT=['','Green ground is covered by a stand. Brighter means more than one.','','Red ground is too far from the fire or a drop-off for gatherers.'];
 const lensD=new Uint8Array(N*N*4),lensT=new THREE.DataTexture(lensD,N,N,THREE.RGBAFormat),lensM=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshBasicMaterial({map:lensT,transparent:true,depthWrite:false}));lensM.rotation.x=-Math.PI/2;lensM.position.set(C,.06,C);lensM.renderOrder=2;lensM.visible=false;S.add(lensM);
 const tint=(x,z,r,g,b,a)=>{if(!inb(x,z))return;const j=((N-1-z)*N+x)*4;lensD[j]=r;lensD[j+1]=g;lensD[j+2]=b;lensD[j+3]=Math.min(190,lensD[j+3]+a)};
 /* follow the same route a raider would, from where they'd arrive */
@@ -114,4 +114,10 @@ function paintLens(){lensM.visible=lens>0;if(!lens)return;lensD.fill(0);
  if(lens==2&&know()){if(net.role=='guest'&&flowDirty)calcFlow();for(const s of dirs())for(const o of[-.4,-.2,0,.2,.4])trail(s,o)}
  if(lens==3){const ds=wildDepots();for(let i=0;i<N*N;i++){const x=i%N,z=i/N|0;if(seen[i]&&hyp(x-C,z-C)>CAMP[camp].r+7&&!ds.some(d=>hyp(d.x-x,d.z-z)<=9))tint(x,z,226,70,60,80)}}
  lensT.needsUpdate=true}
-$('bView').onclick=()=>{lens=(lens+1)%4;$('bView').innerHTML=ic('view')+LENS[lens];$('bView').classList.toggle('on',lens>0);if(lens)note(lens==2?know()?'Orange shows the way raiders will come tonight, from the '+dirs().join(' and the ')+'.':'Nobody knows which way they\'ll come. Send a scout out first.':LTEXT[lens],6);paintLens()};
+function setLens(n){lens=n;drawLens();if(lens)note(lens==2?know()?'Orange shows the way raiders will come tonight, from the '+dirs().join(' and the ')+'.':'Nobody knows which way they\'ll come. Send a scout out first.':LTEXT[lens],6);paintLens()}
+/* the map stays up while you play. Tap a place on it to look there */
+let mapOn=false;
+const drawLens=()=>{$('lens').innerHTML=LENS.map((t,i)=>`<button data-l="${i}" class="${i==lens?'on':''}" aria-pressed="${i==lens}">${t}</button>`).join('')};
+function showMap(v=!mapOn){mapOn=!!v;$('mapbox').style.display=mapOn?'':'none';$('bMap').classList.toggle('on',mapOn);if(mapOn){closeRing();drawLens();mt=9}}
+$('bMap').onclick=()=>showMap();$('mclose').onclick=()=>showMap(0);$('lens').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLens(+b.dataset.l)};
+$('mini').onclick=e=>{const r=$('mini').getBoundingClientRect();camAt={x:MV[0]+(e.clientX-r.left)/r.width*MV[2],z:MV[1]+(e.clientY-r.top)/r.height*MV[2],t:performance.now()+5000};/* on a phone the map covers that place */if(innerWidth<700)showMap(0)};
