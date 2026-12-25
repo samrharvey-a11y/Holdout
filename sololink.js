@@ -14,6 +14,9 @@ await a.evaluate(()=>{const b=G[idx(C+4,C+4)];b.it='gear';b.p=0});await until(c,
 // the friend can build belts, learn and make a weapon, all decided by the host
 await c.evaluate(()=>{let l=[-9,-9];for(const[x,z]of[[-2,6],[-1,6],[0,6],[0,7]]){cmd('belt',C+x,C+z,...l,5);l=[C+x,C+z]}cmd('learn','tools')});await until(c,()=>has('tools')&&blds.filter(b=>b.z>=C+6).length==4);assert.deepEqual(await c.evaluate(()=>[[-2,6],[-1,6],[0,6],[0,7]].map(([x,z])=>G[idx(C+x,C+z)].dir)),[0,0,1,1]);
 await c.evaluate(()=>{P.x=C-2;P.z=C+4.6;P.vx=P.x;P.vz=P.z});await until(a,()=>pls[1]&&Math.abs(pls[1].x-C+2)<.3);await c.evaluate(()=>cmd('craft','axe','stick','nails'));await until(c,()=>P.gear.w&&P.gear.w.h=='axe'&&P.gear.w.x=='nails');assert.notEqual(await a.evaluate(()=>wepOf(pls[0]).h),'axe');
+// a friend can turn a machine off, and sees what machines make each second
+await a.evaluate(()=>{const f=addB('furnace',C+8,C+8);f.inq={ore:20,wood:20};gs.w.fl={iron:[.5,0]}});await c.waitForFunction(()=>blds.some(b=>b.t=='furnace'&&b.x==C+8),null,{timeout:8000});
+assert(await c.evaluate(()=>!!flowOf('iron')));await c.evaluate(()=>cmd('ring',blds.find(b=>b.t=='furnace'&&b.x==C+8),'off'));await a.waitForFunction(()=>blds.find(b=>b.t=='furnace'&&b.x==C+8).off==1,null,{timeout:8000});await c.waitForFunction(()=>blds.find(b=>b.t=='furnace'&&b.x==C+8).off==1,null,{timeout:8000});
 // rubbish is turned away
 assert.equal(await a.evaluate(()=>{const n=blds.length;CMD.build('shelter',C+5,C+8);CMD.belt('x',1,2,3,4);CMD.belt(1e9,1,2,3,4);CMD.craft('constructor','stick','');CMD.learn('thrower');return blds.length-n}),0);
 // how much is sent each second with a busy factory

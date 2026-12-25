@@ -1,7 +1,11 @@
 /* ================= Solo world: its numbers =================
    A big open world where machines do the work. The rules are in 4solo.js and the screens in 5world.js */
 /* size = squares across. grid = how far a windmill reaches. heat = how fast noise builds up. horde = first big one, then the fewest and most nights between them */
-const SW={size:240,grid:8,heat:.02,horde:[6,5,8],most:80};
+const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:80,
+ /* lead = seconds of warning before zombies set off. gap = seconds between daytime attacks, fewest and most. hp and dmg = how much tougher they are than in a camp */
+ lead:12,gap:[80,160],hp:1.2,dmg:1.2,
+ /* food = what each player eats a morning, larder = what you start with, heal = health from 1 food by the fire, reap = how fast a harvester works a plot next to you doing it */
+ food:6,larder:12,heal:12,reap:.08};
 /* what only this world has, on top of the usual resources */
 const RKS=['plank','gear','oil','steel'];
 Object.assign(B,{
@@ -24,15 +28,16 @@ Object.assign(B,{
  thrower:{n:'Stone thrower',tab:'Defence',c:{plank:25,iron:8,gear:4},hp:160,t:7,room:0,need:'thrower',d:'Throws stones at anything within 8 squares, all by itself. Feed it stone by belt or by hand.'}});
 /* p = needs power. burn = what it burns, and for how many seconds each. range = it shoots, and splash = how wide the hit is. i = what one go uses, o = what it makes, s = seconds a go. near = what has to be around it. z = noise */
 const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:1.3,z:3},
- sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
+ sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
  boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0}};
 for(const t of[...Object.keys(MACH),'belt','cross'])B[t].solo=1;
+{const d=B.trap.d;Object.defineProperty(B.trap,'d',{get:()=>solo()?'Too sharp for anyone to walk over, you included. Zombies that try to break through it get hurt.':d})}
 const BUILD_S=['wall','gate','trap','farm'];/* the ordinary buildings that fit here */
 /* the ages. Each list is [key, name, what it does, cost, picture]. The last thing in an age opens the next */
 const AGES=[{n:'Hand',i:'tools',l:[
  ['tools','Better tools','You chop and mine 40% faster',{wood:30,stone:20},'tools'],
  ['belts','Rope belts','Unlocks belts, which carry things for you',{wood:40,stone:10},'belt'],
- ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers',{wood:40,stone:30},'trap'],
+ ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers a little',{wood:40,stone:30},'trap'],
  ['kiln','Furnace','Unlocks the furnace. Bring ore from the hills to make iron',{stone:50,wood:20},'furnace'],
  ['stone','Stone walls','Walls and gates have 2.2x health',{stone:80,iron:4},'wall'],
  ['wind','The age of wind','Unlocks windmills and the tree feller, and opens the next age',{wood:80,stone:60,iron:12},'windmill']]},

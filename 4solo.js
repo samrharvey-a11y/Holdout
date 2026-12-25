@@ -3,7 +3,7 @@
    hn = the night of the next big horde, q = zombies still to arrive, h = noise so far out of 100 */
 const solo=()=>!!gs&&gs.gm=='solo',age=()=>has('steam')?2:has('wind')?1:0,now=()=>(day-1)*(T.day+T.night)+(night?T.day:0)+time;
 const rks=()=>solo()?[...RK,...RKS]:RK;
-const newW=()=>({die:opts.die,lives:3,a:(rnd(0,628)|0)/100,b:(rnd(0,628)|0)/100,rt:T.day+T.night+rnd(20,60),hn:SW.horde[0],hz:0,q:[],h:0});
+const newW=()=>({die:opts.die,lives:3,a:(rnd(0,628)|0)/100,b:(rnd(0,628)|0)/100,rt:T.day+T.night+rnd(20,45),hn:SW.horde[0],hz:0,q:[],h:0,fl:{}});
 /* attacks grow with the days, and jump with each age */
 const hardS=()=>1+(day-1)*.45+age()*2|0;
 
@@ -51,6 +51,8 @@ function layBelt(x,z,px,pz,k){if(![x,z,px,pz,k].every(Number.isInteger)||!inb(x,
  if(!G[idx(x,z)]){r=place('belt',x,z);if(r===1){const b=G[idx(x,z)];b.dk=k;if(d>=0)b.dir=d}}
  const c=G[idx(x,z)];if(p&&p.t=='belt'&&c&&!c.hq&&!faces(c,p)&&p.dir!=d&&(p.dk===k||!ahead(p)||faces(ahead(p),p))){p.dir=d;beltV++}
  return r}
+/* turn off everything that makes a noise, or turn it all back on */
+function hush(off){if(!solo())return;for(const b of blds)if(MACH[b.t]&&MACH[b.t].z&&b.t!='windmill')b.off=off?1:0}
 /* swap a belt for a crossing */
 function makeCross(b){if(b.t!='belt'||!has('cross')||!can(B.cross.c))return;const{x,z}=b;if(b.it)res[b.it]=(res[b.it]||0)+1;place('remove',x,z);place('cross',x,z);beltV++}
 /* does this machine want one of these? */
@@ -66,47 +68,54 @@ const holds=m=>m.range?20:10;/* of each thing, waiting to be used */
 const POW={windmill:()=>[milP(),SW.grid],boiler:()=>[has('pressure')?14:9,12]};
 const total=o=>Object.values(o||{}).reduce((s,n)=>s+n,0),milP=()=>has('sails')?5:3,NOUN={wood:'trees',stone:'rocks',oil:'tar'};
 /* what a machine is waiting for, or '' */
-function idle1(b){const m=MACH[b.t];if(!m||b.con)return'';if(m.p&&!b.pw)return'No power';if(m.burn)return b.fire>0||total(b.inq)?'':'Needs wood or oil';if(m.near&&!b.nn)return'No '+NOUN[m.near[0]]+' near';if(b.t=='reaper'&&!b.nn)return'No farm plots near';if(m.i)for(const k in m.i)if((b.inq[k]||0)<m.i[k])return'Needs '+k;if(total(b.out)>=20)return'Full';return''}
+function idle1(b){const m=MACH[b.t];if(!m||b.con)return'';if(b.off)return'Off';if(m.p&&!b.pw)return'No power';if(m.burn)return b.fire>0||total(b.inq)?'':'Needs wood or oil';if(m.near&&!b.nn)return'No '+NOUN[m.near[0]]+' near';if(b.t=='reaper'&&!b.nn)return'No farm plots near';if(m.i)for(const k in m.i)if((b.inq[k]||0)<m.i[k])return'Needs '+k;if(total(b.out)>=20)return'Full';return''}
 /* loose ends, twice a second: wind, what's in reach, and putting things on belts */
-function tickMach(){/* wind is free, so it's used up first */const mills=blds.filter(b=>POW[b.t]&&!b.con&&(b.t=='windmill'||b.fire>0||total(b.inq))).sort((a,b)=>(a.t=='boiler')-(b.t=='boiler'));for(const b of blds)if(b.t=='boiler')b.use=0;for(const b of mills)b.use=0;let z=0;for(const b of blds)if(MACH[b.t]&&MACH[b.t].p&&!b.con){const w=mills.find(w=>w.use<POW[w.t]()[0]&&hyp(w.x-b.x,w.z-b.z)<=POW[w.t]()[1]);b.pw=w?1:0;if(w)w.use++}
+function tickMach(){/* wind is free, so it's used up first */const mills=blds.filter(b=>POW[b.t]&&!b.con&&!b.off&&(b.t=='windmill'||b.fire>0||total(b.inq))).sort((a,b)=>(a.t=='boiler')-(b.t=='boiler'));for(const b of blds)if(POW[b.t])b.use=0;for(const b of mills)b.use=0;let z=0;const sec={};for(const b of blds)if(MACH[b.t]&&MACH[b.t].p&&!b.con){const w=!b.off&&mills.find(w=>w.use<POW[w.t]()[0]&&hyp(w.x-b.x,w.z-b.z)<=POW[w.t]()[1]);b.pw=w?1:0;if(w)w.use++}
  for(const b of blds){const m=MACH[b.t];if(!m||b.con)continue;
   if(m.near){b.nl=[];for(let x=b.x-4;x<=b.x+4;x++)for(let y=b.z-4;y<=b.z+4;y++){const n=inb(x,y)&&nat[idx(x,y)];if(n&&m.near.includes(n.k)&&hyp(x-b.x,y-b.z)<=4.3)b.nl.push(n)}b.nn=b.nl.length}
   if(b.t=='reaper'){b.nl=blds.filter(f=>f.t=='farm'&&!f.con&&Math.abs(f.x-b.x)<3&&Math.abs(f.z-b.z)<3).slice(0,6);b.nn=b.nl.length}
   const k=Object.keys(b.out).find(k=>b.out[k]>0);if(k&&outTo(b,k))b.out[k]--;
   if(b.t=='store'&&b.pick&&res[b.pick]>0&&outTo(b,b.pick))res[b.pick]--;
-  b.idle=idle1(b);b.on=POW[b.t]?b.use>0?1:0:m.s||b.t=='reaper'?b.idle?0:1:0;if(b.on)z+=m.z||0}
+  b.idle=idle1(b);b.on=POW[b.t]?b.use>0?1:0:m.s||b.t=='reaper'?b.idle?0:1:0;if(b.on){z+=m.z||0;const r=b.t=='boiler'?0:rateOf(b),add=(k,n,i)=>{(sec[k]=sec[k]||[0,0])[i]+=n};if(r&&m.near)for(const n of b.nl)add(yld(n),r/b.nl.length,0);else if(r)add(m.o[0],r*m.o[1],0);for(const k in m.i||{})add(k,r*m.i[k],1);if(m.burn&&b.fk)add(b.fk,1/m.burn[b.fk],1)}}
+ /* smoothed over a few seconds, as machines stop and start between loads */
+ for(const k of rks()){const s=sec[k]||[0,0],f=flow1[k]=flow1[k]||[0,0];for(const i of[0,1])f[i]+=(s[i]-f[i])*.08}if((flowN=(flowN+1)%4)==0){const o={};for(const k in flow1){const v=flow1[k].map(n=>Math.round(n*100)/100);if(v[0]||v[1])o[k]=v}gs.w.fl=o}
  return z}
+/* goes a second, at the speed it's running now */
+let flow1={},flowN=0;const rateOf=b=>{const m=MACH[b.t];return b.t=='reaper'?(b.nn||0)*SW.reap/T.cropWork*T.cropFood*crop():m.s?(m.near?Math.min(4,b.nn)/4:1)*(m.p&&has('oiled')?1.4:1)/m.s:0},crop=()=>(winter()?.5:1)*(wx=='rain'?1.35:wx=='dry'?.5:1);
 function runMach(dt){for(const b of blds){const m=MACH[b.t];if(!m||b.con)continue;
- if(m.range){const k=Object.keys(m.i)[0];b.cd-=dt;if(b.pw&&b.inq[k]>0&&b.cd<=0){const c=cen(b),z=nearest(zs,c,m.range,q=>!q.dead);if(z){b.aim=Math.atan2(z.x-c.x,z.z-c.z);b.cd=m.rate;b.kick=.12;b.inq[k]--;snd(m.splash?'boom':'arrow');fire(c.x,1.2,c.z,()=>[z.x,z.z],Math.max(.12,dist(z,c)*(m.splash?.03:.05)),shellM,m.splash?.2:.5,()=>{if(!m.splash)return hurtZ(z,m.dmg);puff(z.x,z.z,m.splash);for(const q of[...zs])if(!q.dead&&dist(q,z)<m.splash)hurtZ(q,m.dmg)})}}continue}
+ if(m.range){const k=Object.keys(m.i)[0];b.cd-=dt;if(b.pw&&!b.off&&b.inq[k]>0&&b.cd<=0){const c=cen(b),z=nearest(zs,c,m.range,q=>!q.dead);if(z){b.aim=Math.atan2(z.x-c.x,z.z-c.z);b.cd=m.rate;b.kick=.12;b.inq[k]--;snd(m.splash?'boom':'arrow');fire(c.x,1.2,c.z,()=>[z.x,z.z],Math.max(.12,dist(z,c)*(m.splash?.03:.05)),shellM,m.splash?.2:.5,()=>{if(!m.splash)return hurtZ(z,m.dmg);puff(z.x,z.z,m.splash);for(const q of[...zs])if(!q.dead&&dist(q,z)<m.splash)hurtZ(q,m.dmg)})}}continue}
  if(!b.on)continue;
- if(m.burn){if((b.fire=(b.fire||0)-dt)<=0){const k=Object.keys(m.burn).find(k=>b.inq[k]>0);if(k){b.inq[k]--;b.fire=m.burn[k]}else b.fire=0}continue}
- if(b.t=='reaper'){for(const f of b.nl||[])if(!f.gone&&!f.by&&(f.gr=(f.gr||0)+dt*.4/T.cropWork*(winter()?.5:1)*(wx=='rain'?1.35:wx=='dry'?.5:1))>=1){f.gr=0;b.out.food=(b.out.food||0)+T.cropFood}continue}
- if(!m.s)continue;b.m2=(b.m2||0)+dt/m.s*(m.near?Math.min(4,b.nn)/4:1)*(m.p&&has('oiled')?1.4:1);if(b.m2<1)continue;b.m2=0;if(idle1(b)){b.on=0;continue}for(const k in m.i||{})b.inq[k]-=m.i[k];
- let[k,n]=m.o;if(m.near){const t=pickR(b.nl);t.sh=.15;k=yld(t)}b.out[k]=(b.out[k]||0)+n;const near2=bodies().some(p=>dist(p,b)<12);if(near2)snd(b.t=='feller'?'chop':['furnace','toolmaker','steelworks'].includes(b.t)?'forge':'mine')}}
+ if(m.burn){if((b.fire=(b.fire||0)-dt)<=0){const k=Object.keys(m.burn).find(k=>b.inq[k]>0);if(k){b.inq[k]--;b.fk=k;b.fire=m.burn[k];if(Math.random()<.6&&nearMe(b))snd('steam')}else b.fire=0}continue}
+ if(b.t=='reaper'){for(const f of b.nl||[])if(!f.gone&&!f.by&&(f.gr=(f.gr||0)+dt*SW.reap/T.cropWork*crop())>=1){f.gr=0;b.out.food=(b.out.food||0)+T.cropFood}continue}
+ if(!m.s)continue;b.m2=(b.m2||0)+dt*rateOf(b);if(b.m2<1)continue;b.m2=0;if(idle1(b)){b.on=0;continue}for(const k in m.i||{})b.inq[k]-=m.i[k];
+ let[k,n]=m.o;if(m.near){const t=pickR(b.nl);t.sh=.15;k=yld(t)}b.out[k]=(b.out[k]||0)+n;/* only now and then, or a big factory would never shut up */if(Math.random()<.3&&nearMe(b))snd({feller:'saw',sawmill:'saw',furnace:'forge',toolmaker:'forge',steelworks:'forge',bore:'drill',pump:'steam'}[b.t]||'mine')}}
+const nearMe=b=>bodies().some(p=>dist(p,b)<9);
 /* you beside a machine: load what it needs and take what it's made */
 function workMach(dt){const need=b=>{const m=MACH[b.t],e=m.i||m.burn;return e&&!(m.burn&&total(b.inq)>9)&&Object.keys(e).find(k=>res[k]>0&&(b.inq[k]||0)<holds(m))},b=nearest(blds,P,1.6,b=>MACH[b.t]&&!b.con&&(total(b.out)||need(b)));if(!b)return false;
  const c=cen(b);P.ry=Math.atan2(c.x-P.x,c.z-P.z);P.act='heal';if((P.ld=(P.ld||0)+dt)<.12)return true;P.ld=0;const o=Object.keys(b.out).find(k=>b.out[k]>0);if(o){const n=b.out[o];b.out[o]=0;gain(o,n,c.x,c.z);snd('tend')}else{const k=need(b);res[k]--;b.inq[k]=(b.inq[k]||0)+1}return true}
 
 /* ---- danger: noise builds up, some attacks just happen, and now and then there's a horde ---- */
 const DIRS=['east','south-east','south','south-west','west','north-west','north','north-east'],dirN=a=>DIRS[(Math.round(a/.7854)%8+8)%8];
-const sizeS=n=>Math.min(SW.most,Math.max(2,Math.round(n*(1+T.friend*(bodies().length-1))*DIFF[lev].z*(nests()?1:.7)))),hordeN=()=>sizeS(9+hardS()*2.2);
-function wave(n,why){const h=hardS(),loud=blds.filter(b=>b.on),any=blds.filter(b=>MACH[b.t]),o=why=='noise'&&loud.length?pickR(loud):why=='random'&&any.length&&rand()<.6?pickR(any):HQ,c=cen(o),big=why=='horde',/* from the far side of what they're after, or they'd meet the fire first */a=(hyp(c.x-C,c.z-C)>4?Math.atan2(c.z-C,c.x-C)+rnd(-1.2,1.2):rnd(0,6.28)),sides=big?1+Math.min(3,gs.w.hz):1;n=sizeS(n);
+const sizeS=n=>Math.min(SW.most,Math.max(2,Math.round(n*(1+T.friend*(bodies().length-1))*DIFF[lev].z*(nests()?1:.7)))),hordeN=()=>sizeS(5+hardS()*1.8+gs.w.hz*2);
+function wave(n,why){const h=hardS(),loud=blds.filter(b=>b.on),any=blds.filter(b=>MACH[b.t]&&b.t!='bench'),o=why=='noise'&&loud.length?pickR(loud):why=='random'&&any.length&&rand()<.6?pickR(any):HQ,c=cen(o),big=why=='horde',/* from the far side of what they're after, or they'd meet the fire first */a=(hyp(c.x-C,c.z-C)>4?Math.atan2(c.z-C,c.x-C)+rnd(-1.2,1.2):rnd(0,6.28)),sides=big?1+Math.min(3,gs.w.hz):1;n=sizeS(n);
  for(let i=0;i<n;i++){const b=a+(i%sides)*6.283/sides+rnd(-.3,.3),[x,z]=dry(clamp(c.x+Math.cos(b)*27,2,N-3),clamp(c.z+Math.sin(b)*27,2,N-3));gs.w.q.push([h>7&&i%7==6?'bloat':h>5&&i%8==7?'brute':h>5&&i%6==5?'spit':h>2&&i%4==3?'run':'walk',x,z])}
- if(big&&gs.w.hz)gs.w.q.splice(n>>1,0,[BOSS[(gs.w.hz-1)%4],...gs.w.q[0].slice(1)]);flowDirty=true;dirtyT=0;snd(big?'howl':'dusk');
- say(big?`The horde is here, from ${sides>1?'every side':'the '+dirN(a)}!`:`${n} zombies are coming from the ${dirN(a)}`+(o.hq?'.':`, ${why=='noise'?'drawn by the noise':'heading'}${why=='noise'?' of':' for'} your ${B[o.t].n.toLowerCase()}.`),7)}
+ if(big&&gs.w.hz)gs.w.q.splice(n>>1,0,[BOSS[(gs.w.hz-1)%4],...gs.w.q[0].slice(1)]);flowDirty=true;dirtyT=0;snd(big?'howl':'groan');arrT=big?SW.lead*1.4:SW.lead;/* a marker, so you can see where they'll come from */gs.w.warn={l:big?'Horde ':'Zombies ',x:c.x+Math.cos(a)*20,z:c.z+Math.sin(a)*20,t:arrT+14};
+ say(big?`The horde is coming, from ${sides>1?'every side':'the '+dirN(a)}! Get back to your defences.`:`You hear groaning. ${n} zombies are coming from the ${dirN(a)}`+(o.hq?'.':`, ${why=='noise'?'drawn by the noise':'heading'}${why=='noise'?' of':' for'} your ${B[o.t].n.toLowerCase()}.`),7)}
 let tickT=0,arrT=0;
 function stepSolo(dt){const w=gs.w,was=time-dt;moveBelts(dt);runMach(dt);
  if((tickT-=dt)<=0){tickT=.5;const z=tickMach();w.h=clamp(w.h+(z?z*.5*SW.heat*(night?1.3:1):-.1),0,100);
   if(gs.at&&seen[idx(gs.at.x|0,gs.at.z|0)])gs.at=null;for(const q of zs)if(q.burn>0&&!q.dead){q.burn-=.5;hurtZ(q,q.bd*.5);if(rand()<.7)puff(q.x,q.z,.35)}
-  if(gs.ease&&day>1){if(w.h>=100){w.h=0;wave(2+hardS()*.9,'noise')}else if(now()>w.rt&&!raiders&&!(day==w.hn&&!night)){w.rt=now()+rnd(130,340);wave(1+hardS()*.8,'random')}}}
+  if(gs.ease&&day>1){if(w.h>=100){w.h=0;w.nw=0;wave(2+hardS()*.9,'noise')}else if(now()>w.rt&&!raiders&&!(day==w.hn&&!night)){w.rt=now()+rnd(...SW.gap);wave(1+hardS()*.6,'random')}}
+  const nw=w.h>=85?2:w.h>=55?1:0;if(nw>(w.nw||0)){w.nw=nw;say(nw>1?'Your machines are very loud now. An attack is close.':'The noise of your machines is carrying. Zombies will come for it before long.',7)}else if(w.h<40)w.nw=0;if(w.warn&&(w.warn.t-=.5)<=0)w.warn=null}
  if(w.q.length&&(arrT-=dt)<=0){arrT=.45;const[k,x,z]=w.q.shift();addZ(k,x,z,{goal:'fire'})}
- if(!night&&was<T.day-T.dusk&&time>=T.day-T.dusk)say(day==w.hn?'The horde comes tonight. Get ready!':'It\'s getting dark.',6);
- if(!night&&time>=T.day){night=true;time=0;snd('dusk');say('Night '+day+'.',4);if(day==w.hn){wave(9+hardS()*2.2,'horde');w.hz++;w.hn=day+rnd(SW.horde[1],SW.horde[2]+1)|0}}
+ /* a few come every night, and again before morning once you've had time to settle in */if(night&&day!=w.hn&&(was<8&&time>=8||day>3&&was<32&&time>=32))wave(was<8?1.5+hardS()*.5:1+hardS()*.35,'night');
+ if(!night&&was<T.day-T.dusk&&time>=T.day-T.dusk)say(day==w.hn?'The horde comes tonight. Get ready!':'It\'s getting dark. Zombies come at night, so get back to the fire.',6);
+ if(!night&&time>=T.day){night=true;time=0;snd('dusk');say('Night '+day+'.',4);if(day==w.hn){wave(5+hardS()*1.8+w.hz*2,'horde');w.hz++;w.hn=day+rnd(SW.horde[1],SW.horde[2]+1)|0}}
  else if(night&&time>=T.night)dawnS()}
-function dawnS(){tally();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+='Not enough to eat, so you\'re slow today. '}
- for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+40);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
+function dawnS(){tally();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+=`There wasn't enough to eat. You're slower and weaker${hungry>1?', and it\'s getting worse':''}. `}
+ for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+30);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
  for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich)n.n=Math.max(n.n,Math.min(90,n.n+15));
- for(const q of zones)if(bodies().every(p=>dist(p,q)>30))guards(q);newEvent();if(day==w.hn)t+='A horde is coming tonight. ';else if(day==w.hn-1)t+='A horde is coming tomorrow night. ';gs.ease=1;
+ for(const q of zones)if(bodies().every(p=>dist(p,q)>30))guards(q);newEvent();if(day==w.hn)t+='A horde is coming tonight. ';else if(day==w.hn-1)t+='A horde is coming tomorrow night. Build walls and traps, and stock up on food. ';gs.ease=1;
  snd('dawn');say(t,9);tally();use=[{},use[0]];save()}
 
 /* ---- losing. Going down with a friend still up just means waiting for them, as in every other mode ---- */
@@ -114,11 +123,11 @@ function lostLife(why){const w=gs.w;if(w.die=='bed')return false;if(w.die=='few'
  const b=day>opts.sbest;if(b){opts.sbest=day;keep()}if(!god)forget('solo');end(false,'You held out until day '+day,`${why} ${kills} zombies went before you, and you reached the ${AGES[age()].n.toLowerCase()} age.${b?' That\'s your best yet.':' Your best is day '+opts.sbest+'.'}`);return true}
 const downS=v=>pls.every(p=>p===v||p.out>0)&&lostLife('You fell.');
 /* the fire going out costs a life too. The dead scatter, and it can be lit again */
-function fireOut(){if(lostLife('The fire went out.'))return;HQ.hp=HQ.max*.5;gs.w.q=[];for(const z of zs)if(z.goal=='fire')z.dead=2;let n=0;for(const k in res){const u=res[k]*.25|0;res[k]-=u;n+=u}snd('bad');say(`The fire went out. You got it lit again, but lost ${n} of what was stored.`,8)}
+function fireOut(){if(lostLife('The fire went out.'))return;HQ.hp=HQ.max*.6;gs.w.q=[];/* a breather, or one bad night leads straight to the next */gs.w.rt=Math.max(gs.w.rt,(day-1)*(T.day+T.night)+(night?T.day+time:time)+SW.gap[1]*1.5);if(night)time=Math.max(time,33);for(const z of zs)if(z.goal=='fire')z.dead=2;let n=0;for(const k in res){const u=res[k]*.25|0;res[k]-=u;n+=u}snd('bad');say(`The fire went out. You got it lit again, but lost ${n} of what was stored.`,8)}
 
 /* ---- learning, and weapons made from parts ---- */
 const ageOpen=i=>!AGES[i].soon&&(!AGES[i].key||has(AGES[i].key)),lessons=()=>AGES.flatMap((a,i)=>ageOpen(i)?a.l:[]);
-function learnS(k){const t=lessons().find(t=>t[0]==k);if(!t||!solo()||has(k)||!cnt('bench')||!can(t[3]))return false;pay(t[3]);learn(k);beltV++;if(k=='wind')toMarsh();if(k=='wind')say('The age of wind! Put a windmill near some trees, with a tree feller beside it.',8);if(k=='steam')say('The age of steam! A boiler burns wood or oil, and powers machines all around it.',8);return true}
+function learnS(k){const t=lessons().find(t=>t[0]==k);if(!t||!solo()||has(k)||!cnt('bench')||!can(t[3]))return false;pay(t[3]);learn(k);beltV++;if(k=='wind')toMarsh();if(k=='wind')say('The age of wind! Put a windmill near some trees, with a tree feller beside it.',8);if(k=='steam')snd('whistle'),say('The age of steam! A boiler burns wood or oil, and powers machines all around it.',8);return true}
 const PW=()=>({h:'rock',l:'stick',x:'',own:['h.rock','l.stick']}),wepOf=q=>q.gear.w||(q.gear.w=PW());
 /* what a set of parts does */
 function wepStat(w){const h=PART.h[w.h],l=PART.l[w.l],x=PART.x[w.x];return{d:Math.round(h.d*(l.d||1)*(x.d||1)),cd:.45*(h.r||1)*(l.r||1),far:(h.far||0)+(l.far||0),all:h.all,burn:x.burn||0,shove:.35+(h.shove||0)+(l.shove||0)+(x.shove||0),chop:h.chop||1,mine:h.mine||1}}

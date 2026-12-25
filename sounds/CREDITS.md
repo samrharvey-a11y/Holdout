@@ -45,3 +45,10 @@ Every sound here is CC0 (free to use, no credit needed), taken from the npm pack
 | bg-wind.mp3 | opengameart/wind-4.mp3 | an author on OpenGameArt |
 | bg-fire.mp3 | opengameart/campfire-1.mp3 | an author on OpenGameArt |
 | bg-raid.mp3 | opengameart/drum-1, drum-2 | an author on OpenGameArt |
+| saw1.mp3 | opengameart/sawing-1.mp3 | an author on OpenGameArt |
+| saw2.mp3 | opengameart/sawing-2.mp3 | an author on OpenGameArt |
+| steam1.mp3 | opengameart/hiss-1.mp3 | an author on OpenGameArt |
+| steam2.mp3 | opengameart/hiss-3.mp3 | an author on OpenGameArt |
+| drill1.mp3 | opengameart/drill-1.mp3 | an author on OpenGameArt |
+| whistle1.mp3 | opengameart/steam_whistle-1.mp3 | an author on OpenGameArt |
+| bg-works.mp3 | sci-fi-sounds/engineCircular_002.mp3 | Kenney |

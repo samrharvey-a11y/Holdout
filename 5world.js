@@ -13,9 +13,10 @@ function ringSolo(b){const l=[],about={a:'about',i:'info',l:'About'},hp=stat('hp
  if(b.t=='store'){s=rks().filter(k=>res[k]>0).map(k=>stat(k,res[k],k)).join('')||hp;for(const k of rks())if(res[k]>0||b.pick==k)l.push({a:'snd'+k,i:k,l:cap1(k),on:b.pick==k,tip:b.pick==k?'Stop sending '+k+' out':'Send '+k+' out on a belt'})}
  if(POW[b.t])s+=stat('gear',(b.use||0)+'/'+POW[b.t]()[0],'Machines it powers');if(b.t=='belt'&&has('cross'))l.push({a:'xing',i:'cross',l:'Crossing',t:'Belt crossing',d:'Let another belt cross over here',c:B.cross.c});
  if(b.t=='farm')s+=stat('food',Math.round((b.gr||0)*100)+'%','Grown');
+ if(!['bench','store'].includes(b.t)&&MACH[b.t])l.unshift({a:'off',i:b.off?'speed':'rest',l:b.off?'Turn on':'Turn off',on:!!b.off});
  if(m.near||b.t=='reaper')s+=stat(b.t=='reaper'?'farm':m.near[0],b.nn||0,'In reach');
  for(const k in m.i||m.burn||{})s+=stat(k,(b.inq[k]||0)+(m.o?'/'+m.i[k]:''),'Loaded');for(const k in b.out||{})if(b.out[k])s+=`<span title="Made">&rarr;${ic(k)}${b.out[k]}</span>`;
- if(m.i||m.p||m.burn)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range?'<em>Ready</em>':'<em>Working</em>';
+ if(m.i||m.p||m.burn)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range?'<em>Ready</em>':rateOf(b)?`<em>${perS(rateOf(b))} ${m.near&&m.near.length>1?'':m.near?m.near[0]:m.o[0]} a second</em>`:'<em>Working</em>';
  l.push(about);rm();return{n:D.n,h:b.hp/maxHp(b),s,l}}
 const reachOf=t=>POW[t]?POW[t]()[1]:MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:0):0;
 /* screens of the ordinary game that mean something else here */
@@ -33,10 +34,18 @@ Object.assign(VIEWS,{
    bar1('dmg','Damage',q.d,o.d,80)+bar1('rate','Hits a second',1/q.cd,1/o.cd,4)+bar1('range','Reach',1.4+q.far,1.4+o.far,2.8)+row('h','Head')+row('l','Handle')+row('x','Extra')+
    `<div class="td" style="--b:var(--fire)">${ic('weapon')}<div><b>${wepName(v)}</b><p>${Object.keys(c).length?cs(c):same?'':'You already have these parts'}</p></div>${`<button data-a="x:forge" class="main" ${no?'disabled':''}>${no||'Make it'}</button>`}</div>`]},
  danger(){const w=gs.w,l={};for(const b of blds)if(b.on)l[b.t]=(l[b.t]||0)+(MACH[b.t].z||0);const top=Object.keys(l).filter(k=>l[k]).sort((a,b)=>l[b]-l[a]);
-  return['Danger',`<div class="load noise"><i style="width:${w.h}%"></i><b>Noise ${w.h|0} of 100</b></div><p>Running machines make noise and smoke. When this fills up, zombies come for whatever is loudest, and it starts again.</p>`+(top.length?`<div class="stat">${top.slice(0,4).map(k=>`<span>${ic(k)}<b>${l[k]}</b>${B[k].n}</span>`).join('')}</div>`:'')+
-   line('boss',`A horde comes <b>${hordeTxt()}</b>. About ${hordeN()} zombies${w.hz?', with something huge':''}.`,'','',hordeIn()<2)+line('walk','Small groups can turn up at any time.')+line('bloat',nests()?`${nests()} nests are left out there. Clear them all and every attack is a third smaller.`:'Every nest is gone, so attacks are smaller.')+
+  return['Danger',`<div class="load noise"><i style="width:${w.h}%"></i><b>Noise ${w.h|0} of 100</b></div><p>Running machines make noise and smoke. When this fills up, zombies come for whatever is loudest, and it starts again.</p><div class="row">${btn('x:hush:1',ic('rest')+' Turn noisy machines off')}${btn('x:hush:0',ic('speed')+' Turn them back on')}</div>`+(top.length?`<div class="stat">${top.slice(0,4).map(k=>`<span>${ic(k)}<b>${l[k]}</b>${B[k].n}</span>`).join('')}</div>`:'')+
+   line('boss',`A horde comes <b>${hordeTxt()}</b>. About ${hordeN()} zombies${w.hz?', with something huge':''}.`,'','',hordeIn()<2)+line('walk','A few zombies come every night, and small groups come by day. You get a warning and a marker each time.')+line('bloat',nests()?`${nests()} nests are left out there. Clear them all and every attack is a third smaller.`:'Every nest is gone, so attacks are smaller.')+
    line(DIE[w.die][2],`<b>${DIE[w.die][0]}.</b> ${w.die=='few'?`${w.lives} left, and you're weaker with each one you lose.`:DIE[w.die][1]+'.'}`)]}});
-Object.assign(XTRA,{
+/* made and used a second, for the numbers under each resource */
+const perS=n=>n>=10?n.toFixed(0):n>=.95?n.toFixed(1):n.toFixed(2),flowOf=k=>solo()&&gs.w.fl&&gs.w.fl[k]||[0,0];
+/* the first time something dangerous is about to happen, say so properly */
+const HEADS=[[()=>day==1&&time>T.day-28,'night','Night is coming','Zombies come every night. Tonight it\'s only a few. When you hear groaning, a marker shows which way they\'re coming from, and you have a few seconds to get ready.','Stand near them to fight. A better weapon makes a big difference, and so do walls.'],
+ [()=>gs.w.h>=30,'noise','Your machines are loud','Every machine makes noise, and it adds up. When the round button on the right is full, zombies come for your loudest machine.','You can turn any machine off by tapping it, or turn them all off in Danger.'],
+ [()=>hordeIn()<=1,'boss','A horde is coming','Every few nights a horde attacks, and it\'s far bigger than anything else. The number on the round button is how many nights are left.','Put walls and spikes around your fire, make a better weapon, and keep some food back to heal with.']];
+function heads(){if(!opts.pop||net.on||god||panel||mode||ringOn||over||raiders)return;const i=HEADS.findIndex((h,i)=>!(opts.seenS>>i&1)&&h[0]());if(i<0)return;opts.seenS|=1<<i;keep();sheet({k:'heads',i})}
+TOPIC.heads='noise';VIEWS.heads=()=>{const h=HEADS[view.i];return[h[2],`<div class="soon hd">${ic(h[1])}<p>${h[3]}</p><p><b>${h[4]}</b></p></div>${h[1]=='boss'?`<p class="mid">About ${hordeN()} zombies, ${hordeTxt()}.</p>`:''}<button data-a="x:shut" class="main wide">Got it</button>`]};
+Object.assign(XTRA,{shut(){open_(null)},hush(v){cmd('hush',+v);render()},
  age(a){view.a=+a;view.i=null;render()},les(i){/* a second tap learns it */const a=view.a==null?age():view.a,t=AGES[a].l[+i];if(view.i===+i&&performance.now()-view.at<450&&t)cmd('learn',t[0]);view.i=+i;view.at=performance.now();render()},
  learn(k){cmd('learn',k);view.i=null;render()},part(s,k){view.w[s]=k||'';render()},forge(){const w=view.w;cmd('craft',w.h,w.l,w.x);render()}});
 /* what's wrong, for this world */
@@ -45,13 +54,13 @@ function wrongsS(){const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:$
  if(!cnt('bench')&&day>1)add(80,'bench','There\'s no workbench','Build one','x:build:bench');if(res.food<eat())add(75,'food',`Tomorrow needs ${eat()} food and you have ${res.food}`,'Build a farm','x:build:farm');
  const nw=blds.filter(b=>b.idle=='No power');if(nw.length)add(60,'windmill',`${plural(nw.length,'machine')} with no power`,...(has('steam')?['Build a boiler','x:build:boiler']:['Build a windmill','x:build:windmill']));
  const br=blds.filter(b=>!b.con&&b.t!='belt'&&b.hp<maxHp(b)*.6);if(br.length)add(50,'build',`${plural(br.length,'damaged building')}. Stand beside to repair`,'Show me',at(br[0]));
- const id=blds.find(b=>b.idle&&b.idle!='No power'&&b.t!='bench');if(id)add(30,id.t,`${B[id.t].n}: ${id.idle[0].toLowerCase()+id.idle.slice(1)}`,'Show me',at(id));if(canLearn())add(25,'tech','You can learn something new','Learn','x:sheet:tech');
+ const id=blds.find(b=>b.idle&&b.idle!='Off'&&b.idle!='No power'&&b.t!='bench');if(id)add(30,id.t,`${B[id.t].n}: ${id.idle[0].toLowerCase()+id.idle.slice(1)}`,'Show me',at(id));if(canLearn())add(25,'tech','You can learn something new','Learn','x:sheet:tech');
  return l.sort((a,b)=>b.n-a.n)}
 const TUTS=[
  ['Gather',(finger?'Drag anywhere to walk.':'Hold the mouse button to walk, or use W, A, S and D.')+' Stand next to a tree or rock and you gather by yourself. Empty your bag at the fire.',()=>res.wood>=30||blds.some(b=>b.t=='bench')],
  ['Build a workbench','Tap open ground, then Basics. Everything starts here.',()=>cnt('bench')>0],
  ['Make a weapon','Tap the workbench, then Weapon. An axe chops wood much faster.',()=>wepOf(P).own.length>2],
- ['Grow food','Build a farm plot, and stand by it to work it. You and each friend eat 2 food a morning.',()=>blds.some(b=>b.t=='farm')],
+ ['Grow food','Build a farm plot, and stand by it to work it. You and each friend eat '+SW.food+' food a morning, and you eat to heal by the fire. Go hungry and you get weaker every day.',()=>blds.some(b=>b.t=='farm')],
  ['Learn how to make a furnace','Open Learn. Each thing you learn costs materials, and some of them open up new machines.',()=>has('kiln')],
  ['Find the hills','Follow the marker. Orange rocks are iron ore. Bring some home. It can be a long walk back in the dark.',()=>res.ore>=6||res.iron>0||has('wind')],
  ['Make iron','Build a furnace and stand beside it. You load it and take the iron by yourself.',()=>res.iron>=4||has('wind')],

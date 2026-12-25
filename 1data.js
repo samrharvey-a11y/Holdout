@@ -36,7 +36,7 @@ const B={
 B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,need:'none',d:'It keeps the crossing open. If it falls, the bridge is lost.'};
 /* ready-made outposts. r = how far out the walls go */
 const PLAN={post:{n:'Outpost',i:'depot',r:0,d:'A drop-off and a bow stand.'},fort:{n:'Walled outpost',i:'wall',r:3,d:'A drop-off and a bow stand, with walls round them and a gate.'},ring:{n:'Site fort',i:'gate',r:5,d:'Wide enough to go round a quarry or wreck yard. Trees and rocks in the way are left, so clear them for a full wall.'}};
-const armed=b=>b.t=='turret'||b.t=='mortar',solidT=t=>t!='farm'&&t!='trap';
+const armed=b=>b.t=='turret'||b.t=='mortar',/* you can walk over belts. In the solo world nothing can walk over spikes, and everywhere else zombies can */solidT=t=>t!='farm'&&t!='belt'&&t!='cross'&&(t!='trap'||solo());
 const CAMP=[0,{r:10,cap:5,hp:900},{r:13,cap:8,hp:1400,c:{wood:50,stone:40,scrap:10}},{r:16,cap:13,hp:2000,c:{wood:130,stone:110,scrap:35,iron:10}},{r:19,cap:20,hp:3000,c:{wood:260,stone:220,scrap:80,iron:40}},{r:21,cap:26,hp:4300,c:{wood:420,stone:360,scrap:300,iron:80}}];
 const SHED=[0,{n:'Handcarts',cap:20,sp:2.5,crew:2},{n:'Wagons',cap:50,sp:3.1,crew:3,c:{wood:60,stone:30,scrap:15}},{n:'Motor trucks',cap:110,sp:4.8,crew:4,need:'motor',burn:['fuel',1],c:{iron:30,scrap:30,fuel:10}},{n:'Horse carts',cap:80,sp:3.9,crew:3,need:'horses',burn:['food',3],c:{wood:80,food:60,scrap:20}}];
 /* what each shed can become. Horses and engines both follow wagons */
@@ -151,12 +151,12 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound =================
    chop1.mp3 and chop2.mp3 in the sounds folder take turns as snd('chop'). Ones that start with bg- loop in the background */
-let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25};
+let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3};
 /* here = only on this screen */
 function snd(k,here){if(!here)relay('snd',k);if(!AC||!opts.sfx||!Object.hasOwn(BUF,k))return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=pickR(BUF[k]);o.playbackRate.value=rnd(.93,1.07);g.gain.value=(VOL[k]||.3)*opts.sfx;o.connect(g).connect(AC.destination);o.start()}
 function loadSounds(){for(const f in SFX){const k=f.replace(/\d+$/,''),d=AC.decodeAudioData(Uint8Array.from(atob(SFX[f]),c=>c.charCodeAt(0)).buffer,b=>{if(!f.startsWith('bg-'))return void(BUF[k]=BUF[k]||[]).push(b);const o=AC.createBufferSource(),g=LOOP[k.slice(3)]=AC.createGain();g.gain.value=0;o.buffer=b;o.loop=true;o.connect(g).connect(AC.destination);o.start()},()=>{});if(d)d.catch(()=>{})}}
 /* birds by day, crickets by night, weather, the fire when you're close, and drums while there are raiders */
-function ambience(){if(!AC)return;const on=panel!='pStart'&&!over,r=on&&raid(),wet=wx=='rain'||wx=='storm',v={day:!night&&!wet&&!winter()?.3:0,night:night&&!wet&&!r?.25:0,rain:wet?.4:0,wind:wx=='storm'||wx=='cold'?.35:0,fire:clamp(1-hyp(P.x-C,P.z-C)/9,0,1)*.4,raid:r?.4:0};
+function ambience(){if(!AC)return;const on=panel!='pStart'&&!over,r=on&&raid(),wet=wx=='rain'||wx=='storm',v={day:!night&&!wet&&!winter()?.3:0,night:night&&!wet&&!r?.25:0,rain:wet?.4:0,wind:wx=='storm'||wx=='cold'?.35:0,fire:clamp(1-hyp(P.x-C,P.z-C)/9,0,1)*.4,raid:r?.4:0,/* machines running near you */works:on&&solo()?Math.min(.32,blds.filter(b=>b.on&&hyp(b.x-P.x,b.z-P.z)<11).length*.07):0};
  for(const k in LOOP)LOOP[k].gain.setTargetAtTime(on?v[k]*opts.bg:0,AC.currentTime,.8);if(r&&Math.random()<.035)snd('groan',1)}
 addEventListener('pointerup',()=>{try{if(!AC){AC=new(window.AudioContext||webkitAudioContext)();loadSounds()}if(!document.hidden)AC.resume()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});

@@ -34,8 +34,17 @@ r=await ev(()=>{tech.add('belts');for(const[x,z]of[[4,9],[5,9],[6,9],[4,11]])add
 assert(r.pl>10&&r.pl<19,'planks '+r.pl);assert.equal(r.w,0);assert.equal(r.trees,4);assert(r.h>2,'noise '+r.h);assert.deepEqual(r.on,['feller','sawmill','windmill']);
 // a store sends out what you pick, and a harvester farms
 await yard();
-r=await ev(()=>{tech.add('belts');const s=mk1('store',5,5),t=mk1('furnace',8,5);mk1('belt',6,5);mk1('belt',7,5);ringDo(s,'sndore');const o=res.ore;P.x=C-8;go(12);const got=t.inq.ore,x=o-res.ore;ringDo(s,'sndore');mk1('windmill',5,12);mk1('reaper',5,10);for(const[a,c]of[[4,9],[5,9],[6,9]])mk1('farm',a,c);const f=res.food;go(60);const h=blds.find(b=>b.t=='reaper').out.food;return[got,x,s.pick,h]});
+r=await ev(()=>{tech.add('belts');const s=mk1('store',5,5),t=mk1('furnace',8,5);mk1('belt',6,5);mk1('belt',7,5);ringDo(s,'sndore');const o=res.ore;P.x=C-8;go(12);const got=t.inq.ore,x=o-res.ore;ringDo(s,'sndore');mk1('windmill',5,12);mk1('reaper',5,10);for(const[a,c]of[[4,9],[5,9],[6,9]])mk1('farm',a,c);for(const f of blds)if(f.t=='farm')f.gr=.95;go(60);const h=blds.find(b=>b.t=='reaper').out.food;return[got,x,s.pick,h]});
 assert.deepEqual(r.slice(0,3),[10,12,'']);assert(r[3]>=10,'harvested '+r[3]);
+// a machine can be turned off, and then it does nothing and makes no noise. Rates show while it works
+await yard();
+r=await ev(()=>{const f=mk1('furnace',5,5);f.inq={ore:20};f.b=0;Object.assign(f.inq,{wood:20});go(12);const fl=JSON.parse(JSON.stringify(gs.w.fl)),bar=f.m2>=0,rate=rateOf(f),n=total(f.out);ringDo(f,'off');go(15);const i=total(f.out),h=tickMach(),off=[f.off,f.on,idle1(f),total(f.out)];ringDo(f,'off');go(15);return{fl,bar,rate,n,i,h,off,back:total(f.out)}});
+assert(r.rate>0&&r.fl.iron&&r.fl.iron[0]>0&&r.fl.ore[1]>0,'rates '+JSON.stringify(r));assert.deepEqual(r.off.slice(0,3),[1,0,'Off']);assert.equal(r.off[3],r.i);assert(r.i-r.n<=1&&r.back>r.i,'off and on '+JSON.stringify(r));
+// spikes can't be walked over here, belts can, and spikes hurt what attacks them
+r=await ev(()=>{for(const b of[...blds])rmB(b);const t=mk1('trap',5,5),b=mk1('belt',7,5),z=addZ('walk',C+5.5,C+4.4,{goal:'fire'});const p={x:C+5.5,z:C+5.2},q={x:C+7.5,z:C+5.2};solid(p,.3);solid(q,.3);return[!!blk(t.x,t.z),!!blk(b.x,b.z),p.z<C+5,q.z==C+5.2]});assert.deepEqual(r,[true,false,true,true]);
+// a few come on the first night, with a warning first. Going hungry makes you weaker, and healing by the fire eats food
+r=await ev(()=>{for(const z of zs)z.dead=2;sweep();raiders=0;gs.w.q=[];day=1;night=true;time=7;gs.w.hn=5;P.x=C+20;go(2);const w=gs.w.warn&&gs.w.warn.l,q=gs.w.q.length,early=zs.filter(z=>z.goal=='fire').length;go(14);const n=zs.filter(z=>z.goal=='fire').length;for(const z of zs)z.dead=2;sweep();raiders=0;gs.w.q=[];res.food=10;hungry=0;P.hp=40;P.x=C+2.4;P.z=C;go(4);const f=res.food,h=P.hp;res.food=0;const a=pmax();hungry=2;return{w,q,early,n,f,h,hung:eat()}});
+assert.equal(r.w,'Zombies ');assert(r.q>0&&r.early==0&&r.n>0&&r.n<5,'first night '+JSON.stringify(r));assert(r.f<10&&r.h>60,'healing '+JSON.stringify(r));assert.equal(r.hung,6);await yard();await ev(()=>{hungry=0;night=false;time=20;res.food=30});
 // by hand: stand beside a furnace
 assert(await ev(()=>{for(const b of[...blds])rmB(b);const f=mk1('furnace',3,3),i=res.iron;P.x=C+3.5;P.z=C+4.7;go(30);return res.iron-i})>=5);
 // taking a machine down gives back what was inside
@@ -56,7 +65,7 @@ assert(r.h<5&&r.q>=2&&r.m&&r.gone,JSON.stringify(r));
 // day and night turn by themselves. A horde comes on its night, and the next is set
 await yard();
 r=await ev(()=>{gs.w.hn=2;time=T.day-.1;const f=res.food;go(1);const n=night,q=gs.w.q.length+zs.length,nx=gs.w.hn;for(const z of zs)z.dead=2;gs.w.q=[];sweep();time=T.night-.1;const d=day;go(.3);return{n,q,nx,d:day-d,ate:f-res.food,night}});
-assert(r.n&&r.q>=8&&r.nx>=7&&r.nx<=10,JSON.stringify(r));assert.deepEqual([r.d,r.ate,r.night],[1,2,false]);
+assert(r.n&&r.q>=6&&r.nx>=7&&r.nx<=10,JSON.stringify(r));assert.deepEqual([r.d,r.ate,r.night],[1,6,false]);
 // saving, even at night, brings back machines, belts, cargo and the weapon
 r=await ev(()=>{night=true;time=20;tech.add('belts');mk1('store',5,5);const b=mk1('belt',6,5);b.dir=2;b.it='gear';b.p=.4;const f=mk1('furnace',9,9);f.inq={ore:3,wood:2};f.out={iron:4};P.gear.w={h:'maul',l:'pole',x:'nails',own:[]};const w=()=>JSON.stringify([N,day,night,Math.round(time),res,gs.w,wepOf(P),blds.map(b=>[b.t,b.x,b.z,b.dir,b.it,b.inq,b.out]),nat.filter(Boolean).length,seen.reduce((a,c)=>a+c,0),hillA.reduce((a,c)=>a+c,0),zones.length]);const a=w();save();const size=localStorage.getItem('holdout3-solo').length;reset();reset(getSave('solo'));const c=w();draw(.02);return{same:a==c,a,c,size}});
 assert(r.same,r.a.slice(0,400)+'\n'+r.c.slice(0,400));assert(r.size<6e5,'save size '+r.size);

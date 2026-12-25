@@ -19,7 +19,7 @@ const CMD={
  role:setRole,noquest(){if(quest){questFail()}},
  choose,preset,pet:petDog,trek,redo,answer,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
- belt:layBelt,learn:learnS,craft,suggest,research,gear:gearUp,ring:ringDo};
+ belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo};
 /* the horde player can't touch the camp */
 const may=n=>!P.horde||['horde','side','ping'].includes(n);
 function cmd(n,...a){if(!may(n))return'';if(net.role!='guest')return CMD[n](...a);send({c:n,a:a.map(o=>o&&o.nid?{r:o.nid}:o)});net.fresh=performance.now()+800;return 1}
@@ -28,7 +28,7 @@ const send=m=>{if(net.conn&&net.conn.open)net.conn.send(JSON.stringify(m))};
 const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v);
 
 /* ---- host: send only what changed since last time ---- */
-const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire'],
+const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire','off'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde'],

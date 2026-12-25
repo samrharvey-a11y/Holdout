@@ -50,7 +50,9 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
   if(b.t=='depot'&&isWild(b)&&!panel){const[a,c,d]=scr(x,1.95,z);if(d<1&&c>40)tag((b.fm?'Foreman ':'')+sum(b.store)+'/'+depCap(b),a,c,sum(b.store)>=depCap(b)?'#ffb08a':'#f3ead6')}
   if(armed(b)&&(night||raid())&&!b.op&&!(has('auto')&&res.fuel>0)){const[a,c,d]=scr(x,1.5,z);if(d<1)tag('Empty',a,c,'#ffb08a')}if(b.dry&&(night||raid())){const[a,c,d]=scr(x,1.5,z);if(d<1)tag('No scrap',a,c,'#ffb08a')}}
  if(solo())for(const b of blds)if(MACH[b.t])b.wt=b.idle&&!b.con?(b.wt||0)+dt:0;
- if(solo()&&!panel)for(const b of blds)if(b.wt>4&&!MACH[b.t].range&&hyp(b.x-P.x,b.z-P.z)<14){const[a,c,d]=scr(b.x+.5,b.t=='windmill'?2.9:1.6,b.z+.5);if(d<1)tag(b.idle,a,c,'#ffb08a')}else if(MACH[b.t]&&MACH[b.t].range&&!b.con&&b.idle&&(night||raid())){const[a,c,d]=scr(b.x+.5,1.6,b.z+.5);if(d<1)tag(b.idle,a,c,'#ffb08a')}
+ /* how far through its work each machine near you is. A boiler shows how full it is */if(solo()&&!panel&&!ringOn)for(const b of blds){const m=MACH[b.t];if(!m||b.con||b.off||hyp(b.x-P.x,b.z-P.z)>13)continue;const y=b.t=='boiler'?2.2:b.t=='bore'?2:b.t=='furnace'?1.9:1.45;if(m.s&&(b.on||b.m2>0))bar(b.x+.5,y,b.z+.5,b.m2||0,'#f2c545',26);else if(m.burn&&total(b.inq))bar(b.x+.5,y,b.z+.5,total(b.inq)/10,'#ff8a35',26)}
+ if(solo()&&!panel&&!ringOn)for(const b of blds)if(b.t=='farm'&&!b.con&&b.gr>0&&!b.by&&hyp(b.x-P.x,b.z-P.z)<13)bar(b.x+.5,.8,b.z+.9,b.gr,'#f2c545',24);
+ if(solo()&&!panel&&!ringOn)for(const b of blds)if(b.wt>4&&!MACH[b.t].range&&hyp(b.x-P.x,b.z-P.z)<14){const[a,c,d]=scr(b.x+.5,b.t=='windmill'?2.9:1.6,b.z+.5);if(d<1)tag(b.idle,a,c,'#ffb08a')}else if(MACH[b.t]&&MACH[b.t].range&&!b.con&&b.idle&&(night||raid())){const[a,c,d]=scr(b.x+.5,1.6,b.z+.5);if(d<1)tag(b.idle,a,c,'#ffb08a')}
  if(HQ.hp<HQ.max*.99)bar(C,2.1,C,HQ.hp/HQ.max,hpCol(HQ.hp/HQ.max),60);
  for(const z of zs)if(z.hp<z.max*.99&&z.g.visible)bar(z.x,ZK[z.k].s*1.35+.15,z.z,z.hp/z.max,'#e2604a',ZK[z.k].b?70:z.k=='brute'?36:22);
  for(const z of zs)if(z.nm&&z.g.visible&&!panel){const[a,b,d]=scr(z.x,1.75,z.z);if(d<1)tag(z.nm,a,b-6,'#e8f0dc','#3d4f33dd')}
@@ -62,7 +64,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  if(net.role=='guest'&&performance.now()-net.last>2500)tag('Waiting for the host\'s game...',W_/2,H/2,'#fff','#b3392acc');
  for(let i=pops.length;i--;){const p=pops[i];p.l-=dt;if(p.l<=0){pops.splice(i,1);continue}const[a,b,d]=scr(p.x,1.4+(.9-p.l)*1.1,p.z);if(d>1||b<30)continue;ox.globalAlpha=Math.min(1,p.l*2.4);ox.font=(p.s?'600 12px':'700 14px')+' "Trebuchet MS",sans-serif';ox.textAlign='center';ox.strokeStyle='#14180f';ox.lineWidth=3;ox.strokeText(p.t,a,b);ox.fillStyle=p.s?'#e3dcc6':'#fff4d8';ox.fillText(p.t,a,b);ox.globalAlpha=1}
  const mark=(t,e)=>{let[x,y,d]=scr(e.x+.5,1.7,e.z+.5);const m=Math.round(hyp(e.x-P.x,e.z-P.z));if(d>1||x<60||x>W_-60||y<190||y>H-100){const dx=e.x-P.x,dz=e.z-P.z,k=Math.min((W_/2-65)/Math.abs(dx||.01),(H-300)/2/Math.abs(dz||.01));x=W_/2+dx*k;y=(190+H-100)/2+dz*k}tag(t+m+'m',x,y,'#ffd9ae','#26180cdd','#f08a3c')};
- if(!panel&&!mode){if(event)mark(({crate:'Supplies ',dog:'A stray dog '})[event.k]||'Survivor ',event);if(quest&&quest.k=='clear')mark('Clear ',quest)}if(gs.at&&!panel)mark(gs.at.l,gs.at);if(!panel)for(const p of pings)mark(p.n+': '+PING[p.k][0].toLowerCase()+' ',p);
+ if(!panel&&!mode){if(event)mark(({crate:'Supplies ',dog:'A stray dog '})[event.k]||'Survivor ',event);if(quest&&quest.k=='clear')mark('Clear ',quest)}if(gs.at&&!panel)mark(gs.at.l,gs.at);if(solo()&&gs.w.warn&&!panel)mark(gs.w.warn.l,gs.w.warn);if(!panel)for(const p of pings)mark(p.n+': '+PING[p.k][0].toLowerCase()+' ',p);
  for(let i=pings.length;i--;)if((pings[i].t-=dt)<=0)pings.splice(i,1)}
 
 /* ================= frame ================= */

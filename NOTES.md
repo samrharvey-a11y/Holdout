@@ -104,6 +104,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - A horde player can only send `horde`, `side` and `ping`. If nobody is left in the camp, they go back to it.
 - The solo world is the mode `solo`, and `solo()` asks if you're in it. Its map is 240 squares across and every other map is 80, so `N` and `C` change: `setWorld()` remakes everything sized by them. Anything new sized by the map has to be remade there too.
 - On the big map only nearby trees and rocks are in the scene (`natNear`), so `nat[i].g` can be null. The route zombies follow stops 75 squares out, and guards far from everyone stand still.
+- The solo world has its own danger and food numbers in `SW` at the top of `1solo.js`, so changing them leaves the other modes alone. Spike traps are solid only there.
+- On a phone, building uses a tray along the bottom in place of the ring (`inTray` in `5ui.js`), in every mode.
 - `gs.w` holds the solo world's own facts. The hills are worked out from its two angles, so friends get the same land without sending it.
 - A machine is one row in `MACH`. `inq` is what's loaded, `out` is what's made, `idle` is why it's waiting. A belt holds one thing (`it`), and `cn` counts arrivals so friends' screens can move things smoothly without being sent every step.
 - To add an age, give its row in `AGES` a list and a `key` (the last thing learned in the age before) and take off `soon`.
@@ -114,7 +116,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Known gaps
 
-- The solo world is an early version: three of the planned lands and three of the planned ages. Electric, Lab and the cure machine are only shown as coming later. A simple test player got to the wind age around day 4 at best and lived through the first horde, but nobody has played it for long. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: three of the planned lands and three of the planned ages. Electric, Lab and the cure machine are only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. Six stone throwers and a ring of walls and spikes beat every horde up to day 24 in a staged test, so late hordes may be too easy. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.

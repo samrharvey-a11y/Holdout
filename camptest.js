@@ -8,7 +8,7 @@ for(const[w,h]of[[320,480],[740,340],[1280,600]]){await p.setViewportSize({width
 // hardcore is a choice for the next camp, and it's remembered
 await p.click('#bNew');await p.click('#pStart [data-opt=hc]');await is('hardcore picked',()=>[opts.hc,JSON.parse(localStorage.getItem('holdout-opts')).hc],[true,true]);await p.click('#fresh');await is('hardcore camp',()=>hc);
 // every sound decodes, and the background ones start silent then follow the game
-await p.waitForFunction(()=>Object.values(BUF).flat().length+Object.keys(LOOP).length==Object.keys(SFX).length,null,{timeout:8000});await is('every sound has a file',()=>Object.keys(VOL).filter(k=>!BUF[k]),[]);await is('loops',()=>Object.keys(LOOP).sort(),['day','fire','night','raid','rain','wind']);
+await p.waitForFunction(()=>Object.values(BUF).flat().length+Object.keys(LOOP).length==Object.keys(SFX).length,null,{timeout:8000});await is('every sound has a file',()=>Object.keys(VOL).filter(k=>!BUF[k]),[]);await is('loops',()=>Object.keys(LOOP).sort(),['day','fire','night','raid','rain','wind','works']);
 await ev(()=>{window.requestAnimationFrame=()=>0;opts.tips=false;window.run=(s,f)=>{for(let i=0;i<s*20&&!over;i++){step(.05);f&&f()}};window.hire=(dj,nj,t='owl')=>{const p=recruit('T'+ppl.length,t);p.dj=dj;p.nj=nj||'rest';look(p);return p};
  window.setup=(h=false)=>{opts.land='forest';opts.diff=1;opts.hc=h;reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of [...nat])if(n&&hyp(n.x-C,n.z-C)<16)rmNat(n);reveal(C,C,16);clearEvent();Object.assign(res,{wood:900,stone:900,scrap:500,food:900,iron:100,fuel:50});time=5};
  window.calm=()=>{for(const z of zs)z.dead=2;sweep()};

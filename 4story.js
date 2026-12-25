@@ -15,7 +15,7 @@ const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,e
 /* called on an empty world, before the map is made */
 function setGame(){gs=newGs(opts.gm,opts.len);
  if(gs.gm=='daily'){gs.date=today();gs.len=0;gs.last=10;gs.rule=ruleOn(gs.date);lev=1;hc=false;land=landOn(gs.date);if(gs.rule=='fog')wx=nwx='fog'}
- if(gs.gm=='solo'){gs.w=newW();gs.last=0;hc=false;land='forest';for(const k of RKS)res[k]=0}
+ if(gs.gm=='solo'){gs.w=newW();gs.last=0;hc=false;land='forest';for(const k of RKS)res[k]=0;res.food=SW.larder}
  if(gs.gm=='horde'){gs.last=gs.last||40;gs.h={p:0,q:[]}}
  if(gs.gm=='story'){gs.len=2;gs.last=0;gs.cp=newCp();land=CH[0].land}
  if(gs.gm=='rival')gs.r=newNear();
