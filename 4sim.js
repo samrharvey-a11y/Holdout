@@ -166,9 +166,11 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  if(solo()&&!P.mv&&workMach(dt))return;
  const n=nearN(P,1.45);if(n){face({x:n.x+.5,z:n.z+.5},n.k=='wood'?'chop':'mine');if(sum(P.bag)>=bagCap()){P.act=null;if(!(P.full>tt)){P.full=tt+4;tell(P,'Your bag is full. Unload at the campfire or a drop-off.',3)}return}if(P.cd<=0){dig(n,P.bag,bagCap());P.cd=.36/(solo()?wepStat(wepOf(P))[n.k=='wood'?'chop':'mine']:1)/(has('tools')?1.4:1)/(P.role=='gatherer'?1.4:1)}return}
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||b.t=='smelter'||b.t=='mine'&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9}else if(w.t=='mine'){face(cen(w),'mine');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else if(res.ore>1&&res.wood){face(cen(w),'hammer');smelt(w,dt)}}}
-function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n)continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd){bd=d;b=n}}return b}
+/* in the solo world a rich seam runs dry but never disappears, or the machine beside it would have nothing left. Each dawn it fills up a bit */
+const seamMin=n=>solo()&&n.rich&&['wood','stone','ore','oil','copper'].includes(n.k)?1:0;
+function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n||n.n<=seamMin(n))continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd){bd=d;b=n}}return b}
 function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.hp=pMax(p)*.3;p.patient=1;p.g.rotation.x=0;snd('up');say(p.name+' is back up'+(cnt('clinic')?' and heading for the infirmary.':'.'),4)}
-function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n,cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(n.k=='wood'?'chop':'mine');pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n)}
+function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n-seamMin(n),cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(n.k=='wood'?'chop':'mine');pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n);else if(n.n<=seamMin(n))pop('Dug out for today',n.x+.5,n.z+.5)}
 /* dig ore from a mine. Everyone in it shares the work */
 function shaft(b,bag,dt){b.m2=(b.m2||0)+dt/2.4;if(b.m2<1)return;b.m2--;const n=has('deep')?2:1;bag.ore+=n;snd('mine');pop('+'+n+' ore',b.x+.5,b.z+.5,1);return true}
 /* what a hut is working on. A spare hut helps with the first */
@@ -295,7 +297,7 @@ function stepZ(dt){const vict=[...bodies(),...ppl].filter(p=>!(p.out>0)&&!p.up&&
   let tx=bx+.5,tz=bz+.5;if(v&&clearLine(z,v.x,v.z)){tx=v.x;tz=v.z;bx=clamp(z.x+Math.sign(tx-z.x)*.5|0,0,N-1);bz=clamp(z.z+Math.sign(tz-z.z)*.5|0,0,N-1)}
   const b=blk(bx,bz);if(b&&hyp(bx+.5-z.x,bz+.5-z.z)<1.12+(b.hq?.1:0)){z.ry=Math.atan2(bx+.5-z.x,bz+.5-z.z);if(z.cd<=0){hurtB(b,z.dmg*(z.k=='ram'&&(b.t=='wall'||b.t=='gate')?4:1)*(!b.hq&&isWild(b)?3:1)*(z.goal=='farm'&&b.t=='pen'?1.6:1));z.cd=1;z.sw=.25;if(b.t=='trap')hurtZ(z,9+day*.6);else if(b.t=='wall'&&has('spikes'))hurtZ(z,solo()?4:9)}}
   else{const e=hyp(tx-z.x,tz-z.z);if(e>.02){const s=Math.min(z.sp*dt*(rage>0?1.6:1),e);z.x+=(tx-z.x)/e*s;z.z+=(tz-z.z)/e*s;z.ry=Math.atan2(tx-z.x,tz-z.z);z.mv=1}}}
- for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j],dx=a.x-b.x;if(dx>.6||dx<-.6)continue;const dz=a.z-b.z,d=hyp(dx,dz);if(d<.55&&d>.001){const k=(.55-d)/d*.25;a.x+=dx*k;a.z+=dz*k;b.x-=dx*k;b.z-=dz*k}}
+ /* they nudge apart. Lined up by x first, so each only looks at its neighbours: the big map holds hundreds */const row=[...zs].sort((a,b)=>a.x-b.x);for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){const a=row[i],b=row[j],dx=a.x-b.x;if(dx<-.6)break;const dz=a.z-b.z,d=hyp(dx,dz);if(d<.55&&d>.001){const k=(.55-d)/d*.25;a.x+=dx*k;a.z+=dz*k;b.x-=dx*k;b.z-=dz*k}}
  sweep();
  /* nests call for help */
  for(const q of zones)if(q.k=='nest'&&!q.dead&&(bodies().some(p=>dist(p,q)<7)||squads.some(s=>s.q===q)&&ppl.some(p=>p.want=='spear'&&dist(p,q)<7))){q.cd=(q.cd||0)-dt;if(q.cd<=0&&zs.filter(z=>z.hz1===q).length<9+(day>>2)){q.cd=4.5;const a=rnd(0,6.28);addZ(Math.random()<.3?'run':'walk',...dry(q.x+Math.cos(a)*2,q.z+Math.sin(a)*2),{goal:'guard',hz1:q,hx:q.x+Math.cos(a)*2,hz:q.z+Math.sin(a)*2})}}}
