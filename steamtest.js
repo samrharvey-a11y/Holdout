@@ -39,7 +39,7 @@ await yard();r=await ev(()=>{for(let i=0;i<4;i++)addNat(C+8+i%2,C+8+(i>>1),'oil'
 // a world saved after its seams were dug out gets them back once, but not where something's been built
 r=await ev(()=>{const q=zones.find(q=>q.k=='tar'),l=nat.filter(n=>n&&n.k=='oil'&&hyp(n.x-q.x,n.z-q.z)<6),[a,b]=l;for(const n of l)rmNat(n);reveal(q.x,q.z,8);addB('wall',a.x,a.z);delete gs.w.sm;save();reset(getSave('solo'));const n=nat.filter(n=>n&&n.k=='oil'&&hyp(n.x-q.x,n.z-q.z)<6).length;return[n==l.length-1,!nat[idx(a.x,a.z)],gs.w.sm]});assert.deepEqual(r,[true,true,1]);
 // a tree feller plants its own trees if you've chopped them all
-await yard();r=await ev(()=>{const w=mk1('windmill',8,8),f=mk1('feller',9,10);P.x=C-8;P.z=C-8;for(const n of nat)if(n&&hyp(n.x-f.x,n.z-f.z)<7)rmNat(n);go(1);const a=f.idle;go(150);return[a,f.nn>=3,(f.out.wood||0)>5]});assert.deepEqual(r,['Planting new trees',true,true]);
+await yard();r=await ev(()=>{const w=mk1('windmill',8,8),f=mk1('feller',9,10);P.x=C-8;P.z=C-8;for(const n of nat)if(n&&hyp(n.x-f.x,n.z-f.z)<7)rmNat(n);rand=()=>1;go(1);const a=f.idle;rand=Math.random;go(150);return[a,f.nn>=3,(f.out.wood||0)>5]});assert.deepEqual(r,['Planting new trees',true,true]);
 // crowded enemies still push apart, wherever they are in the list
 r=await ev(()=>{for(const z of zs)z.dead=2;sweep();for(let i=0;i<30;i++)addZ('walk',C+30+(i*7%30)*.05,C+30,{goal:'guard',hx:C+30,hz:C+30});const near=()=>{let n=0;for(const a of zs)for(const b of zs)if(a!==b&&hyp(a.x-b.x,a.z-b.z)<.3)n++;return n},a=near();P.x=C+40;P.z=C+40;for(let i=0;i<60;i++)stepZ(.05);const b=near();for(const z of zs)z.dead=2;sweep();P.x=C;P.z=C+2;return[a>100,b<a/4]});assert.deepEqual(r,[true,true]);
 // screens and drawing
