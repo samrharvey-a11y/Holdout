@@ -98,16 +98,18 @@ function hostGame(){P.name=net.name||'Player 1';closePeer();net.role='host';net.
  pr.on('open',()=>{if(net.peer!==pr)return;net.code=code;status(net.on?'Here now: '+friends():'Waiting for friends to join...')});
  pr.on('error',e=>{if(net.peer!==pr)return;if(e.type=='unavailable-id')return hostGame();if(!net.code){closePeer();net.role=null;status(why(e))}});
  pr.on('disconnected',()=>setTimeout(()=>{if(net.peer===pr&&!pr.destroyed)pr.reconnect()},3000));
- pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{};if(d.far)return net.peer===pr?farCall(c,d):c.close();const mine=net.links.find(l=>l.key==d.key),no=net.peer!==pr?'closed':d.build!=BUILD||!/^[A-Z]{12}$/.test(d.key)?'build':!mine&&pls.length>=PCOL.length?'full':'';if(no){c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000);return}
+ pr.on('connection',c=>c.on('open',()=>{const d=c.metadata||{};if(d.far)return net.peer===pr?farCall(c,d):c.close();const refuse=no=>{c.send(JSON.stringify({no}));setTimeout(()=>c.close(),1000)};if(d.build!=BUILD)return refuse('build');
+  /* who they are comes over the private link, so the connection server never sees a name or a player's key */
+  c.once('data',s=>{let d={};try{d=parse(s).hi||{}}catch(e){}const mine=net.links.find(l=>l.key==d.key),no=net.peer!==pr?'closed':!/^[A-Z]{12}$/.test(d.key)?'build':!mine&&pls.length>=PCOL.length?'full':'';if(no)return refuse(no);
   if(mine)drop(mine);
   const l={conn:c,key:d.key,name:clean(d.name),last:performance.now()};seat(l);net.links.push(l);net.on=true;c.on('data',s=>{if(typeof s=='string')fromGuest(l,s)});
-  c.on('close',()=>{if(!net.links.includes(l))return;drop(l);say(l.q.name+' has left.',5);status((net.on?'Here now: '+friends()+'. ':'')+l.q.name+' left. They can use the same code to come back.')});say(l.q.name+' has joined.',5);status('Here now: '+friends())}))}
-function join(code){setName($('jname').value);code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!=6)return status('A room code is 6 letters.');closePeer();net.code=code;status('Joining...');const pr=net.peer=new Peer('holdout-g-'+myKey+roomCode(),window.peerOpts);
+  c.on('close',()=>{if(!net.links.includes(l))return;drop(l);say(l.q.name+' has left.',5);status((net.on?'Here now: '+friends()+'. ':'')+l.q.name+' left. They can use the same code to come back.')});say(l.q.name+' has joined.',5);status('Here now: '+friends())})}))}
+function join(code){setName($('jname').value);code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!=6)return status('A room code is 6 letters.');closePeer();net.code=code;status('Joining...');const pr=net.peer=new Peer('holdout-g-'+roomCode()+roomCode(),window.peerOpts);
  const fail=t=>{if(net.peer!==pr)return;closePeer();net.conn=null;net.on=false;status(t);if(net.role=='guest')sheet({k:'lost'})};
  net.wait=setTimeout(()=>fail('Found no way to connect you. A strict home or mobile network can block it, so try another one.'),25000);
  pr.on('error',e=>{if(!net.on)fail(why(e))});
- pr.on('open',()=>{const c=net.conn=pr.connect('holdout-'+code,{reliable:true,metadata:{build:BUILD,key:myKey,name:net.name}});
-  c.on('data',s=>{if(net.peer!==pr||typeof s!='string')return;const m=parse(s);if(m.no)return fail({build:'You have different versions of the game. Refresh the page, or use the same file as the host.',full:'That camp is full.'}[m.no]||'That camp is closed.');clearTimeout(net.wait);fromHost(m)});
+ pr.on('open',()=>{const c=net.conn=pr.connect('holdout-'+code,{reliable:true,metadata:{build:BUILD}});c.on('open',()=>c.send(JSON.stringify({hi:{key:myKey,name:net.name}})));
+  c.on('data',s=>{if(net.peer!==pr||typeof s!='string')return;const m=parse(s);if(m.no)return fail({build:'You have different versions of the game. '+NEWER(),full:'That camp is full.'}[m.no]||'That camp is closed.');clearTimeout(net.wait);fromHost(m)});
   c.on('close',()=>fail('The connection to the host\'s game has gone.'))})}
 const NEWER=()=>native?'Update the app on both devices.':'Both refresh the page.';
 function netDo(a){if(a=='open')return sheet({k:'friend'});if(a=='host'){setName($('hname').value);return hostGame()}if(a=='again')return join(net.code);if(a=='leave')return location.reload();

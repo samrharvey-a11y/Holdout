@@ -10,6 +10,8 @@ await joinAs(g,'abc');assert.match(await g.textContent('#jmsg'),/6 letters/);awa
 await H(()=>{opts.land='river'});await h.click('#bNew');await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
 await h.click('#bMenu');await h.click('[data-a="net:open"]');await h.fill('#hname','Sam<b>');await h.click('[data-a="net:host"]');await until(h,()=>net.code);const code=await H(()=>net.code);
 await joinAs(g,code.toLowerCase());await until(g,()=>net.role=='guest'&&pls.length==2);await until(h,()=>net.on);
+// what the connection server is told: the version, and never a name or a player's own code
+assert.deepEqual(await H(()=>[Object.keys(net.links[0].conn.metadata),net.links[0].conn.peer.includes(net.links[0].key)]),[['build'],false]);
 // both see the same world
 const world=()=>JSON.stringify([nat.map((n,i)=>n?i+n.k+(n.rich?1:0):0).filter(Boolean),seen.reduce((a,x)=>a+x,0),blds.map(b=>[b.t,b.x,b.z,b.w,b.lv]).sort(),ppl.map(p=>[p.name,p.trait,p.dj,p.nj]),zones.map(q=>[q.k,q.x,q.z,!!q.dead]),camp,day,[...tech].sort(),piles.length]);
 const same=async n=>{let a,c;for(let i=0;i<40;i++){[a,c]=[await H(world),await J(world)];if(a==c)return;await g.waitForTimeout(100)}assert.equal(c,a,n)};await same('joined');

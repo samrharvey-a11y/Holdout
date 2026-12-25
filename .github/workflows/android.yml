@@ -32,6 +32,13 @@ jobs:
       - run: cp app/android/app/build/outputs/apk/debug/app-debug.apk holdout-test.apk
       - uses: actions/upload-artifact@v4
         with: { name: holdout-test, path: holdout-test.apk, retention-days: 30 }
+      # try the Google Play build too, with a key made up on the spot, and check it asks for nothing but the internet
+      - run: |
+          export ANDROID_KEY_PASSWORD=only-a-test
+          keytool -genkeypair -keystore t.jks -alias upload -storepass $ANDROID_KEY_PASSWORD -keyalg RSA -keysize 2048 -validity 10 -dname CN=test
+          ANDROID_KEY=$(base64 -w0 t.jks) app/bundle.sh
+          echo "native code: $(unzip -l holdout-play.aab | grep -c '\.so$' || true)"
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2" dump badging holdout-test.apk | grep -E 'permission|sdkVersion|targetSdk|^package'
       # open it on a pretend phone: it must still be running after 40 seconds, with no script errors
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2

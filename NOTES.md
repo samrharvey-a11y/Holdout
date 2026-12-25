@@ -14,7 +14,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 - The app is this same game in a wrapper called Capacitor. `app/make.sh` makes the Android project in `app/android`. That folder is thrown away each time, so change the script and not the folder.
 - GitHub builds it after every push that changes the game: Actions, then Android app, then the newest run, then `holdout-test` under Artifacts. It also opens the app on a pretend phone (`app/tryit.sh`) and keeps pictures.
-- It's a test build, signed with a throwaway key. GitHub drops the key if there's no build for a week. The next build then won't install over the old one, so make a backup, remove the old app, and install again. Google Play needs a real signing key. Never put that key in this repo.
+- It's a test build, signed with a throwaway key. GitHub drops the key if there's no build for a week. The next build then won't install over the old one, so make a backup, remove the old app, and install again. Google Play needs a real signing key: `PLAYSTORE.md` has the steps. Never put that key in this repo.
+- `store/` holds the Google Play pictures, drawn from the real game by `store/pictures.js`. `privacy.html` is the privacy policy. If the game ever sends anything new off the device, change that page and the Data safety answers first.
 - The app's id is `game.holdout.camp`. It can be changed freely until the first upload to Google Play, and never after that.
 - Players need the same version to play together, app or web.
 

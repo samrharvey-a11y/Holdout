@@ -6,3 +6,6 @@ mptest-old.html
 app/node_modules/
 app/android/
 app/www/
+*.aab
+*.apk
+*.jks
