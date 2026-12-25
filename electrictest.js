@@ -45,4 +45,6 @@ await ev(()=>{setMode(null);openRing({s:[C+3,C+7]})});await tap('#ring [data-a=i
 await p.waitForTimeout(250);await hold('#ring [data-a=putwall]');assert(await ev(()=>rEl.classList.contains('tray')&&ringOn.slot==1));await tap('#ring [data-a=inDefence]');await tap('#ring [data-a=putgate]');await ev(()=>closeRing());assert.equal(await ev(()=>blds.length),1);
 // screens and drawing
 await ev(()=>{for(const b of[...blds])rmB(b);for(const k of['solar','tesla','drone','assembler'])tech.add(k);['dynamo','pylon','solar','salvager','assembler','tesla','drone'].forEach((t,i)=>mk1(t,2+i%4*2,4+(i>>2)*2));go(1);for(const b of blds){openRing({b});closeRing()}for(let i=0;i<20;i++)draw(.05);sheet({k:'ages'})});assert.match(await p.textContent('#sbody'),/High voltage/);assert(await ev(()=>!!wireM));
+// the map draws the city once you've seen it
+await ev(()=>{reveal(C,C,118);miniBase=0;const c=document.createElement('canvas');c.width=c.height=240;drawMap(c.getContext('2d'),240,1)});
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
