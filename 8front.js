@@ -23,9 +23,9 @@ function buildFront(){const own=o=>{HM.add(o.g||o);return o},at=(x,z)=>own(group
  const zs1=[['walk',.7,-.62,0],['walk',-3.4,-2.3,1],['brute',3.6,-3,1],['walk',5.4,-2.2,1],['run',-5.4,-3.2,1],['walk',-9,-2.4,1],['walk',10,-2.6,1],['walk',1.6,-4,1]].map(([k,x,z,w],i)=>{const o=own(zombieMesh(k,x,z));if(!w)o.g.position.y=.78;return Object.assign(o,{w,x,z,ph:i*1.9})});
  front={fl,fl2,glow,ppl1,pup,zs1,towers}}
 /* fit the name to the screen, wherever the buttons are, then say how far down the picture goes */
-function frontSize(w,h,side,open){const e=$('pStart'),room=side?w*.54:w,tw=Math.min(room*.95,h*(side?1:w>h?.62:.95)),u=tw/NAMEW,sa=parseFloat(getComputedStyle(e).paddingTop)||0,ty=sa+Math.max(14,h*(side?.1:.05))+u*1.05;
+function frontSize(w,h,side){const e=$('pStart'),room=side?w*.54:w,tw=Math.min(room*.95,h*(side?1:w>h?.62:.95)),u=tw/NAMEW,sa=parseFloat(getComputedStyle(e).paddingTop)||0,ty=sa+Math.max(14,h*(side?.1:.05))+u*1.05;
  hCam.fov=2*Math.atan(h/2/(u*AWAY))*57.29578;hCam.aspect=w/h;hCam.position.set(0,1.97+Math.sin(TILT)*AWAY,Math.cos(TILT)*AWAY);hCam.lookAt(0,1.97,0);hCam.setViewOffset(w,h,w/2-(side?room/2:w/2),h/2-ty,w,h);hCam.updateMatrixWorld();
- const down=z=>(1-new THREE.Vector3(0,0,z).project(hCam).y)/2*h-sa;e.style.setProperty('--g',(side?8:down(open?.55:5.5)+6)+'px')}
+ const down=z=>(1-new THREE.Vector3(0,0,z).project(hCam).y)/2*h-sa;e.style.setProperty('--g',(side?8:down(5.5)+6)+'px')}
 function drawFront(t){const f=front,k=1+Math.sin(t*9)*.08+Math.sin(t*13.7)*.05;uni.uDark.value=.7;f.fl.scale.set(.34,1.05*k,.34);f.fl.position.y=.2+.52*k;f.fl2.scale.set(.18,.6*k,.18);f.fl2.position.set(0,.2+.3*k,.2);f.glow.intensity=2.1*(1+Math.sin(t*13)*.05);
  f.ppl1.forEach((p,i)=>{p.b.scale.y=1+Math.sin(t*2+i)*.012;p.A.rotation.x=i<3?-.55+Math.sin(t*1.7+i)*.12:-1.25;p.A2.rotation.x=i<3?-.5+Math.sin(t*1.5+i)*.12:-1.1});f.ppl1[2].A.rotation.x=-1.9+Math.sin(t*3)*.25;
  f.pup.tail.rotation.z=Math.sin(t*11)*.5;for(const z of f.zs1){const s=Math.sin((t+z.ph)*(z.w?4:2));if(z.w){z.L.rotation.x=s*.45;z.L2.rotation.x=-s*.45;z.g.position.set(z.x+Math.sin(t*.25+z.ph)*.9,0,z.z);z.g.rotation.y=Math.cos(t*.25+z.ph)*.7}else z.g.rotation.y=Math.sin(t*.6)*.18;z.b.rotation.x=.06+s*.03;if(z.A)z.A.rotation.x=Math.sin((t+z.ph)*2)*.15}

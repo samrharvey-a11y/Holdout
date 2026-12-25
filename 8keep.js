@@ -24,5 +24,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()})
 function goHome(){saveNow();queue.then(()=>location.reload())}
 if(native){recover();
  /* Android's back button closes what's open, then opens the menu */
- Capacitor.addListener('App','backButton',()=>{const s=$('pStart');if(panel=='pStart'){if(s.dataset.s){s.dataset.s='';homeKey='';return}return nat1('App','exitApp',{})}if(panel=='sheet')return open_(null);if(mode)return setMode(null);if(ringOn)return closeRing();if(mapOn)return showMap(0);if(!panel)sheet({k:'menu'})})}
+ Capacitor.addListener('App','backButton',()=>{const s=$('pStart');if(panel=='pStart'){if(s.dataset.s){homeBack();return}return nat1('App','exitApp',{})}if(panel=='sheet')return open_(null);if(mode)return setMode(null);if(ringOn)return closeRing();if(mapOn)return showMap(0);if(!panel)sheet({k:'menu'})})}
 else if(navigator.storage&&navigator.storage.persist)$('fresh').addEventListener('click',()=>navigator.storage.persist().catch(()=>{}));

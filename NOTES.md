@@ -5,10 +5,10 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 ## Build and test
 
 - `python3 build.py` joins the source files into `Holdout rough draft.html`, and a copy called `index.html` for GitHub Pages. Edit the sources, never the built file.
-- `npm i playwright` once, then `node testplayer.js 2 14` plays 2 games up to day 14 and prints a line for each day. The scripts expect Chrome at `/usr/bin/google-chrome`, so change `executablePath` for your computer.
+- `npm i playwright` once, then `node testplayer.js 2 14` plays 2 games up to day 14 and prints a line for each day. After those come the way to play (`camp`, `rival`, `trek`, a chapter from 1 to 8, or a daily rule such as `nowall`), with `:0`, `:1` or `:2` for the length, and the most minutes to run: `node testplayer.js 4 30 trek:2 2`. The last line of each game, starting with `@`, says when each new thing arrived and what everything was waiting for. The scripts expect Chrome at `/usr/bin/google-chrome`, so change `executablePath` for your computer.
 - Every script below exits with an error if a check fails. `node touch.js` checks touch building, walls and saving. `node scene2.js` checks hauling, winter, nests and winning. `npm i peer`, then `node mptest.js` plays four players and more in separate browsers. `node uitest.js` checks the rings, icons, refunds and god mode. `node camptest.js` checks routes, foremen, scouts, mines, carts, huts, outposts, hardcore, daily use, sounds and tapping the ground. `node worldtest.js` checks maps, difficulty, bosses, roles, mood, weather, requests, survivor gear and the tutorial. `node rulestest.js` checks towers, repairs, squads, raids, the bell and trading. `node savetest.js` fails if saving, retrying, removing buildings, carts or the wipe warning breaks.
 
-- `node hometest.js` checks the home screen, backups and the app's saves, using a stand-in for the phone's storage.
+- `node hometest.js` checks the home screen, that no page of it ever scrolls at ten screen sizes, backups and the app's saves, using a stand-in for the phone's storage.
 
 ## The Android app
 
@@ -45,7 +45,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `sounds/` | `chop1.mp3` and `chop2.mp3` take turns as `snd('chop')`. Files starting `bg-` loop in the background. `CREDITS.md` lists where each came from (all CC0) |
 | `6draw.js` | Animations, health bars, map, weather, main loop |
 | `8front.js` | The home screen, made of the game's own models in a small scene of its own |
-| `8home.js` | The home screen's layout and settings, and the pixel art version. Players swap between them in Settings. To make pixel art the default, set `px:true` in `opts` in `3world.js` |
+| `8home.js` | The home screen's layout and settings (its pages are `PAGE` in `5ui.js`), and the pixel art version. Players swap between them in Settings. To make pixel art the default, set `px:true` in `opts` in `3world.js` |
 | `8keep.js` | Backups, saving to a file in the app, Android's back button |
 | `app/` | The Android app. `icon.png` is the app's icon, drawn by `icon.js`. `icon-small.png` is the web page's, and `icon-pixel.png` is the pixel art one, kept in case |
 | `page.html` | Page and styles |
@@ -127,6 +127,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
 ## Known gaps
+- Played by `testplayer.js`, which is weaker than a person, in December 2026: Quick camps, all eight daily rules and the short Migration are nearly always won. Long haul camps ended around day 15 to 25, with little new after day 15 because wood had run out near the camp. In longer Migrations nothing new came in the last 5 to 7 days, because there was mostly no research hut after a move. Play as the horde needs a friend, so it wasn't tried.
 
 - The solo world is an early version: all six planned lands and all six ages. `node soloplayer.js 2 34 1 -1 1.8` plays two whole games with no attacks until the cure, and `node soloplayer.js 3 45 1 1 4` plays three with normal attacks. It prints a line a day, then when everything was learned. Without attacks it reaches wind on day 3, steam on day 6 or 7, electric on day 10 to 12, the lab on day 13 to 15, the cure on day 21 to 23, and finishes on day 27 to 30. With attacks it gets to steam on day 7 to 9 and spends 4 to 9 days there. In solo a fallen building leaves half its cost on the ground: over eight worlds each way to day 45, all eight reached the lab with that and only two without, and the usual steam age went from about 11 days to 6. It has reached the cure once with attacks and never finished. It fights worse than a person. The gap between worlds is huge, so a change to the balance needs far more than three worlds each: halving furnace time after Steelworks looked great over three worlds and did nothing over the next three. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, four fully loaded bases with everything rebuilt each morning finish the cure in five nights (the weakest has its fire put out on the fourth), and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.

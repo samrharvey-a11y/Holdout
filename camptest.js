@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),assert=require('assert');
 try{const p=await b.newPage({viewport:{width:900,height:760}}),errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,400)));const ev=(f,a)=>p.evaluate(f,a),is=async(n,f,want=true)=>assert.deepEqual(await ev(f),want,n);
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(400);
 // the join button can be reached on small and sideways screens
-for(const[w,h]of[[320,480],[740,340],[1280,600]]){await p.setViewportSize({width:w,height:h});for(const[o,q]of[['#bShowJoin','#bJoin'],['#bNew','#fresh']]){await p.click(o);await p.locator(q).scrollIntoViewIfNeeded();const r=await p.locator(q).boundingBox();assert(r.y>=0&&r.y+r.height<=h,q+' at '+w+'x'+h);await p.click(o)}}await p.setViewportSize({width:900,height:760});
+for(const[w,h]of[[320,480],[740,340],[1280,600]]){await p.setViewportSize({width:w,height:h});for(const[o,q]of[['#bShowJoin','#bJoin'],['#bNew','#fresh']]){await p.click(o);await p.locator(q).scrollIntoViewIfNeeded();const r=await p.locator(q).boundingBox();assert(r.y>=0&&r.y+r.height<=h,q+' at '+w+'x'+h);await p.click('#pBack')}}await p.setViewportSize({width:900,height:760});
 // hardcore is a choice for the next camp, and it's remembered
-await p.click('#bNew');await p.click('#pStart [data-opt=hc]');await is('hardcore picked',()=>[opts.hc,JSON.parse(localStorage.getItem('holdout-opts')).hc],[true,true]);await p.click('#fresh');await is('hardcore camp',()=>hc);
+await p.click('#bNew');await p.click('#bOpts');await p.click('#pStart [data-opt=hc]');await is('hardcore picked',()=>[opts.hc,JSON.parse(localStorage.getItem('holdout-opts')).hc],[true,true]);await p.click('#fresh');await is('hardcore camp',()=>hc);
 // every sound decodes, and the background ones start silent then follow the game
 await p.waitForFunction(()=>Object.values(BUF).flat().length+Object.keys(LOOP).length==Object.keys(SFX).length,null,{timeout:8000});await is('every sound has a file',()=>Object.keys(VOL).filter(k=>!BUF[k]),[]);await is('loops',()=>Object.keys(LOOP).sort(),['day','fire','night','raid','rain','wind','works']);
 await ev(()=>{window.requestAnimationFrame=()=>0;opts.tips=false;window.run=(s,f)=>{for(let i=0;i<s*20&&!over;i++){step(.05);f&&f()}};window.hire=(dj,nj,t='owl')=>{const p=recruit('T'+ppl.length,t);p.dj=dj;p.nj=nj||'rest';look(p);return p};

@@ -5,7 +5,7 @@ try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pag
 const is=async(n,f,want=true)=>{let a;try{a=await ev(f)}catch(e){a=e.message.slice(0,300)}if(JSON.stringify(a)!=JSON.stringify(want)){bad++;console.log('FAIL',n,JSON.stringify(a),'want',JSON.stringify(want))}};
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(300);
 // the tutorial shows after starting, moves on, skips and turns off, and remembers
-assert.equal(await p.isVisible('#tut'),false);await p.click('#bNew');await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForSelector('#tut b');
+assert.equal(await p.isVisible('#tut'),false);await p.click('#bNew');await p.click('#bOpts');await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForSelector('#tut b');
 await is('choices',()=>[lev,land,wat.includes(1),opts.tut],[2,'river',true,0]);await ev(()=>{P.x=C+4;P.z=C+4});await p.waitForFunction(()=>opts.tut==1);await p.click('[data-tut=skip]');assert.match(await p.textContent('#tut'),/Place a bow stand|Unload/);
 await p.click('[data-tut=off]');assert.equal(await p.isVisible('#tut'),false);await is('remembered',()=>JSON.parse(localStorage.getItem('holdout-opts')).tips,false);
 await p.click('#bMenu');await p.click('[data-a=help]');await p.click('[data-a=tut]');await p.waitForSelector('#tut b');await is('restarted',()=>opts.tips);await ev(()=>{opts.tips=false});

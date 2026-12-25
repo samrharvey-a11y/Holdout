@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('assert');
 try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a),open=async()=>{await p.waitForTimeout(400);await ev(()=>{window.requestAnimationFrame=()=>0})};
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await open();
 // chosen and started from the home screen
-await p.click('#bNew');await p.click('[data-gm=solo]');await p.click('[data-die=few]');await p.click('#fresh');
+await p.click('#bNew');await p.click('[data-gm=solo]');await p.click('#bOpts');await p.click('#pStart [data-die=few]');await p.click('#fresh');
 let r=await ev(()=>{draw(.02);hud();return{N,C,gm:gs.gm,die:gs.w.die,ppl:ppl.length,dog:!!dog,nat:nat.filter(Boolean).length,drawn:nat.filter(n=>n&&n.g).length,z:zones.length,hills:hillA.filter(v=>v==1||v==4).length/N/N,x:P.x-C,ore:nat.some(n=>n&&n.k=='ore'),people:getComputedStyle($('bPeople')).display}});
 assert.deepEqual([r.N,r.C,r.gm,r.die,r.ppl,r.dog,r.ore,r.people],[240,120,'solo','few',0,true,true,'none']);assert(r.nat>2000&&r.nat<6000,'things on the map '+r.nat);assert(r.drawn>50&&r.drawn<700,'only what is near is drawn: '+r.drawn);assert(r.z>25&&r.hills>.2&&r.hills<.6&&Math.abs(r.x)<1,JSON.stringify(r));
 // walking swaps what's drawn

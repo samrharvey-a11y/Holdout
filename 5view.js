@@ -9,6 +9,8 @@ const showB=t=>fitsMode(t)&&(!B[t].need||has(B[t].need)||tech.size>0)&&!(t=='mas
 const bitten=p=>p.bit&&(day>=p.bit||cnt('clinic')>0);
 const someone=(s,j,n)=>ppl.some(p=>p[s+'j']=='rest')?`x:staff:${s}:${j}:${n}`:'x:sheet:people';
 
+/* trees that gatherers can get to, from the fire or a drop-off */
+const reachWood=()=>{const ds=drops();let n=0;for(const o of nat)if(o&&yld(o)=='wood'&&ds.some(d=>hyp(o.x-d.x,o.z-d.z)<(d.hq?CAMP[camp].r+7:9))&&++n>11)break;return n};
 /* what would let someone new join tomorrow: icon, words, and the button that sorts it out */
 function joinFix(){const j=noJoin(),con=blds.some(b=>b.t=='shelter'&&b.con),n=ppl.filter(p=>p.dj=='farmer').length;return{cap:()=>['upgrade','The camp is full. A bigger fire takes '+cost(nextCamp().c),'Campfire','x:fire'],max:()=>['people','The camp is as big as it gets','',''],
  beds:()=>con?['shelter','Every bed is taken, but a shelter is going up','','']:['shelter',ppl.length?'Every bed is taken, so nobody new can join':'There\'s nowhere for anyone to sleep','Build a shelter','x:build:shelter'],
@@ -30,6 +32,7 @@ function wrongs(){if(solo())return wrongsS();const l=[],add=(n,i,t,b,a)=>l.push(
  const hu=ppl.filter(p=>p.patient);if(hu.length&&!cnt('clinic')&&has('clinic'))add(48,'clinic',plural(hu.length,'person').replace('persons','people')+' hurt, with no infirmary','Build one','x:build:clinic');else if(hu.length&&cnt('clinic')&&!on('d','medic')&&!on('n','medic'))add(40,'medic',plural(hu.length,'person').replace('persons','people')+' hurt, with no medic','Add a medic',someone('d','medic',1));
  const br=blds.filter(b=>!b.con&&!isWild(b)&&b.hp<maxHp(b)*.6);if(br.length&&!on('d','builder')&&!on('n','builder'))add(35,'build',br.length+' badly damaged building'+(br.length>1?'s':''),ppl.length?'Add a builder':'Show me',ppl.length?someone('d','builder',1):at(br[0]));
  if(day>1&&!any('hut'))add(38,'tech','No research hut, so no new tech','Build one','x:build:hut');else if(cnt('hut')&&!rs.length&&Object.keys(TREE).some(b=>TREE[b].some((t,i)=>!has(t[0])&&open1(b,i)&&can(t[3]))))add(37,'tech','The research hut has nothing to do','Choose','x:sheet:tech');
+ /* wood is in everything, and the trees by the camp are usually gone within the week */const tr=reachWood();if(day>2&&tr<12)add(56,'wood',tr?'The trees near camp are nearly gone':'There are no trees left near camp',has('carts')?'Drop-off in the woods':'Learn Carts',has('carts')?'x:build:depot':'x:sheet:tech');
  if(on('d','transporter')&&!any('shed'))add(33,'shed','Transporters have no cart shed','Build one','x:build:shed');
  const fd=wildDepots().find(b=>sum(b.store)>=depCap(b));if(fd)add(28,'depot','A drop-off is full','Show me',at(fd));
  if(near()&&gs.r.offer)add(26,'rival',gs.r.n+' is waiting for an answer','See offer','x:sheet:rival');if(near()&&gs.r.held.length)add(58,'rival',gs.r.held[0].name+' is being held at '+gs.r.n,'Help','x:sheet:rival');
