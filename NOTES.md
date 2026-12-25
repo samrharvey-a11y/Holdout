@@ -124,7 +124,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Known gaps
 
-- The solo world is an early version: five lands and five of the six planned ages. The cure machine is only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 easily and day 48 with heavy losses, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
+- The solo world is an early version: five lands and five of the six planned ages. The cure machine is only shown as coming later. `node soloplayer.js 3 12` plays three solo worlds and prints a line for each day, and `node soloplayer.js 1 12 nofarm` plays one without growing food. That player reaches the wind age around day 4 and holds out if it farms, but it only ever carries an axe and never gets to steam, so later days are guesses. In staged fights an electric base holds the day 32 and day 40 hordes with losses, a lab base holds day 40 with fewer losses and day 48 with heavy ones, and a wind age base falls around day 16. The steam age's costs and speeds are tested for working, not for being fair.
 - If two belts run into one square, they take turns.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
