@@ -9,7 +9,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
 const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
-  zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7};
+  zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={

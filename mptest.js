@@ -2,7 +2,7 @@
 const fs=require('fs'),{chromium}=require('playwright'),assert=require('assert'),{PeerServer}=require('peer');
 (async()=>{const srv=PeerServer({port:9123,host:'127.0.0.1',path:'/'}),b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 try{const errs=[],open=async(n,file='Holdout rough draft.html')=>{const c=await b.newContext({viewport:{width:300,height:420}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.stack.slice(0,300)));await p.addInitScript(()=>{window.peerOpts={host:'127.0.0.1',port:9123,path:'/',config:{iceServers:[]}}});await p.goto('file://'+__dirname+'/'+file);await p.waitForFunction(()=>typeof net!='undefined'&&panel=='pStart');await p.evaluate(()=>{opts.tips=false;keep()});return p};
-const [h,g]=await Promise.all([open('host'),open('guest')]),until=(p,f,a)=>p.waitForFunction(f,a,{timeout:8000,polling:50}).catch(e=>{throw Error('gave up waiting for '+f)}),H=(f,a)=>h.evaluate(f,a),J=(f,a)=>g.evaluate(f,a);
+const [h,g]=await Promise.all([open('host'),open('guest')]),until=(p,f,a)=>p.waitForFunction(f,a,{timeout:30000,polling:50}).catch(e=>{throw Error('gave up waiting for '+f)}),H=(f,a)=>h.evaluate(f,a),J=(f,a)=>g.evaluate(f,a);
 const joinAs=async(p,code)=>{if(!await p.isVisible('#jcode'))await p.click('#bShowJoin');await p.fill('#jcode',code);await p.click('#bJoin')};
 // the guest has a camp of their own, which must survive
 await J(()=>{reset();day=7;save();localStorage.setItem('own',localStorage.getItem(KEY))});

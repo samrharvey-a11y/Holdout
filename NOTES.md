@@ -70,6 +70,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Up to three people work at a hut, smelter, infirmary or mine (`roomIn`, `spotAt`). `rs` is a list with one entry per tech being researched, one for each hut.
 - Drop-offs have no levels. `depCap()` comes from the Bigger stores and Warehouses techs, for all of them.
 - A foreman runs one drop-off (`b.fm`), for up to 5 gatherers, and packs it up once it's dry and empty. It needs a cart shed and a transporter.
+- One person joins each dawn, two with a radio, if there's a bed and food. `T.more` is the chance, 1 in 4, of one extra as a surprise when there's a spare bed and another breakfast put by. The screens don't hint at it, and it's never more than one, so the radio keeps its worth.
 - The People button shows people and places, such as 3/5. Places are beds or what the campfire supports, whichever is less. It turns orange when nobody can join tomorrow, and the dusk report, the list of problems and the dawn message say why (`noJoin`, `joinFix`).
 - Rich seams run out for good in the other modes. In solo, wood, stone, ore, oil and copper seams run dry for the day and partly fill up again each dawn. A tree feller replants its own trees. Scouts find new ones, and a shaft mine, only on a quarry, never runs out.
 - `SHEDUP` says what a cart shed can become: wagons, then horse carts (food) or motor trucks (fuel). Horses never take food people need for the next meal.

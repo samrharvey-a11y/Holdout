@@ -338,7 +338,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
 const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
-  zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7};
+  zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -1214,7 +1214,8 @@ function dawn(){if(solo())return dawnS();tally();if(night&&gs.last&&day>=gs.last
  for(const p of ppl)cheer(p,moods(p).reduce((s,m)=>s+m[1],0)+Math.round((60-p.mo)*.25));
  for(const b of blds){b.deals=4;if(b.t=='pen'&&ready(b)){if(res.food>=b.n&&b.care>=1){res.food-=b.n;b.give=b.n*(has('breed')?5:3.4);if(b.n<4)b.n++}else b.give=0;b.care=0}}
  let k=has('radio')?2:1;const got=[];while(k--&&ppl.length<room()&&res.food>=2&&!hungry)got.push(recruit());
- if(got.length)txt+=got.map(p=>p.name+' ('+TRAIT[p.trait][0].toLowerCase()+')').join(' and ')+' joined. ';else{const j=ppl.length>=room()?noJoin():'food';if(j!='max')txt+='Nobody joined. '+{cap:'The camp is full, so upgrade the campfire. ',beds:'Every bed is taken, so build a shelter. ',food:'There wasn\'t enough food for one more. '}[j]}
+ /* now and then one more turns up, if there's a bed and another breakfast put by. Never more than one, so the radio is always worth having */const extra=k<0&&!hungry&&ppl.length<room()&&res.food>=eat()+2&&Math.random()<T.more;if(extra){got.push(recruit());txt+='A nice surprise at the gate! '}
+ if(got.length)txt+=got.map(p=>p.name+' ('+TRAIT[p.trait][0].toLowerCase()+')').join(', ').replace(/, ([^,]*)$/,' and $1')+' joined. ';else{const j=ppl.length>=room()?noJoin():'food';if(j!='max')txt+='Nobody joined. '+{cap:'The camp is full, so upgrade the campfire. ',beds:'Every bed is taken, so build a shelter. ',food:'There wasn\'t enough food for one more. '}[j]}
  for(const p of pls)p.hp=Math.min(pmax(p),p.hp+40);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.12);
  wx=nwx;nwx=pickWx(day+1);chill=0;txt+=weather();if(BAD[nwx])txt+='Tomorrow: '+WX[nwx].toLowerCase()+'. '+BAD[nwx]()+' ';if(season()!=sWas)txt+=SEASON[season()]+' has come. '+(winter()&&!has('green')?'Crops grow slowly, and wolves are hungry. ':'');
  for(let i=0;i<34;i++){const x=rnd(1,N-1)|0,z=rnd(1,N-1)|0;if(hyp(x-C,z-C)>CAMP[camp].r+1&&!G[idx(x,z)]&&!nat[idx(x,z)]&&!wat[idx(x,z)]&&!zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2)&&!blds.some(b=>Math.abs(b.x-x)<3&&Math.abs(b.z-z)<3))addNat(x,z,Math.random()<.7?'wood':'stone')}
@@ -2677,7 +2678,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='5109b27a';
+const BUILD='0293a65d';
 /* everything a player can change. A guest's go to the host, which checks them */
 const CMD={
  build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},
