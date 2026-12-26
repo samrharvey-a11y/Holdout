@@ -5,6 +5,10 @@ try{const p=await b.newPage({viewport:{width:390,height:800},hasTouch:true}),err
 await ev(()=>{window.requestAnimationFrame=()=>0;Object.assign(opts,{gm:'solo',tips:false,pop:false});window.go=s=>{for(let i=0;i<s*20;i++)step(.05)};
  window.yard=()=>{if(P.ch!=null)P.ch=null;closeRing();for(const z of zs)S.remove(z.g);zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<30)rmNat(n);for(const q of[...blds])rmB(q);reveal(C,C,40);day=2;night=false;time=5;wx='clear';hungry=0;Object.assign(gs.w||{},{rt:1e9,hn:99,h:0,q:[]});Object.assign(P,{x:C+15,z:C+15,cd:9e9,hp:100,out:0,ch:null,open:0,safe:0,dcd:0,hcd:0,rt:0});inp.x=inp.z=0};
  window.zed=(k,x,z=0)=>{const q=addZ(k,P.x+x,P.z+z,{goal:'guard',hx:P.x+x,hz:P.z+z});q.sp=0;q.hp=q.max=5000;return q};reset();open_(null)});
+// any zombie that reaches you hurts at once and keeps hurting, and survivors too. Not a wolf, a stunned one, one out of reach, or while you dodge
+assert.deepEqual(await ev(()=>{const t=(k,x,f)=>{yard();const z=zed(k,x);z.dmg=4;f&&f(z);step(.05);return+(100-P.hp).toFixed(1)};yard();const z=zed('walk',.8);z.dmg=4;let n=0,h=P.hp;const hp=()=>{z.wu=9;z.vt=null;step(.05);if(P.hp<h)n++;h=P.hp};for(let i=0;i<80;i++)hp();return{walk:t('walk',.8),brute:t('brute',.8),spit:t('spit',.8),wolf:t('wolf',.8),far:t('walk',1.6),stun:t('walk',.8,z=>z.st=1),dodge:t('walk',.8,()=>P.safe=tt+1),n}}),{walk:1.8,brute:1.8,spit:1.8,wolf:0,far:0,stun:0,dodge:0,n:5});
+// the rest is about the hit after it rears back, so touching is off
+await ev(()=>{FT.touch=0});
 // a zombie rears back before it hits, and still hits once a second
 assert.deepEqual(await ev(()=>{yard();const z=zed('walk',.8);z.dmg=2;step(.05);const a=[z.tell,P.hp];go(.45);const mid=P.hp;go(.25);const hit=P.hp<100;P.hp=100;const h=P.hp;go(10);return[a,mid,hit,Math.round((h-P.hp)/z.dmg/FT.hurt)]}),[[1,100],100,true,10]);
 // step away in time and it misses. A dodge does the same, and makes the next swing a full one

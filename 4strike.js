@@ -1,9 +1,11 @@
 /* ================= fighting by hand =================
    You hit whatever is close by yourself. On top of that you can hold to charge a swing, and dodge.
    Zombies rear back before they hit, so there's something to react to. Big ones slam the ground around them. */
-const FT={roll:.28,rollV:10,safe:.4,rollCD:.9,chg:.7,swingCD:1,/* a full swing: damage over an ordinary hit, how many take all of it (the rest take half), and the stun */swing:1.8,most:3,stun:.4,open:2.2,hurt:1.8,wind:{wolf:.35,run:.5},big:.95};
+const FT={roll:.28,rollV:10,safe:.4,rollCD:.9,chg:.7,swingCD:1,/* a full swing: damage over an ordinary hit, how many take all of it (the rest take half), and the stun */swing:1.8,most:3,stun:.4,open:2.2,hurt:1.8,/* just being touched: the share of a zombie's hit it does, and how often */touch:.25,every:.8,wind:{wolf:.35,run:.5},big:.95};
 const bigZ=z=>z.k=='brute'||!!ZK[z.k].b,slamR=z=>1.5+ZK[z.k].s*.35,windOf=z=>bigZ(z)?FT.big:FT.wind[z.k]||.6;
 /* ---- zombies: tell = 1 rearing back, 2 about to slam, 3 stunned. The time spent rearing back comes off the wait after, so they hit as often as ever ---- */
+/* any zombie that reaches someone hurts them at once, before it has even reared back. Not while it's stunned, or they're dodging. Wolves bite and run instead */
+function touch(z,vict,r){if(z.k=='wolf'||z.st>0||tt<(z.tc||0))return;const p=nearest(vict,z,r);if(!p||tt<(p.safe||0))return;z.tc=tt+FT.every;hurtP(p,z.dmg*FT.touch*(p.pl?FT.hurt:1))}
 function rear(z,v){z.tell=bigZ(z)?2:1;z.wu=windOf(z)+Math.max(-.05,z.cd);z.vt=v}
 /* true while it's busy, so it does nothing else */
 function winding(z,vict,dt){if(z.st>0){z.st-=dt;z.tell=z.st>0?3:0;return true}if(!(z.wu>0))return false;if((z.wu-=dt)>0)return true;

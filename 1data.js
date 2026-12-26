@@ -8,8 +8,8 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* ================= TUNING: change numbers here ================= */
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
-const T={friend:.5,frail:3,repair:.7,glut:.3,day:145,dusk:12,night:62,seasonDays:5,
-  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:30,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3};
+const T={friend:.5,frail:3,repair:.7,glut:.3,day:130,dusk:12,night:62,seasonDays:5,
+  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:27,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -180,7 +180,7 @@ const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemi
 const LAND={forest:['Forest','Open ground on every side'],river:['River','A river runs past the camp, with three crossings to hold'],town:['Ruined town','Old walls to hide behind or mine for stone and scrap, but little wood'],island:['Island','Water all round, and three bridges in']};
 /* a nest: its health, how strong its guards are however early you go (as if it were this day), how much harder they hit, how long before it heals once left alone and how fast,
    seconds between calls for help, and what climbs out at each quarter of its health. Most of this stays the same all game, so your gear is what makes it easier */
-/* crowd = how much more of its health each extra player nearby has to get through */const NEST={crowd:1.1,hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
+/* crowd = how much more of its health each extra player nearby has to get through */const NEST={crowd:1.1,/* from this day its guards hit this much harder than usual, instead of `d` */late:[20,1.05],hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
 /* a Bloater's blast: r = how far walls are destroyed, far = how far they crack, near = how far other buildings are hit, crack and hit = the share of full health lost */
 const BURST={/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
 /* an empty den fills again: days = the soonest, p = the chance each morning after that */
