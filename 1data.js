@@ -91,8 +91,8 @@ const TRAIT={sharp:['Sharpshooter','+25% damage on a stand'],green:['Green finge
 
 /* tech you can also research from a building's ring */
 const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks','coats'],clinic:['surgery','first'],bell:['edge','shield'],depot:['crates','stores','blueprint'],shed:['horses','motor'],mine:['deep','drill'],pit:['drill'],smelter:['forgers'],still:['forgers'],hut:['lookout']};
-/* [key, name, what it does, cost, seconds, picture, 1 if it's half of a pair: after the first three techs in a branch you pick one, and lose the other for good].
-   The first seven of a branch come first, then an eighth beside the fourth if there is one, then the pair */
+/* [key, name, what it does, cost, seconds, picture, 1 if it's half of a pair: after the first three techs in a branch you pick one, and lose the other for good. 2 for what each half leads to].
+   The first seven of a branch come first, then an eighth beside the fourth if there is one, then the pair, then what each leads to, in the same order */
 const TREE={Defence:[
  ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18,'wall'],
  ['barb','Barbed arrows','Stands do 25% more damage',{wood:25,scrap:10},22,'barbed'],
@@ -102,7 +102,9 @@ const TREE={Defence:[
  ['mortar','Mortar','Unlocks the mortar. Loud, so attacks grow',{stone:50,scrap:25,iron:10},36,'mortar'],
  ['heavy','Heavy weapons','Unlocks the cannon and gatling gun. Loud, so attacks grow',{iron:35,scrap:50,fuel:12},55,'cannon'],
  ['traps','Trap masters','Spike traps hurt three times as much and wear out slowly. Silent',{wood:70,scrap:40},40,'trap',1],
- ['guns','Gun crews','Stands do 35% more damage. Loud, so attacks grow',{stone:60,scrap:40},40,'turret',1]],
+ ['guns','Gun crews','Stands do 35% more damage. Loud, so attacks grow',{stone:60,scrap:40},40,'turret',1],
+ ['blasts','Blast traps','A spike trap blows up when it breaks, hurting everything near it',{scrap:70,iron:10,fuel:6},55,'fuel',2],
+ ['barrels','Long barrels','Stands reach 20% further and do 20% more damage. Loud, so attacks grow',{stone:80,scrap:60,iron:15},55,'range',2]],
 Food:[
  ['compost','Compost','Crops need 15% less work',{wood:20,food:5},18,'compost'],
  ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22,'pen'],
@@ -113,7 +115,9 @@ Food:[
  ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50,'meals'],
  ['still','Fuel still','Unlocks the still, which turns spare food into fuel',{wood:50,stone:40,scrap:30},34,'still'],
  ['herds','Herders','Animal pens give 75% more food',{wood:60,food:60},38,'pen',1],
- ['hardy','Hardy crops','Bad weather and winter do half the harm to crops',{wood:50,food:40,scrap:15},38,'farm',1]],
+ ['hardy','Hardy crops','Bad weather and winter do half the harm to crops',{wood:50,food:40,scrap:15},38,'farm',1],
+ ['stock','Big herds','Animal pens hold 7 animals, up from 4',{wood:90,food:90},55,'food',2],
+ ['bumper','Bumper crops','+3 food from every harvest',{wood:60,food:70,scrap:30},55,'reaper',2]],
 Community:[
  ['tools','Better tools','Everyone gathers 40% faster',{wood:20,stone:15},18,'tools'],
  ['clinic','Medicine','Unlocks the infirmary',{food:15,stone:20,scrap:6},22,'clinic'],
@@ -123,7 +127,9 @@ Community:[
  ['surgery','Surgery','Infirmaries heal twice as fast, with 2 more beds',{food:40,scrap:30,iron:6},36,'hp'],
  ['radio','Radio mast','Up to 2 survivors join each morning, and unlocks the mast that calls for rescue',{iron:20,scrap:45,fuel:8},50,'radio'],
  ['open','Open doors','Room for 3 more people, and 1 more bed in every shelter',{wood:90,food:60},42,'people',1],
- ['hands','Old hands','Everyone works 25% faster',{food:60,scrap:45},42,'mood',1]],
+ ['hands','Old hands','Everyone works 25% faster',{food:60,scrap:45},42,'mood',1],
+ ['family','Extended family','Room for 3 more people again, and another bed in every shelter',{wood:130,stone:50,food:90},60,'shelter',2],
+ ['masters','Masters','People learn jobs twice as fast, and working both shifts no longer tires them',{food:100,scrap:70},60,'builder',2]],
 Industry:[
  ['carts','Carts','Unlocks the cart shed and transporters',{wood:30,stone:15},18,'transporter'],
  ['smelt','Smelting','Unlocks the smelter, where crafters make iron',{wood:25,stone:40,scrap:8},24,'smelter'],
@@ -134,7 +140,9 @@ Industry:[
  ['flood','Floodlights','+20% range at night, and bad weather stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight'],
  ['pit','Stone pits','Unlocks the stone pit, for stone that never runs out',{wood:80,stone:40,scrap:35},38,'pit'],
  ['haulage','Haulage','Carts carry 50% more and move 20% faster',{wood:80,scrap:35},38,'transporter',1],
- ['forgers','Hot furnaces','Smelters and stills work twice as fast',{stone:80,scrap:35},38,'smelter',1]],
+ ['forgers','Hot furnaces','Smelters and stills work twice as fast',{stone:80,scrap:35},38,'smelter',1],
+ ['convoy','Convoys','Every cart shed has room for 2 more transporters',{wood:120,scrap:60},55,'shed',2],
+ ['alloy','Fine alloys','Smelters and stills use half as much',{stone:110,scrap:60},55,'iron',2]],
 Survivors:[
  ['coats','Padded coats','Survivors have 25% more health',{wood:25,food:15},20,'armour'],
  ['edge','Sharp spears','Survivors hit 30% harder up close',{stone:25,scrap:10},22,'weapon'],
@@ -144,7 +152,9 @@ Survivors:[
  ['plate','Iron plate','Survivors have 40% more health',{iron:25,scrap:30},44,'smith'],
  ['steel','Steel swords','Soldiers hit 60% harder up close',{iron:35,scrap:30,fuel:8},55,'dmg'],
  ['phalanx','Shield wall','Soldiers take 40% less damage',{wood:60,iron:8},40,'guard',1],
- ['raid','Raiders','Soldiers hit 50% harder',{scrap:45,iron:8},40,'patrol',1]],
+ ['raid','Raiders','Soldiers hit 50% harder',{scrap:45,iron:8},40,'patrol',1],
+ ['thorns','Spiked shields','Anything that hits a soldier gets hurt back',{wood:80,iron:18},55,'barbed',2],
+ ['fury','Blood rush','Soldiers strike 40% faster',{scrap:70,iron:18},55,'weapon',2]],
 Frontier:[
  ['foreman','Foremen','Unlocks a job that builds and runs far drop-offs for you',{wood:50,stone:30,scrap:15},24,'foreman'],
  ['blueprint','Outpost plans','Unlocks ready-made outposts, under Work in Build',{wood:50,stone:30,scrap:20},26,'blueprint'],
@@ -155,7 +165,9 @@ Frontier:[
  ['deep','Deep shafts','Shaft mines give twice as much ore',{wood:80,iron:25,scrap:70},55,'drill'],
  ['forest','Forestry','Unlocks the forester\'s lodge, for wood that never runs out',{wood:80,stone:40,scrap:35},38,'lodge'],
  ['strong','Strongholds','Everything outside the camp takes half the damage',{wood:70,stone:70},40,'wall',1],
- ['paths','Pathfinders','Everyone walks 25% faster',{wood:50,food:50,scrap:20},40,'boots',1]]};
+ ['paths','Pathfinders','Everyone walks 25% faster',{wood:50,food:50,scrap:20},40,'boots',1],
+ ['mending','Self-reliance','Everything outside the camp slowly repairs itself when left alone',{wood:100,stone:100},55,'engineer',2],
+ ['trails','Trail packs','You and your gatherers carry 50% more',{wood:80,food:70,scrap:35},55,'bag',2]]};
 /* what each player can choose to be good at */
 const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
 /* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */

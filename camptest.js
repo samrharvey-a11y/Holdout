@@ -43,7 +43,20 @@ await is('stone pit',()=>{setup();const q=zones.find(q=>q.k=='quarry');reveal(q.
 // a still turns spare food into fuel, and leaves breakfast alone
 await is('still',()=>{setup();const b=addB('still',C+5,C),p=hire('crafter','rest','book');p.x=C+5.5;p.z=C+2;res.fuel=0;res.food=60;const e=eat();run(80,()=>{calm();time=9});const a=[res.fuel>8,(60-res.food)/res.fuel,res.food>=e];res.fuel=60;res.food=200;run(8,()=>{calm();time=9});a.push(res.fuel);p.focus='still';run(9,()=>{calm();time=9});a.push(res.fuel>60);tech.add('forgers');const f=res.fuel;run(20,()=>{calm();time=9});return[...a,res.fuel-f>9]},[true,4,true,60,true,true]);
 // pairs: open after the first three, and picking one shuts the other, even while it's still being worked on
-await is('pairs',()=>{const r=[];for(const b in TREE){setup();tech.clear();addB('hut',C+5,C);addB('hut',C-6,C);Object.assign(res,{wood:900,stone:900,scrap:900,iron:900,fuel:900,food:900});const l=TREE[b],i=l.findIndex(t=>t[6]);const a=open1(b,i);for(let k=0;k<3;k++)tech.add(l[k][0]);const c=[open1(b,i),open1(b,i+1)],d=research(b,i),e=research(b,i+1);rs=[];learn(l[i][0]);r.push([l.length-i,a,...c,d,e,open1(b,i+1),techNo(l[i+1][0])=='You chose '+l[i][1]].join())}return[...new Set(r)]},['2,false,true,true,true,false,false,true']);
+await is('pairs',()=>{const r=[];for(const b in TREE){setup();tech.clear();addB('hut',C+5,C);addB('hut',C-6,C);Object.assign(res,{wood:900,stone:900,scrap:900,iron:900,fuel:900,food:900});const l=TREE[b],i=l.findIndex(t=>t[6]);const a=open1(b,i);for(let k=0;k<3;k++)tech.add(l[k][0]);const c=[open1(b,i),open1(b,i+1),open1(b,i+2)],d=research(b,i),e=research(b,i+1);rs=[];learn(l[i][0]);r.push([l.length-i,a,...c,d,e,open1(b,i+2),open1(b,i+3),techNo(l[i+3][0])=='You chose '+l[i][1],open1(b,i+1),techNo(l[i+1][0])=='You chose '+l[i][1]].join())}return[...new Set(r)]},['4,false,true,true,false,true,false,true,false,true,false,true']);
+await is('what the pairs lead to',()=>{const r=[];const go=(k,f)=>{setup();const a=f();setup();tech.add(k);const b=f();return[k,a,b].join()};
+ r.push(go('blasts',()=>{const b=addB('trap',C+6,C),z=addZ('walk',C+7.5,C+.5);z.hp=z.max=1e3;hurtB(b,1e4);return z.hp<1e3}));
+ r.push(go('barrels',()=>{const b=addB('turret',C+6,C);return gRange(b)>8&&gDmg(b)>11}));
+ r.push(go('stock',()=>{const b=addB('pen',C+6,C);b.n=4;b.care=1;res.food=99;wx=nwx='clear';night=true;dawn();return b.n}));
+ r.push(go('bumper',()=>{const b=addB('farm',C+6,C);res.food=0;b.gr=.999;tend(b,1);return res.food}));
+ r.push(go('family',()=>{addB('shelter',C+6,C);return beds()+'/'+capN()}));
+ r.push(go('masters',()=>{const p=hire('gatherer','gunner','tough');xp(p,'scout',1);return tired(p)+'/'+p.sk.scout}));
+ r.push(go('convoy',()=>crewOf(addB('shed',C+6,C))));
+ r.push(go('alloy',()=>{const b=addB('smelter',C+6,C);res.ore=10;res.wood=10;res.iron=0;for(let i=0;i<4;i++)smelt(b,3.3);return res.iron+'/'+res.ore}));
+ r.push(go('thorns',()=>{const p=hire('patrol'),z=addZ('walk',C+6,C);p.x=z.x+.5;p.z=z.z;z.hp=z.max=1e3;z.vt=p;z.tell=1;z.wu=.01;winding(z,[p],.1);return z.hp<1e3}));
+ r.push(go('fury',()=>rush()));
+ r.push(go('mending',()=>{const w=addB('wall',C+30,C);w.hp=20;w.hurtT=tt-9;stepB(1);return w.hp>20}));
+ r.push(go('trails',()=>bagCap()));return r},['blasts,false,true','barrels,false,true','stock,4,5','bumper,5,8','family,2/5,3/8','masters,true/1,false/2','convoy,2,4','alloy,4/2,4/6','thorns,false,true','fury,1,1.4','mending,false,true','trails,30,45']);
 await is('what the pairs do',()=>{setup();const s=addB('shelter',C+5,C),t=addB('turret',C+9,C),p=hire('patrol'),w=addB('wall',C+30,C),v=k=>{const n=()=>({beds:beds(),cap:capN(),dmg:gDmg(t),pace:pace(p,'patrol'),sp:speed(p),nz:noise().n})
  ,a=n();tech.add(k);const b=n();tech.delete(k);return Object.keys(a).filter(k=>a[k]!=b[k]).map(k=>k+'*'+ +(b[k]/a[k]).toFixed(2)).join()};const hit=k=>{if(k)tech.add(k);p.hp=100;hurtP(p,20);w.hp=100;hurtB(w,20);const r=[100-p.hp,100-w.hp];tech.delete(k);return r.map(Math.round).join()};return[v('open'),v('hands'),v('guns').split(',')[0],v('paths'),hit(),hit('phalanx'),hit('strong')]},['beds*1.5,cap*1.6','pace*1.25','dmg*1.35','sp*1.25','20,20','12,20','20,10']);
 // weather and seasons change how much grows and how much is eaten, and hoarded food spoils

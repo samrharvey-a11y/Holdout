@@ -97,7 +97,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - A drop-off outside camp can have a builder posted to it (`post`, the same field stands use for gunners). `based(p)` says which builder has which.
 - `floTick()` keeps the last minute of what came in and went out, for the arrow beside the resources (`opts.rate`).
 - `WELL` lists the buildings that never run dry: the shaft mine and the stone pit on a quarry, and the forester's lodge in an old grove. The still (`brewOK`) makes fuel from spare food.
-- `TREE` rows: seven techs, then an eighth beside the fourth if there is one, then a pair (last item 1). A pair opens after the first three techs and picking one shuts the other for good (`twin`, `lost1`). It never starts on a double tap.
+- `TREE` rows: seven techs, then an eighth beside the fourth if there is one, then a pair (last item 1), then what each half leads to (last item 2). A pair opens after the first three techs and picking one shuts the other for good (`twin`, `lost1`). It never starts on a double tap.
 - Food outside solo: `growth()` is today's crop speed, `cold1()` is when people eat a quarter more, and food above `keeps()` spoils each dawn. Without spoiling, camps sat on hundreds of food and it stopped mattering.
 - Buildings that touch only at a corner are a closed wall: `clearLine()` checks both diagonals, and `solid()` blocks the corner. `dry()` keeps anything that turns up at least 4 squares from a building.
 - Stands shoot Bloaters before anything else in range.

@@ -30,7 +30,7 @@ const bodies=()=>pls.filter(p=>!p.horde),hordePl=()=>pls.find(p=>p.horde);
 
 /* ---- noise: loud things bring more zombies, and a quiet camp gets fewer. 5 is ordinary ---- */
 /* word of the big machines gets out as soon as they're worked out, before one is even built */
-const TNOISE={heavy:4,mortar:2,guns:3,motor:2,flood:2};
+const TNOISE={heavy:4,mortar:2,guns:3,barrels:3,motor:2,flood:2};
 function noise(){const l=[],add=(n,t)=>l.push([t,n]);for(const b of blds)if(ready(b)){if(b.w=='gatling')add(3,'Gatling gun');if(b.w=='cannon')add(3,'Cannon');if(b.t=='mortar')add(2,'Mortar');if(b.t=='shed'&&b.lv==3)add(3,'Trucks');if(b.t=='smelter'&&ppl.some(p=>p.nj=='crafter'))add(2,'Smelter at night');if(b.t=='mine')add(1,'Shaft mine');if(b.t=='pit')add(1,'Stone pit');if(b.t=='mast')add(2,'Radio mast')}for(const k in TNOISE)if(has(k))add(TNOISE[k],techOf(k)[1]+' tech');
  const n=l.reduce((s,x)=>s+x[1],0),t={};for(const[k]of l)t[k]=(t[k]||0)+1;return{n,f:n<5?.92+.016*n:Math.min(1.8,1+.03*(n-5)),w:n<5?'Quiet':n<8?'Ordinary':n<15?'Loud':'Deafening',l:Object.keys(t).map(k=>k+(t[k]>1?' x'+t[k]:''))}}
 

@@ -8,7 +8,7 @@ function rear(z,v){z.tell=bigZ(z)?2:1;z.wu=windOf(z)+Math.max(-.05,z.cd);z.vt=v}
 /* true while it's busy, so it does nothing else */
 function winding(z,vict,dt){if(z.st>0){z.st-=dt;z.tell=z.st>0?3:0;return true}if(!(z.wu>0))return false;if((z.wu-=dt)>0)return true;
  const big=z.tell==2,R=big?slamR(z):1.6+ZK[z.k].s*.12;const late=z.wu;z.tell=0;z.wu=0;z.sw=.25;z.cd=Math.max(.1,(z.k=='wolf'?.8:1)-windOf(z)+late);if(big){snd('wall');sweep1(z.x,z.z,0,R,2)}
- for(const p of vict)if((p===z.vt||big&&p.pl)&&dist(p,z)<R){if(tt<(p.safe||0)){if(!(tt<(p.open||0)))pop('Dodged! Swing now',p.x,p.z);p.open=tt+FT.open}else hurtP(p,z.dmg*(p.pl?FT.hurt:1))}/* wolves bite, dash off to one side, then come round again */if(z.k=='wolf'){z.away=tt+rnd(1.3,2.1);z.ra=z.ry+3.14+rnd(-.9,.9)}z.vt=null;return true}
+ for(const p of vict)if((p===z.vt||big&&p.pl)&&dist(p,z)<R){if(tt<(p.safe||0)){if(!(tt<(p.open||0)))pop('Dodged! Swing now',p.x,p.z);p.open=tt+FT.open}else{hurtP(p,z.dmg*(p.pl?FT.hurt:1));if(!p.pl&&has('thorns')&&soldier(p))hurtZ(z,18+day)}}/* wolves bite, dash off to one side, then come round again */if(z.k=='wolf'){z.away=tt+rnd(1.3,2.1);z.ra=z.ry+3.14+rnd(-.9,.9)}z.vt=null;return true}
 /* ---- you ---- */
 /* the arc of a swing, or the ring of a slam (k = 2) */
 let jolt=null;const noShake=matchMedia('(prefers-reduced-motion:reduce)').matches;
