@@ -32,11 +32,13 @@ const B={
  shed:{n:'Cart shed',tab:'Work',c:{wood:30,stone:15},hp:150,t:7,room:2,need:'carts',d:'Lets transporters bring stock home from wild drop-offs by day. Upgrade it for bigger, faster carts: horses eat food, engines burn fuel.'},
  smelter:{n:'Smelter',tab:'Work',c:{wood:20,stone:40},hp:170,t:8,room:2,need:'smelt',d:'Crafters turn 2 ore and 1 wood into 1 iron. Room for 3. Running it at night is noisy.'},
  mine:{n:'Shaft mine',tab:'Work',c:{wood:60,stone:50,scrap:30},hp:200,t:10,room:1,wild:1,need:'shaft',d:'Iron ore that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
+ pit:{n:'Stone pit',tab:'Work',c:{wood:70,stone:20,scrap:30},hp:200,t:10,room:1,wild:1,need:'pit',d:'Stone that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
+ still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 4 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
  lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
 /* the job each building gives people. You can post them to it, up to how many fit */
-const JOBAT={turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','mine','lodge','clinic'].includes(b.t)?3:1;
+const JOBAT={still:'crafter',pit:'gatherer',turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','still','mine','pit','lodge','clinic'].includes(b.t)?3:1;
 /* the buildings that never run dry: where each one goes, what it gives, and the seconds of work for each piece */
-const WELL={mine:['quarry','ore',2.4],lodge:['grove','wood',1.3]};
+const WELL={mine:['quarry','ore',2.4],pit:['quarry','stone',1.4],lodge:['grove','wood',1.3]};
 /* only in the campaign, so its tech doesn't exist */
 B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,need:'none',d:'It keeps the crossing open. If it falls, the bridge is lost.'};
 /* ready-made outposts. r = how far out the walls go */
@@ -81,15 +83,16 @@ const JOBS={
 /* jobs that were merged, so old camps still load */
 const OLDJOB={engineer:'builder',researcher:'crafter',smith:'crafter'};
 /* what people can be kept on. The first means whatever\'s needed */
-const FOCUS={gatherer:['auto','wood','stone','ore','fuel'],crafter:['auto','hut','smelter']};
+const FOCUS={gatherer:['auto','wood','stone','ore','fuel'],crafter:['auto','hut','smelter','still']};
 /* the trait that suits a job, used when the sliders pick people */
 const FIT={gunner:'sharp',farmer:'green',crafter:'book',patrol:'brawl',transporter:'strong',gatherer:'strong'};
 const SQUAD=[['Red','#e2604a'],['Blue','#6fb0e8'],['Gold','#f0c24b']];
 const TRAIT={sharp:['Sharpshooter','+25% damage on a stand'],green:['Green fingers','Farms 30% faster'],strong:['Strong back','Carries 50% more'],quick:['Quick feet','Moves 20% faster'],tough:['Tough','+40% health'],owl:['Night owl','Never tired from working both shifts'],book:['Bookish','Researches 40% faster'],brawl:['Brawler','+40% damage up close'],eater:['Big eater','Eats 2 extra food'],dark:['Scared of the dark','Works 40% slower at night'],clumsy:['Clumsy','Works 15% slower'],light:['Light eater','Eats 1 less food']};
 
 /* tech you can also research from a building's ring */
-const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks','coats'],clinic:['surgery','first'],bell:['edge','shield'],depot:['crates','stores','blueprint'],shed:['horses','motor'],mine:['deep','drill'],hut:['lookout']};
-/* [key, name, what it does, cost, seconds, picture] */
+const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes'],gate:['stone'],turret:['barb','quick','heavy','auto','flood'],mortar:['barb','quick','flood'],farm:['compost','irrigate','green'],pen:['breed'],shelter:['bunks','coats'],clinic:['surgery','first'],bell:['edge','shield'],depot:['crates','stores','blueprint'],shed:['horses','motor'],mine:['deep','drill'],pit:['drill'],smelter:['forgers'],still:['forgers'],hut:['lookout']};
+/* [key, name, what it does, cost, seconds, picture, 1 if it's half of a pair: after the first three techs in a branch you pick one, and lose the other for good].
+   The first seven of a branch come first, then an eighth beside the fourth if there is one, then the pair */
 const TREE={Defence:[
  ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18,'wall'],
  ['barb','Barbed arrows','Stands do 25% more damage',{wood:25,scrap:10},22,'barbed'],
@@ -97,15 +100,20 @@ const TREE={Defence:[
  ['engineer','Battle engineers','Builders repair under attack, and rebuild walls where they fell',{wood:40,stone:40,scrap:25},32,'engineer'],
  ['quick','Drill practice','Stands fire 25% faster',{food:30,scrap:30,iron:5},36,'rate'],
  ['mortar','Mortar','Unlocks the mortar. Loud, so attacks grow',{stone:50,scrap:25,iron:10},36,'mortar'],
- ['heavy','Heavy weapons','Unlocks the cannon and gatling gun. Loud, so attacks grow',{iron:35,scrap:50,fuel:12},55,'cannon']],
+ ['heavy','Heavy weapons','Unlocks the cannon and gatling gun. Loud, so attacks grow',{iron:35,scrap:50,fuel:12},55,'cannon'],
+ ['traps','Trap masters','Spike traps hurt three times as much and wear out slowly. Silent',{wood:70,scrap:40},40,'trap',1],
+ ['guns','Gun crews','Stands do 35% more damage. Loud, so attacks grow',{stone:60,scrap:40},40,'turret',1]],
 Food:[
  ['compost','Compost','Crops need 15% less work',{wood:20,food:5},18,'compost'],
  ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22,'pen'],
- ['irrigate','Irrigation','+2 food from every harvest',{stone:30,scrap:8},22,'water'],
- ['kitchen','Camp kitchen','Everyone eats 1 less food',{wood:40,stone:30,scrap:20},32,'kitchen'],
- ['green','Greenhouse frames','Winter no longer slows your crops',{wood:50,scrap:25,iron:6},36,'greenhouse'],
+ ['irrigate','Irrigation','+2 food from every harvest, and drought does no harm',{stone:30,scrap:8},22,'water'],
+ ['kitchen','Camp kitchen','Everyone eats 1 less food, and it keeps for longer',{wood:40,stone:30,scrap:20},32,'kitchen'],
+ ['green','Greenhouse frames','Winter and cold snaps no longer slow your crops',{wood:50,scrap:25,iron:6},36,'greenhouse'],
  ['breed','Better feed','Animals give 50% more food',{food:50,scrap:20},36,'feed'],
- ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50,'meals']],
+ ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50,'meals'],
+ ['still','Fuel still','Unlocks the still, which turns spare food into fuel',{wood:50,stone:40,scrap:30},34,'still'],
+ ['herds','Herders','Animal pens give 75% more food',{wood:60,food:60},38,'pen',1],
+ ['hardy','Hardy crops','Bad weather and winter do half the harm to crops',{wood:50,food:40,scrap:15},38,'farm',1]],
 Community:[
  ['tools','Better tools','Everyone gathers 40% faster',{wood:20,stone:15},18,'tools'],
  ['clinic','Medicine','Unlocks the infirmary',{food:15,stone:20,scrap:6},22,'clinic'],
@@ -113,7 +121,9 @@ Community:[
  ['trade','Trading','Unlocks the trading post',{wood:35,food:20,scrap:10},28,'trade'],
  ['train','Training','Survivors have 50% more health and hit 30% harder',{food:45,scrap:30},36,'train'],
  ['surgery','Surgery','Infirmaries heal twice as fast, with 2 more beds',{food:40,scrap:30,iron:6},36,'hp'],
- ['radio','Radio mast','Up to 2 survivors join each morning, and unlocks the mast that calls for rescue',{iron:20,scrap:45,fuel:8},50,'radio']],
+ ['radio','Radio mast','Up to 2 survivors join each morning, and unlocks the mast that calls for rescue',{iron:20,scrap:45,fuel:8},50,'radio'],
+ ['open','Open doors','Room for 3 more people, and 1 more bed in every shelter',{wood:90,food:60},42,'people',1],
+ ['hands','Old hands','Everyone works 25% faster',{food:60,scrap:45},42,'mood',1]],
 Industry:[
  ['carts','Carts','Unlocks the cart shed and transporters',{wood:30,stone:15},18,'transporter'],
  ['smelt','Smelting','Unlocks the smelter, where crafters make iron',{wood:25,stone:40,scrap:8},24,'smelter'],
@@ -121,7 +131,10 @@ Industry:[
  ['drill','Quarry tools','Rich seams give 50% more',{wood:40,stone:40,scrap:25},32,'drill'],
  ['motor','Engines','Unlocks motor trucks: the fastest carts, but each trip burns fuel',{iron:20,scrap:30,fuel:8},40,'gear'],
  ['auto','Clockwork loaders','Empty stands fire at 40% speed, using fuel',{iron:25,scrap:35,fuel:8},40,'clockwork'],
- ['flood','Floodlights','+20% range at night, and bad weather stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight']],
+ ['flood','Floodlights','+20% range at night, and bad weather stops mattering',{iron:30,scrap:40,fuel:15},50,'floodlight'],
+ ['pit','Stone pits','Unlocks the stone pit, for stone that never runs out',{wood:80,stone:40,scrap:35},38,'pit'],
+ ['haulage','Haulage','Carts carry 50% more and move 20% faster',{wood:80,scrap:35},38,'transporter',1],
+ ['forgers','Hot furnaces','Smelters and stills work twice as fast',{stone:80,scrap:35},38,'smelter',1]],
 Survivors:[
  ['coats','Padded coats','Survivors have 25% more health',{wood:25,food:15},20,'armour'],
  ['edge','Sharp spears','Survivors hit 30% harder up close',{stone:25,scrap:10},22,'weapon'],
@@ -129,7 +142,9 @@ Survivors:[
  ['shield','Shields','Soldiers take 30% less damage',{wood:40,iron:6},34,'guard'],
  ['sbow','Soldier crossbows','Soldiers shoot from 6 squares away, then fight up close',{wood:50,scrap:35,iron:8},40,'xbow'],
  ['plate','Iron plate','Survivors have 40% more health',{iron:25,scrap:30},44,'smith'],
- ['steel','Steel swords','Soldiers hit 60% harder up close',{iron:35,scrap:30,fuel:8},55,'dmg']],
+ ['steel','Steel swords','Soldiers hit 60% harder up close',{iron:35,scrap:30,fuel:8},55,'dmg'],
+ ['phalanx','Shield wall','Soldiers take 40% less damage',{wood:60,iron:8},40,'guard',1],
+ ['raid','Raiders','Soldiers hit 50% harder',{scrap:45,iron:8},40,'patrol',1]],
 Frontier:[
  ['foreman','Foremen','Unlocks a job that builds and runs far drop-offs for you',{wood:50,stone:30,scrap:15},24,'foreman'],
  ['blueprint','Outpost plans','Unlocks ready-made outposts, under Work in Build',{wood:50,stone:30,scrap:20},26,'blueprint'],
@@ -138,7 +153,9 @@ Frontier:[
  ['horses','Horses','Unlocks horse carts: faster than wagons, and they eat food instead of fuel',{wood:40,food:60,scrap:25},36,'horse'],
  ['stores','Warehouses','Every drop-off holds 300',{wood:110,stone:80,scrap:45},42,'depot'],
  ['deep','Deep shafts','Shaft mines give twice as much ore',{wood:80,iron:25,scrap:70},55,'drill'],
- ['forest','Forestry','Unlocks the forester\'s lodge, for wood that never runs out',{wood:80,stone:40,scrap:35},38,'lodge']]};
+ ['forest','Forestry','Unlocks the forester\'s lodge, for wood that never runs out',{wood:80,stone:40,scrap:35},38,'lodge'],
+ ['strong','Strongholds','Everything outside the camp takes half the damage',{wood:70,stone:70},40,'wall',1],
+ ['paths','Pathfinders','Everyone walks 25% faster',{wood:50,food:50,scrap:20},40,'boots',1]]};
 /* what each player can choose to be good at */
 const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
 /* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */

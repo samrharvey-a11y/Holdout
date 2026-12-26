@@ -30,8 +30,8 @@ const bodies=()=>pls.filter(p=>!p.horde),hordePl=()=>pls.find(p=>p.horde);
 
 /* ---- noise: loud things bring more zombies, and a quiet camp gets fewer. 5 is ordinary ---- */
 /* word of the big machines gets out as soon as they're worked out, before one is even built */
-const TNOISE={heavy:4,mortar:2,motor:2,flood:2};
-function noise(){const l=[],add=(n,t)=>l.push([t,n]);for(const b of blds)if(ready(b)){if(b.w=='gatling')add(3,'Gatling gun');if(b.w=='cannon')add(3,'Cannon');if(b.t=='mortar')add(2,'Mortar');if(b.t=='shed'&&b.lv==3)add(3,'Trucks');if(b.t=='smelter'&&ppl.some(p=>p.nj=='crafter'))add(2,'Smelter at night');if(b.t=='mine')add(1,'Shaft mine');if(b.t=='mast')add(2,'Radio mast')}for(const k in TNOISE)if(has(k))add(TNOISE[k],techOf(k)[1]+' tech');
+const TNOISE={heavy:4,mortar:2,guns:3,motor:2,flood:2};
+function noise(){const l=[],add=(n,t)=>l.push([t,n]);for(const b of blds)if(ready(b)){if(b.w=='gatling')add(3,'Gatling gun');if(b.w=='cannon')add(3,'Cannon');if(b.t=='mortar')add(2,'Mortar');if(b.t=='shed'&&b.lv==3)add(3,'Trucks');if(b.t=='smelter'&&ppl.some(p=>p.nj=='crafter'))add(2,'Smelter at night');if(b.t=='mine')add(1,'Shaft mine');if(b.t=='pit')add(1,'Stone pit');if(b.t=='mast')add(2,'Radio mast')}for(const k in TNOISE)if(has(k))add(TNOISE[k],techOf(k)[1]+' tech');
  const n=l.reduce((s,x)=>s+x[1],0),t={};for(const[k]of l)t[k]=(t[k]||0)+1;return{n,f:n<5?.92+.016*n:Math.min(1.8,1+.03*(n-5)),w:n<5?'Quiet':n<8?'Ordinary':n<15?'Loud':'Deafening',l:Object.keys(t).map(k=>k+(t[k]>1?' x'+t[k]:''))}}
 
 /* ---- the fallen: named, remembered, and sometimes back ---- */
@@ -59,7 +59,7 @@ function exile(p){if(!p.bit)return;remember(p,'Sent away on day '+day,day+1);S.r
    when = can it turn up, no = why it can't be picked, go = what happens, and what to say. w is a survivor's name, fixed when the card is dealt */
 const byName=n=>ppl.find(p=>p.name==n),lose=(p,how)=>{remember(p,how);S.remove(p.g);ppl.splice(ppl.indexOf(p),1)};
 const CARD={
- strangers:{n:'Two strangers',i:'people',d:()=>'Two people are at the gate. One hides a bite, and will turn in two nights unless a medic and an infirmary save them.',no:()=>ppl.length+2>CAMP[camp].cap?'The camp is full':'',go(){const a=recruit(),b=recruit();pickR([a,b]).bit=day+1;look(a);look(b);return`${a.name} and ${b.name} have joined you. One of them is hiding a bite.`}},
+ strangers:{n:'Two strangers',i:'people',d:()=>'Two people are at the gate. One hides a bite, and will turn in two nights unless a medic and an infirmary save them.',no:()=>ppl.length+2>capN()?'The camp is full':'',go(){const a=recruit(),b=recruit();pickR([a,b]).bit=day+1;look(a);look(b);return`${a.name} and ${b.name} have joined you. One of them is hiding a bite.`}},
  decoy:{n:'A quiet night',i:'night',d:()=>'Leave half your food out in the wild. Tonight\'s attack is half the size.',no:()=>res.food<20?'Needs 20 food':'',go(){res.food=res.food/2|0;gs.ease=.5;return'The food is out there. Tonight will be quieter.'}},
  trade:{n:'A deal with raiders',i:'squad',when:()=>ppl.length>3,w:1,d:w=>`They want ${w}. Hand them over and nothing comes tonight. Nobody will forget it.`,no:w=>byName(w)?'':'They\'ve gone',go(w){lose(byName(w),'Handed over on day '+day);gs.ease=0;for(const p of ppl)cheer(p,-22);return w+' is gone. Tonight will be silent.'}},
  gamble:{n:'A sealed crate',i:'scrap',d:()=>'Pay 25 scrap for a crate you can\'t look inside. It could be iron, fuel or nothing at all.',no:()=>res.scrap<25?'Needs 25 scrap':'',go(){res.scrap-=25;const r=Math.random();if(r<.4){res.iron+=18;return'18 iron! Worth every bolt.'}if(r<.75){res.fuel+=14;return'14 fuel, still sealed.'}return'Bricks. Somebody out there is laughing.'}},
@@ -124,7 +124,7 @@ function settle(t){seenDirty=1;richMap();for(const l of net.links)seat(l);say(t,
 function travel(o,g,go,kb){for(const p of ppl)if(!go.includes(p))remember(p,'Left behind at stop '+gs.stop,day+1);const lost=ppl.length-go.length,ate=roadFood(go),hung=g.food<ate,
   kit=kb.map(b=>({t:b.t,w:b.w,tr:b.tr})),sh=blds.filter(b=>b.t=='shed'&&ready(b)).sort((a,b)=>SHED[b.lv].cap-SHED[a.lv].cap)[0];if(sh)kit.push({t:'shed',lv:sh.lv});g.food=Math.max(0,g.food-ate);
  moveTo({land:o.l,day:day+1,camp,tech,rs,goods:g,kit,who:go.map(ofP),nwx:o.r=='cold'?'cold':'',gs:{...gs,choice:null,ease:1,stop:gs.stop+1,came:day+1,due:day+4+(o.p=='hidden')-(o.r=='close'),road:roads()}});hungry=hung?1:0;for(const p of ppl)cheer(p,-8*lost);
- if(o.p=='cache'){res.wood+=60;res.stone+=40;res.scrap+=25}if(o.p=='folk'&&ppl.length<CAMP[camp].cap)look(recruit());
+ if(o.p=='cache'){res.wood+=60;res.stone+=40;res.scrap+=25}if(o.p=='folk'&&ppl.length<capN())look(recruit());
  if(o.p=='seams')for(let i=0;i<8;i++){const a=i*.785,x=C+Math.cos(a)*(CAMP[camp].r+4)|0,z=C+Math.sin(a)*(CAMP[camp].r+4)|0,n=nat[idx(x,z)];if(n&&n.k!='ruin')rmNat(n);if(!nat[idx(x,z)]&&!wat[idx(x,z)]&&!zoneAt(x,z,0))addNat(x,z,i%2?'ore':'fuel',60,1)}
  if(o.r=='bare')for(const n of[...nat])if(n&&n.k=='wood'&&Math.random()<.5)rmNat(n);
  if(o.r=='wolves'){for(let i=0;i<60;i++){const a=rnd(0,6.28),x=C+Math.cos(a)*(CAMP[camp].r+7)|0,z=C+Math.sin(a)*(CAMP[camp].r+7)|0;if(!inb(x,z)||nat[idx(x,z)]||wat[idx(x,z)]||zoneAt(x,z,4))continue;const q={k:'den',x,z,r:2.6,hp:160};addZone(q);guards(q);break}}

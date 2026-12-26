@@ -37,7 +37,7 @@ const CH=[
   s:'The boat comes at first light after night 4. So will everything within a hundred miles.',g:'Survive until dawn after night 4. The last night will be enormous.',goal:()=>[false,past(4)],w:'There it is, coming in through the mist with its engine off.',pick:[]}];
 const chap=()=>CH[gs.m];
 /* what the last choice and the last camp hand on. Kept so the chapter can be started again */
-function arrive1(){const c=chap(),k=gs.cp;while(ppl.length<c.min)recruit();for(let i=0;i<k.ppl&&ppl.length<CAMP[camp].cap;i++)recruit(k.names&&k.names[i]);for(const p of ppl)cheer(p,k.mood);c.start&&c.start();suggest();for(const p of ppl)look(p)}
+function arrive1(){const c=chap(),k=gs.cp;while(ppl.length<c.min)recruit();for(let i=0;i<k.ppl&&ppl.length<capN();i++)recruit(k.names&&k.names[i]);for(const p of ppl)cheer(p,k.mood);c.start&&c.start();suggest();for(const p of ppl)look(p)}
 const newCp=()=>({who:[],tech:[],res:{},ppl:0,mood:0,hx:0,big:1,boat:gs&&gs.boat||6,kit:0,...JSON.parse(JSON.stringify(gs?{dead:gs.dead,fl:gs.fl,tale:gs.tale,left:gs.left}:{dead:[],fl:[],tale:[],left:[]}))});
 function beginChapter(m,k){const c=CH[m],cp=JSON.parse(JSON.stringify(k)),g={};for(const r of RK)g[r]=Math.max(0,(c.res[r]||0)+(cp.res[r]||0));
  moveTo({land:c.land,day:1,camp:c.camp,tech:new Set([...cp.tech,...c.tech]),goods:g,me:cp.me,mates:cp.mates,who:cp.who.map(p=>({...p,vip:0,fol:0,down:0,bit:0,patient:0,hp:null})),kit:Array.from({length:cp.kit},()=>({t:'turret',w:'xbow',tr:{}})),

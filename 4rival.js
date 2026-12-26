@@ -12,7 +12,7 @@ const rivalF=()=>gs.r?(gs.r.help==day?.75:1)*(gs.r.pact?.75:1):1;
 const guardUp=()=>Math.min(.85,.2+.1*ppl.filter(p=>p.nj=='patrol'&&!p.patient).length+.04*ppl.filter(p=>p.nj=='gunner'&&!p.patient).length+(dog?.15:0));
 const rate1=()=>.85+gs.r.trust/400,rSwap=(g,t)=>Math.max(1,Math.floor(LOT[g]*VAL[g]*rate1()/VAL[t]));
 const give=o=>{for(const k in o)res[k]+=o[k]},text=o=>Object.keys(o).map(k=>o[k]+' '+k).join(' and ')||'nothing';
-function refugees(n){let c=0;while(c<n&&ppl.length<CAMP[camp].cap){look(recruit());c++}return c}
+function refugees(n){let c=0;while(c<n&&ppl.length<capN()){look(recruit());c++}return c}
 /* their fire goes out */
 function rFall(how){const r=gs.r,q=rSite(),n=refugees(2);r.gone=how;r.ppl=0;r.offer=null;if(r.out){give(r.out.g);r.out=null}if(q){q.dead=1;q.m.visible=false}const back=r.held.length;for(const p of r.held)backP(p);r.held=[];return`The fire at ${r.n} has gone out. ${n?(n>1?'Two people':'One person')+' made it to your gate. ':'Nobody came. '}${back?'Your people walked home by themselves. ':''}`}
 /* each morning: how their night went, then what they think of you */

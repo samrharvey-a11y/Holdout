@@ -40,7 +40,7 @@ assert.equal(await ev(()=>{const t=time;loop(lt+40);return Math.round((time-t)*1
 const q=await ev(()=>{const c=k=>zs.filter(z=>z.k==k&&(z.goal=='fire'||z.goal=='farm')).length,b4=Object.fromEntries(Object.keys(ZK).map(k=>[k,c(k)]));window.cnt4=k=>c(k)-b4[k];godDo('open');return Object.keys(ZK)});
 for(const k of q)await p.click(`[data-a="god:z${k}"]`);assert.deepEqual(await ev(q=>q.map(cnt4),q),q.map(()=>1));
 await p.click('[data-a="god:n5"]');await p.click('[data-a="god:zwalk"]');assert.equal(await ev(()=>cnt4('walk')),6);
-await p.click('[data-a="god:person"]');await p.click('[data-a="god:tech"]');await p.click('[data-a="god:map"]');assert.deepEqual(await ev(()=>[ppl.length>0,tech.size,seen.every(x=>x),zones.every(q=>q.seen)]),[true,43,true,true]);
+await p.click('[data-a="god:person"]');await p.click('[data-a="god:tech"]');await p.click('[data-a="god:map"]');assert.deepEqual(await ev(()=>[ppl.length>0,tech.size,seen.every(x=>x),zones.every(q=>q.seen)]),[true,57,true,true]);
 assert(await ev(()=>{open_(null);const w=zs.filter(z=>z.k=='walk'&&z.goal=='fire'),d=()=>w.reduce((s,z)=>s+hyp(z.x-C,z.z-C),0),a=d();for(let i=0;i<60;i++)step(.05);return d()<a-6}),'walkers head for the fire');
 assert(await ev(()=>{const n=zs.filter(z=>z.goal=='fire').length;godDo('dawn');const m=zs.filter(z=>z.goal=='fire').length;for(let i=0;i<100;i++)step(.05);return n>5&&m==n&&zs.every(z=>Number.isFinite(z.x)&&Number.isFinite(z.z))}),'raiders stay after dawn');
 await ev(()=>{sheet({k:'god'})});await p.click('[data-a="god:clear"]');assert.equal(await ev(()=>raid()),false);
@@ -50,6 +50,6 @@ await ev(()=>{godDo('dusk');step(.02)});assert.equal(await ev(()=>night),true);a
 const noAt=s=>s.replace(/"at":\d+/,'');assert.equal(noAt(await ev(()=>localStorage.getItem(KEY))),noAt(real),'save untouched');
 await p.tap('#bGod');await p.tap('[data-a="god:off"]');assert.deepEqual(await ev(()=>[god,gspeed,day,res.wood,res.iron]),[false,1,4,77,0]);
 // each extra player makes the attack bigger, and it all still arrives by half way through the night
-await setup();assert.deepEqual(await ev(()=>{const night9=()=>{night=false;day=9;zs.forEach(z=>z.dead=2);sweep();god=true;dusk();const n=toSpawn.length;while(night&&toSpawn.length)step(.05);god=false;return[n,night&&time<T.night*.55]},link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);return l},a=night9(),x=link(),b=night9(),y=link(),z=link(),c=night9();[x,y,z].forEach(drop);return[a,b,c,pls.length]}),[[15,true],[23,true],[38,true],1]);
+await setup();assert.deepEqual(await ev(()=>{const night9=()=>{night=false;day=9;zs.forEach(z=>z.dead=2);sweep();god=true;dusk();const n=toSpawn.length;while(night&&toSpawn.length)step(.05);god=false;return[n,night&&time<T.night*.55]},link=()=>{const l={conn:{close(){}},key:'K'+net.links.length};seat(l);net.links.push(l);return l},a=night9(),x=link(),b=night9(),y=link(),z=link(),c=night9();[x,y,z].forEach(drop);return[a,b,c,pls.length]}),[[14,true],[21,true],[35,true],1]);
 for(const k of['people','you','menu','log','help'])await ev(k=>sheet({k}),k);for(const t of ['turret','trader','depot','shed'])await ev(t=>{const x=addB(t,C+4,C+4);sheet({k:'info',b:x});rmB(x)},t);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
