@@ -9,7 +9,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
 const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
-  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(1.3*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
+  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(1.42*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -23,7 +23,7 @@ const B={
  farm:{n:'Farm plot',tab:'Food',c:{wood:6},hp:35,t:2,room:0,d:'Only grows while someone is working it. One farmer to a plot.'},
  pen:{n:'Animal pen',tab:'Food',c:{wood:25,stone:5,food:10},hp:90,t:6,room:1,need:'pens',d:'Animals eat a little food and give back more, if a farmer looks after them each day. Wolves love them.'},
  shelter:{n:'Shelter',tab:'Camp',c:{wood:18,stone:6},hp:140,t:6,room:1,d:'Beds for 2 survivors.'},
- hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. Each hut works on its own tech, with room for 3 crafters. The first makes it three times faster.'},
+ hut:{n:'Research hut',tab:'Camp',c:{wood:20,stone:12},hp:140,t:7,room:1,d:'Tech is researched here. Each hut works on its own tech, with room for 3 crafters. Every extra hut, up to three, also makes all of them 25% faster.'},
  grave:{n:'Graveyard',tab:'Camp',c:{wood:8,stone:15},hp:120,t:4,room:1,d:'Somewhere to say goodbye. A death hurts everyone\'s mood half as much, and nobody you bury can come back. One is enough.'},
  clinic:{n:'Infirmary',tab:'Camp',c:{wood:35,stone:25},hp:150,t:8,room:2,need:'clinic',d:'The hurt recover here three times faster than by the fire. A medic speeds it up more. Beds go in the space around it.'},
  mast:{n:'Radio mast',tab:'Camp',c:{wood:80,stone:40,scrap:60,iron:20},hp:220,t:14,room:1,need:'radio',d:'Call for rescue, then hold out through one enormous attack the following night. It hums, which zombies can hear.'},
@@ -168,6 +168,9 @@ Frontier:[
  ['paths','Pathfinders','Everyone walks 25% faster',{wood:50,food:50,scrap:20},40,'boots',1],
  ['mending','Self-reliance','Everything outside the camp slowly repairs itself when left alone',{wood:100,stone:100},55,'engineer',2],
  ['trails','Trail packs','You and your gatherers carry 50% more',{wood:80,food:70,scrap:35},55,'bag',2]]};
+/* how quick and cheap research is, all at once. The rows above are the full price */
+const STUDY={time:.75,cost:.8,/* each hut after the first speeds up all of them by this much, up to three */more:.25};
+for(const b in TREE)for(const t of TREE[b]){t[4]=Math.round(t[4]*STUDY.time);for(const k in t[3])t[3][k]=Math.ceil(t[3][k]*STUDY.cost)}
 /* what each player can choose to be good at */
 const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
 /* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */
