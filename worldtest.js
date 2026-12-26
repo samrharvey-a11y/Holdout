@@ -4,11 +4,9 @@ const {chromium}=require('playwright'),assert=require('assert');
 try{const p=await b.newPage({viewport:{width:900,height:700}}),errs=[];p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));const ev=(f,a)=>p.evaluate(f,a);let bad=0;
 const is=async(n,f,want=true)=>{let a;try{a=await ev(f)}catch(e){a=e.message.slice(0,300)}if(JSON.stringify(a)!=JSON.stringify(want)){bad++;console.log('FAIL',n,JSON.stringify(a),'want',JSON.stringify(want))}};
 await p.goto('file://'+__dirname+'/Holdout rough draft.html');await p.waitForTimeout(300);
-// the tutorial shows after starting, moves on, skips and turns off, and remembers
-assert.equal(await p.isVisible('#tut'),false);await p.click('#bNew');await p.click('#bOpts');await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForSelector('#tut b');
-await is('choices',()=>[lev,land,wat.includes(1),opts.tut],[2,'river',true,0]);await ev(()=>{P.x=C+4;P.z=C+4});await p.waitForFunction(()=>opts.tut==1);await p.click('[data-tut=skip]');assert.match(await p.textContent('#tut'),/Place a bow stand|Unload/);
-await p.click('[data-tut=off]');assert.equal(await p.isVisible('#tut'),false);await is('remembered',()=>JSON.parse(localStorage.getItem('holdout-opts')).tips,false);
-await p.click('#bMenu');await p.click('[data-a=help]');await p.click('[data-a=tut]');await p.waitForSelector('#tut b');await is('restarted',()=>opts.tips);await ev(()=>{opts.tips=false});
+// an ordinary camp starts with no prompts. The tutorial has a test of its own
+assert.equal(await p.isVisible('#tut'),false);await p.click('#bNew');await p.click('#bOpts');await p.selectOption('#pStart [data-opt=diff]','2');await p.selectOption('#pStart [data-opt=land]','river');await p.click('#fresh');await p.waitForTimeout(300);
+await is('choices',()=>[lev,land,wat.includes(1),$('tut').style.display],[2,'river',true,'none']);await ev(()=>{opts.tips=false});
 await ev(()=>{window.requestAnimationFrame=()=>0;window.run=(s,f)=>{for(let i=0;i<s*20&&!over;i++){step(.05);f&&f()}};window.hire=(dj,nj,t='owl')=>{const p=recruit('T'+ppl.length,t);p.dj=dj;p.nj=nj||'rest';return p};
  window.setup=(l='forest',d=1)=>{opts.land=l;opts.diff=d;reset();open_(null);for(const z of zs)z.dead=2;sweep();for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<14)rmNat(n);reveal(C,C,16);clearEvent();Object.assign(res,{wood:500,stone:500,scrap:500,food:900,iron:100,fuel:50});time=5;P.role='fighter';P.role=undefined};
  window.nite=()=>{night=true;time=1;toSpawn=['walk'];spawnT=99}});

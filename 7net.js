@@ -33,8 +33,8 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 /* ---- host: send only what changed since last time ---- */
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire','off','grid','held'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
- p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol'],
- z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde'],
+ p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save'],
+ z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde','save'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);
 /* the world as text, worked out once a tick and shared by every friend's message */

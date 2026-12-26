@@ -8,8 +8,8 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* ================= TUNING: change numbers here ================= */
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
-const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
-  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(1.42*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
+const T={friend:.5,frail:3,repair:.7,glut:.3,day:145,dusk:12,night:62,seasonDays:5,
+  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:30,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -35,6 +35,8 @@ const B={
  pit:{n:'Stone pit',tab:'Work',c:{wood:70,stone:20,scrap:30},hp:200,t:10,room:1,wild:1,need:'pit',d:'Stone that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
  still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 4 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
  lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
+/* once walls are stone, they cost stone */
+for(const[k,w,s]of[['wall',{wood:3},{stone:3}],['gate',{wood:8},{wood:3,stone:6}]])Object.defineProperty(B[k],'c',{get:()=>has('stone')?s:w});
 /* the job each building gives people. You can post them to it, up to how many fit */
 const JOBAT={still:'crafter',pit:'gatherer',turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','still','mine','pit','lodge','clinic'].includes(b.t)?3:1;
 /* the buildings that never run dry: where each one goes, what it gives, and the seconds of work for each piece */
@@ -94,7 +96,7 @@ const BT={hq:['tools','kitchen','train','meals','radio'],wall:['stone','spikes']
 /* [key, name, what it does, cost, seconds, picture, 1 if it's half of a pair: after the first three techs in a branch you pick one, and lose the other for good. 2 for what each half leads to].
    The first seven of a branch come first, then an eighth beside the fourth if there is one, then the pair, then what each leads to, in the same order */
 const TREE={Defence:[
- ['stone','Stone walls','Walls and gates have 2.2x health',{stone:25,scrap:4},18,'wall'],
+ ['stone','Stone walls','Walls and gates have 2.2x health, and cost stone instead of wood',{stone:25,scrap:4},18,'wall'],
  ['barb','Barbed arrows','Stands do 25% more damage',{wood:25,scrap:10},22,'barbed'],
  ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers',{wood:30,scrap:10},22,'trap'],
  ['engineer','Battle engineers','Builders repair under attack, and rebuild walls where they fell',{wood:40,stone:40,scrap:25},32,'engineer'],
@@ -178,9 +180,9 @@ const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemi
 const LAND={forest:['Forest','Open ground on every side'],river:['River','A river runs past the camp, with three crossings to hold'],town:['Ruined town','Old walls to hide behind or mine for stone and scrap, but little wood'],island:['Island','Water all round, and three bridges in']};
 /* a nest: its health, how strong its guards are however early you go (as if it were this day), how much harder they hit, how long before it heals once left alone and how fast,
    seconds between calls for help, and what climbs out at each quarter of its health. Most of this stays the same all game, so your gear is what makes it easier */
-const NEST={hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
+/* crowd = how much more of its health each extra player nearby has to get through */const NEST={crowd:1.1,hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
 /* a Bloater's blast: r = how far walls are destroyed, far = how far they crack, near = how far other buildings are hit, crack and hit = the share of full health lost */
-const BURST={r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
+const BURST={/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
 /* an empty den fills again: days = the soonest, p = the chance each morning after that */
 const DEN={days:5,p:.25};
 /* where the infirmary's beds stand round it */

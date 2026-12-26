@@ -83,7 +83,7 @@ const TUTS=[
  ['Build the cure machine','Put it by the fire, inside your best defences. It needs a lot of power, and it goes through about 23 serum a night.',()=>!!cureB()||!!gs.w.done],
  ['Five nights','It works in the dark, and every night it works they come from all sides. Fill it before dusk. If it stops, get it going again and you only lose time.',()=>!!gs.w.done],
  ['It\'s your world now','Machines make noise, and noise brings zombies. The round button on the right shows how loud you are, and when the next horde comes.',()=>false]];
-const tutL=()=>solo()?TUTS:TUT,tutK=()=>solo()?'tutS':'tut';
+const tutL=()=>tutM()?TUT:solo()?TUTS:[];
 /* choosing how you can lose, before a new world */
 const diePick=()=>`<div class="modes solo-die">${Object.entries(DIE).map(([k,d])=>`<button type="button" data-die="${k}" class="${opts.die==k?'on':''}" aria-pressed="${opts.die==k}">${ic(d[2])}<span>${d[0]}</span></button>`).join('')}</div><p class="note wide">${DIE[opts.die][1]}.${opts.sbest?` Your longest run is day ${opts.sbest}.`:''}</p>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-die]');if(!b)return;const p=b.closest('.picks');opts.die=b.dataset.die;keep();showPicks();if(p)p.querySelector(`[data-die=${opts.die}]`).focus()});

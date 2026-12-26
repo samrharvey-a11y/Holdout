@@ -54,7 +54,7 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['belts','Rope belts','Unlocks belts, which carry things for you',{wood:40,stone:10},'belt'],
  ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers a little',{wood:40,stone:30},'trap'],
  ['kiln','Furnace','Unlocks the furnace. Bring ore from the hills to make iron',{stone:50,wood:20},'furnace'],
- ['stone','Stone walls','Walls and gates have 2.2x health',{stone:80,iron:4},'wall'],
+ ['stone','Stone walls','Walls and gates have 2.2x health, and cost stone instead of wood',{stone:80,iron:4},'wall'],
  ['wind','The age of wind','Unlocks windmills and the tree feller, and opens the next age',{wood:80,stone:60,iron:12},'windmill']]},
  {n:'Wind',i:'windmill',key:'wind',l:[
  ['breaker','Rock breaker','Unlocks a machine that breaks rocks for stone and ore',{wood:60,iron:10},'breaker'],
