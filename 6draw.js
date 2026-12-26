@@ -6,13 +6,13 @@ let MV=[0,0,N];
 function drawMap(c,s,big){if(!miniBase){miniBase=1;let a=N,b=0;for(let i=0;i<N*N;i++)if(seen[i]){const x=i%N,z=i/N|0;a=Math.min(a,x,z);b=Math.max(b,x,z)}a=Math.max(0,a-3);b=Math.min(N,b+4);MV=b>a?[a,a,b-a]:[0,0,N];const x=mb.getContext('2d'),im=x.createImageData(N,N),d=im.data;for(let i=0;i<N*N;i++){let v=0x1c2418;if(seen[i]){v=wat[i]==1?gs.w?hillA[i]==5?0x3f7c96:0x44706e:0x4a86a3:wat[i]?0x8a6239:solo()&&hillA[i]?hillA[i]==3?isRoad(i%N,i/N|0)?0x55585a:0x7a7d7e:hillA[i]==5?0xd8c48a:hillA[i]==4?0xdde5ea:hillA[i]==2?0x4e5440:0x94835f:winter()?0xa9b2ab:0x75884b;const n=nat[i],b=G[i];if(n)v=n.rich?{wood:0x2f7a3a,stone:0xd8d8d0,ore:0xdd7d41,fuel:0xd8412f,oil:0xb48ae0,sample:0x3f9fd0}[n.k]:n.k=='wood'?hillA.length&&hillA[i]==2?0x6b6a50:0x4c6b38:n.k=='ruin'?0x5c5148:0x8d8e88;if(b)v=b.hq?0xf08a3c:b.t=='wall'?0x3e2e20:b.t=='gate'?0xb58b4a:b.t=='depot'||b.t=='store'?0xe9d27a:b.t=='belt'?0xc9b27a:MACH[b.t]?0xf0c24b:0x6d4a30}d[i*4]=v>>16;d[i*4+1]=v>>8&255;d[i*4+2]=v&255;d[i*4+3]=255}x.putImageData(im,0,0)}
  const k=s/MV[2],X=x=>(x-MV[0])*k,Z=z=>(z-MV[1])*k,dot=(x,z,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(X(x),Z(z),r,0,7);c.fill()},u=big?2.2:1;c.imageSmoothingEnabled=false;c.drawImage(mb,...MV,MV[2],0,0,s,s);
  for(const q of zones)if(q.seen){dot(q.x,q.z,3*u,q.dead?'#555':q.k=='nest'?'#c97fd0':q.k=='den'?'#3a3a3a':'#0000');if(big){c.fillStyle='#fff';c.font='600 20px Trebuchet MS,sans-serif';c.textAlign='center';c.strokeStyle='#1c2418';c.lineWidth=4;const t=ZONE[q.k][0]+(q.dead?' (cleared)':''),lw=c.measureText(t).width/2+6;c.strokeText(t,clamp(X(q.x),lw,s-lw),Z(q.z)-14);c.fillText(t,clamp(X(q.x),lw,s-lw),Z(q.z)-14)}}
- for(const z of zs)if(seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))])dot(z.x,z.z,1.3*u,'#e2604a');for(const p of ppl)dot(p.x,p.z,1.4*u,'#c6ea82');if(dog)dot(dog.x,dog.z,1.2*u,'#c98a4b');for(const p of pings)dot(p.x,p.z,3*u,PING[p.k][2]);if(event)dot(event.x,event.z,2.2*u,'#ffd9ae');for(const p of bodies())dot(p.x,p.z,2.2*u,p===P?'#fff':css(p.c))}
+ for(const z of zs)if(seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))])dot(z.x,z.z,1.3*u,'#e2604a');for(const p of ppl)dot(p.x,p.z,1.4*u,'#c6ea82');if(dog)dot(dog.x,dog.z,1.2*u,'#c98a4b');for(const p of pings)dot(p.x,p.z,3*u,PING[p.k][2]);if(event&&!event.hid)dot(event.x,event.z,2.2*u,'#ffd9ae');for(const p of bodies())dot(p.x,p.z,2.2*u,p===P?'#fff':css(p.c))}
 
 /* ================= movement for each job ================= */
 function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x,uz=m?m.z+.5:p.up&&p.bz?p.bz:p.z,uy=m?.62:p.up||0;
  p.vx=p.vx==null?ux:p.vx;p.vz=p.vz==null?uz:p.vz;p.vy=p.vy||0;const s=p.up||m||p.vy>.06?Math.min(1,dt*9):1;if(hyp(ux-p.vx,uz-p.vz)>3||s==1&&hyp(ux-p.vx,uz-p.vz)<.12){p.vx=ux;p.vz=uz}else{const f=Math.min(1,dt*(s==1?16:9));p.vx+=(ux-p.vx)*f;p.vz+=(uz-p.vz)*f}p.vy+=(uy-p.vy)*Math.min(1,dt*10);p.g.position.set(p.vx,p.vy,p.vz);
  if(m&&m.aim!=null&&!p.mv)p.ry=m.aim;let d=(p.ry||0)-p.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));p.g.rotation.y+=d*Math.min(1,dt*12);
- if(p.sw>0)p.sw-=dt;let a=m?m.w=='bow'&&m.t!='mortar'?'bow':'crew':isP&&p.rt>0?'roll':isP&&p.ch!=null?'charge':p.act;const t=tt+(p.ph||0),w=p.mv?Math.sin(t*11):0;let A=w*.6,B2=-w*.6,by=p.mv?Math.abs(Math.cos(t*11))*.05:0,lean=0,L=w*.7,L2=-w*.7,rx=0,Az=0,push=0;
+ if(p.sw>0)p.sw-=dt;let a=m?m.w=='bow'&&m.t!='mortar'?'bow':'crew':isP&&p.rt>0?'roll':isP&&p.ch!=null?'charge':p.act;const t=tt+(p.ph||0),w=p.mv?Math.sin(t*11):0;let A=w*.6,B2=-w*.6,by=p.mv?Math.abs(Math.cos(t*11))*.05:0,lean=0,L=w*.7,L2=-w*.7,rx=0,Az=0,push=0,tw=0;
  const saw=(q)=>{const f=t*q%1;return f<.6?f/.6:1-(f-.6)/.4};
  switch(a){
  case'chop':{const f=saw(1.5);A=-.5-2.1*f;B2=A+.25;lean=.28-.3*f;break}
@@ -20,7 +20,7 @@ function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x
  case'hammer':{const f=saw(3);A=-.7-1.1*f;B2=-.5;lean=.25;by-=.05;break}
  case'hoe':{const f=saw(.9);A=-.7-.8*f;B2=A-.15;lean=.42-.15*f;break}
  case'water':A=-1.05;B2=-.2;Az=Math.sin(t*2.4)*.3;lean=.18;break;
- case'swing':{const f=p.sw>0?p.sw/.25:0;A=-.6-1.8*f;lean=.2*(1-f);break}
+ case'swing':{const f=p.sw>0?p.sw/.25:0;A=-.35-2.6*f;B2=-.3-.7*f;Az=.7*f-.25;tw=isP?.75*f-.4*(f>0):.3*f;push=isP?.2*Math.sin(f*3.14):0;lean=.34*(1-f)*(f>0)+.08;break}
  case'charge':A=-2.7+Math.sin(t*30)*.04;B2=-2.3;lean=-.12;break;
  case'roll':A=B2=-1.6;L=L2=-1.3;by=-.18;lean=1.1;break;
  case'stab':{const f=p.sw>0?Math.sin(p.sw/.25*3.14):0;A=-.75-.4*f;B2=-1;push=.22*f;lean=.15+.15*f;break}
@@ -30,8 +30,8 @@ function pose(p,dt,isP){const m=isP?p.mount:null,ux=m?m.x+.5:p.up&&p.bx?p.bx:p.x
  case'heal':A=-1.1+Math.sin(t*5)*.25;B2=-1+Math.cos(t*5)*.2;by=-.2;L=-1.2;L2=.5;lean=.35;break;
  case'read':A=-1.15;B2=-1.15+Math.max(0,Math.sin(t*1.3))*.25;lean=.12+Math.sin(t*1.3)*.05;break;
  case'sit':case'sleep':by=-.26;L=L2=-1.5;A=B2=-.6;lean=a=='sleep'?.35+Math.sin(t*1.4)*.04:.05;break;
- case'lie':case'down':rx=-1.5;by=.05;A=B2=.1;L=L2=0;break}
- const k=Math.min(1,dt*22),q=(o,v)=>o.rotation.x+=(v-o.rotation.x)*k;q(p.A,A);q(p.A2,B2);q(p.L,L);q(p.L2,L2);p.A.rotation.z=Az;p.b.children[2].rotation.x+=(lean-p.b.children[2].rotation.x)*k;p.b.position.y+=(by-p.b.position.y)*k;p.b.position.z=push;p.b.rotation.x+=(rx-p.b.rotation.x)*Math.min(1,dt*8);if(rx)p.b.position.y=.16;
+ case'lie':case'down':/* they tip back from the feet, so slide them down to fit the bed */if(a=='lie')push=.62;rx=-1.5;by=.05;A=B2=.1;L=L2=0;break}
+ const k=Math.min(1,dt*22),q=(o,v)=>o.rotation.x+=(v-o.rotation.x)*k;q(p.A,A);q(p.A2,B2);q(p.L,L);q(p.L2,L2);p.A.rotation.z=Az;p.b.children[2].rotation.x+=(lean-p.b.children[2].rotation.x)*k;p.b.position.y+=(by-p.b.position.y)*k;p.b.position.z=push;p.b.rotation.y+=(tw-p.b.rotation.y)*k;p.b.rotation.x+=(rx-p.b.rotation.x)*Math.min(1,dt*8);if(rx)p.b.position.y=.16;
  if(isP){const j=a=='chop'?'axe':a=='mine'?'pick':a=='hammer'?'hammer':a=='hoe'?'hoe':a=='read'?'book':a=='heal'||a=='down'?'none':a=='bow'?'bow':a=='crew'?'none':solo()?wepTool(p):PTOOL[p.gear.weapon];setTool(p,j)}else setTool(p,p.want=='spear'?a=='bow'?'bow':has('steel')?'sword':'spear':p.want||(p.mv&&{patrol:'spear',gatherer:'axe',builder:'hammer',farmer:'hoe',medic:'kit',gunner:'bow'}[shift()=='n'?p.nj:p.dj])||'none');
  const l=sum(p.bag);p.pack.visible=l>0;p.pack.scale.setScalar(.2+Math.min(1,l/30)*.3);if(p.cm){p.cm.position.y=0;p.cm.rotation.x=p.mv?Math.sin(t*14)*.02:0}}
 let camAt=null;
@@ -59,7 +59,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  for(const z of zs)if(z.hp<z.max*.99&&z.g.visible)bar(z.x,ZK[z.k].s*1.35+.15,z.z,z.hp/z.max,'#e2604a',ZK[z.k].b?70:z.k=='brute'?36:22);
  for(const z of zs)if(z.nm&&z.g.visible&&!panel){const[a,b,d]=scr(z.x,1.75,z.z);if(d<1)tag(z.nm,a,b-6,'#e8f0dc','#3d4f33dd')}
  if(solo()&&!panel)for(const q of zones)if((q.k=='ship'||q.k=='hosp')&&q.seen&&shipReady(q)&&hyp(q.x-P.x,q.z-P.z)<16){const[a,b,d]=scr(q.x,q.k=='hosp'?3.9:3.2,q.z);if(d<1)tag('Search',a,b,'#26180c','#f0c06a')}
- for(const q of zones)if(q.seen&&!q.dead&&(q.k=='nest'&&q.hp<700||q.k=='den'&&q.hp<160))bar(q.x,3,q.z,q.hp/(q.k=='nest'?700:160),'#c97fd0',60);
+ for(const q of zones)if(q.seen&&!q.dead&&(q.k=='nest'&&q.hp<nestHp()||q.k=='den'&&q.hp<160))bar(q.x,3,q.z,q.hp/(q.k=='nest'?nestHp():160),'#c97fd0',60);
  for(const p of ppl){const c=p.g.position,f=p.hp/pMax(p);if(p.down>0){const[a,b,d]=scr(c.x,1.2,c.z);if(d<1)tag('Help! '+Math.ceil(p.down),a,b,'#fff','#b3392acc');continue}if(f<.985)bar(c.x,c.y+1.5,c.z,f,hpCol(f),24);if(soldier(p)&&!panel){const[a,b,d]=scr(c.x,c.y+1.72,c.z);if(d<1){ox.fillStyle=SQUAD[p.sq||0][1];ox.strokeStyle='#14180f';ox.lineWidth=1.5;ox.beginPath();ox.arc(a,b,4.5,0,7);ox.fill();ox.stroke()}}
   if(p.dj=='rest'&&p.nj=='rest'&&!panel){const[a,b,d]=scr(c.x,c.y+1.75,c.z);if(d<1)tag('Tap me',a,b-6,'#26180c','#f08a3c')}else if(p.act=='sleep'){const[a,b]=scr(c.x+.3,1.1,c.z),k=(tt*.7+p.ph)%1;ox.globalAlpha=1-k;ox.fillStyle='#e8eef8';ox.font='700 12px sans-serif';ox.fillText('z',a+k*7,b-k*16);ox.globalAlpha=1}}
  for(const p of bodies()){if(p.out>0){const c=p.g.position,[a,b,d]=scr(c.x,1.1,c.z);if(d<1)tag((p===P?'Down ':p.name+' is down! ')+Math.ceil(p.out),a,b,'#fff','#b3392acc');continue}const c=p.g.position,f=p.hp/pmax(p);if(f<.99)bar(c.x,c.y+1.55,c.z,f,hpCol(f),30);if(p===P)bagBar(c);if(p!==P&&!panel){const[a,b,d]=scr(c.x,c.y+1.8,c.z);if(d<1)tag(p.name,a,b-6,'#14180f',css(p.c))}}
@@ -68,7 +68,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  if(net.role=='guest'&&performance.now()-net.last>2500)tag('Waiting for the host\'s game...',W_/2,H/2,'#fff','#b3392acc');
  for(let i=pops.length;i--;){const p=pops[i];p.l-=dt;if(p.l<=0){pops.splice(i,1);continue}const[a,b,d]=scr(p.x,1.4+(.9-p.l)*1.1,p.z);if(d>1||b<30)continue;ox.globalAlpha=Math.min(1,p.l*2.4);ox.font=(p.s?'600 12px':'700 14px')+' "Trebuchet MS",sans-serif';ox.textAlign='center';ox.strokeStyle='#14180f';ox.lineWidth=3;ox.strokeText(p.t,a,b);ox.fillStyle=p.s?'#e3dcc6':'#fff4d8';ox.fillText(p.t,a,b);ox.globalAlpha=1}
  const mark=(t,e)=>{let[x,y,d]=scr(e.x+.5,1.7,e.z+.5);const m=Math.round(hyp(e.x-P.x,e.z-P.z));if(d>1||x<60||x>W_-60||y<190||y>H-100){const dx=e.x-P.x,dz=e.z-P.z,k=Math.min((W_/2-65)/Math.abs(dx||.01),(H-300)/2/Math.abs(dz||.01));x=W_/2+dx*k;y=(190+H-100)/2+dz*k}tag(t+m+'m',x,y,'#ffd9ae','#26180cdd','#f08a3c')};
- if(!panel&&!mode){if(event)mark(({crate:'Supplies ',dog:'A stray dog '})[event.k]||'Survivor ',event);if(quest&&quest.k=='clear')mark('Clear ',quest)}if(gs.at&&!panel)mark(gs.at.l,gs.at);if(solo()&&gs.w.warn&&!panel)mark(gs.w.warn.l,gs.w.warn);if(!panel)for(const p of pings)mark(p.n+': '+PING[p.k][0].toLowerCase()+' ',p);
+ if(!panel&&!mode){if(event&&!event.hid)mark(({crate:'Supplies ',dog:'A stray dog '})[event.k]||'Survivor ',event);if(quest&&quest.k=='clear')mark('Clear ',quest)}if(gs.at&&!panel)mark(gs.at.l,gs.at);if(solo()&&gs.w.warn&&!panel)mark(gs.w.warn.l,gs.w.warn);if(!panel)for(const p of pings)mark(p.n+': '+PING[p.k][0].toLowerCase()+' ',p);
  for(let i=pings.length;i--;)if((pings[i].t-=dt)<=0)pings.splice(i,1)}
 
 /* ================= frame ================= */

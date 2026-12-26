@@ -13,7 +13,9 @@ assert.deepEqual(await ev(()=>{yard();const z=zed('walk',.8);step(.05);P.x-=1.5;
 assert.deepEqual(await ev(()=>{yard();const z=zed('brute',.9);step(.05);const t=z.tell;go(.5);for(let i=0;i<4;i++)draw(.05);const safe=P.hp==100;go(.6);const hit=P.hp<100;yard();const y=zed('brute',.9);step(.05);P.x-=slamR(y);go(1.1);return[t,safe,hit,P.hp]}),[2,true,true,100]);
 // a full swing hits all of those in front, not behind, stuns them, shoves them and goes through armour. A short one does nothing
 let r=await ev(()=>{yard();const l=[zed('plate',1),zed('walk',1.4,.6),zed('walk',1.4,-.6)],bk=zed('walk',-1.9),far=zed('walk',4),d=pDmg('weapon');swingDo(1);go(.1);swingDo(0);const early=5000-l[0].hp;P.hcd=0;swingDo(1);go(.8);const n=swingDo(0);return{early,n,by:l.map(z=>+((5000-z.hp)/d).toFixed(1)),stun:l.map(z=>z.tell),shoved:l[0].x-P.x>1.5,rest:[bk.hp,far.hp],wait:swingDo(1)}});
-assert.deepEqual(r,{early:0,n:3,by:[2.6,2.6,2.6],stun:[3,3,3],shoved:true,rest:[5000,5000],wait:undefined});
+assert.deepEqual(r,{early:0,n:3,by:[1.8,1.8,1.8],stun:[3,3,3],shoved:true,rest:[5000,5000],wait:undefined});
+// in a crowd, only the nearest three take all of it
+assert.deepEqual(await ev(()=>{yard();const l=[0,1,2,3,4].map(i=>zed('walk',.9+i*.15,(i-2)*.35)),d=pDmg('weapon');swingDo(1);go(.8);swingDo(0);return l.map(z=>+((5000-z.hp)/d).toFixed(1)).sort()}),[.9,.9,1.8,1.8,1.8]);
 // stunned ones don't hit, bosses can't be stunned, and you walk slower and stop hitting while you charge
 r=await ev(()=>{yard();const z=zed('walk',.8),w=zed('boss',1.2);w.dmg=0;swingDo(1);go(.8);P.hp=100;swingDo(0);const s=[z.st>0,w.tell!=3&&w.hp<5000];w.dead=2;sweep();go(.5);const hp=P.hp;yard();const v=()=>{const x=P.x;inp.x=1;go(1);inp.x=0;return P.x-x};const a=v();swingDo(1);const c=v()/a;yard();const q=zed('walk',1.5);P.cd=0;swingDo(1);go(1);const held=q.hp;P.ch=null;go(.5);return{s,hp,c:+c.toFixed(2),held,then:q.hp<5000}});
 assert.deepEqual(r,{s:[true,true],hp:100,c:.55,held:5000,then:true});

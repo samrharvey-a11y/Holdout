@@ -16,7 +16,7 @@ function refugees(n){let c=0;while(c<n&&ppl.length<CAMP[camp].cap){look(recruit(
 /* their fire goes out */
 function rFall(how){const r=gs.r,q=rSite(),n=refugees(2);r.gone=how;r.ppl=0;r.offer=null;if(r.out){give(r.out.g);r.out=null}if(q){q.dead=1;q.m.visible=false}const back=r.held.length;for(const p of r.held)backP(p);r.held=[];return`The fire at ${r.n} has gone out. ${n?(n>1?'Two people':'One person')+' made it to your gate. ':'Nobody came. '}${back?'Your people walked home by themselves. ':''}`}
 /* each morning: how their night went, then what they think of you */
-function rDawn(){const r=gs.r;if(!r)return'';r.did={};r.warn=0;if(r.gone||r.live)return'';let t='';const d=T.zCount(day-1)*DIFF[lev].z*(r.lured?1.7:1)*(r.stood?.55:1),f=4+r.guard+r.ppl*1.2,lose=Math.random()<clamp((d/f-.55)*.95,0,.92)?Math.ceil(r.ppl*(d>f*1.5?.34:.17)):0;
+function rDawn(){const r=gs.r;if(!r)return'';r.did={};r.warn=0;if(r.gone||r.live)return'';let t='';/* their own attacks, not a share of yours */const d=(3+1.9*(day-1))*DIFF[lev].z*(r.lured?1.7:1)*(r.stood?.55:1),f=4+r.guard+r.ppl*1.2,lose=Math.random()<clamp((d/f-.55)*.95,0,.92)?Math.ceil(r.ppl*(d>f*1.5?.34:.17)):0;
  r.day=day;r.lured=0;r.stood=0;r.guard=Math.min(45,r.guard+1);r.ppl-=lose;const s=r.st;s.food+=Math.round(r.ppl*rnd(-.6,1));s.wood+=r.ppl*3;s.stone+=r.ppl*2;s.scrap+=r.ppl;s.iron+=day>5?2:0;s.fuel+=day>5?1:0;for(const k in s)s[k]=clamp(s[k],0,260);
  if(s.food<=0&&r.ppl>2)r.ppl--;if(!lose&&r.ppl<12&&Math.random()<.3)r.ppl++;
  if(r.ppl<2){t=rFall('fell');r.news='Nobody is left there.';return t}

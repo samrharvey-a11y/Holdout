@@ -21,7 +21,7 @@ const CH=[
   s:'The snow came early. Crops barely grow, the wolves are hungry, and cold snaps eat firewood.',g:'Survive 6 nights with at least 4 people left.',goal:()=>[day>6&&alive()>3,past(6)+', '+folk(4)],fail:()=>day>8&&['The camp went quiet','Too few of you were left to carry on.'],
   w:'The ice is breaking up. There are people on the road with nothing left, and they\'ve seen your smoke.',
   pick:[{n:'Share what\'s left',i:'food',d:'Two of them join you. You set off with 50 less food.',go(o){o.ppl=2;o.res.food=-50;o.mood=8}},{n:'Shut the gate',i:'gate',d:'You keep everything, and find 50 food on the road that somebody had dropped. Nobody talks about it.',go(o){o.res.food=50;o.mood=-25}}]},
- {n:'Retake the town',land:'town',camp:3,h:11,take:9,min:5,res:{wood:140,stone:140,food:130,scrap:90,iron:20},tech:['smelt'],
+ {n:'Retake the town',nest:.3,land:'town',camp:3,h:11,take:9,min:5,res:{wood:140,stone:140,food:130,scrap:90,iron:20},tech:['smelt'],
   s:'This was home for some of you. The nests are in the old streets now.',g:'Destroy 2 zombie nests. Choose soldiers in People, then tap a nest to send them.',goal:()=>{const n=zones.filter(q=>q.k=='nest'&&q.dead).length;return[n>1,`${Math.min(n,2)} of 2 nests destroyed`]},
   w:'Somebody rang the church bell. Under the town hall there are two doors, and time to open one before the smoke gets in.',
   pick:[{n:'The armoury',i:'xbow',d:'Two crossbow stands to take with you. There was knocking behind the other door.',go(o){o.kit=2;o.mood=-18}},{n:'The cellar',i:'people',d:'Three people, half starved. The weapons are lost.',go(o){o.ppl=3;o.res.food=-15;o.mood=12}}]},

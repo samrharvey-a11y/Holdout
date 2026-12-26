@@ -29,7 +29,8 @@ const lastNight=()=>gs.last&&day==gs.last,late=()=>gs.gm=='trek'&&day>=gs.due;
 const bodies=()=>pls.filter(p=>!p.horde),hordePl=()=>pls.find(p=>p.horde);
 
 /* ---- noise: loud things bring more zombies, and a quiet camp gets fewer. 5 is ordinary ---- */
-function noise(){const l=[],add=(n,t)=>l.push([t,n]);for(const b of blds)if(ready(b)){if(b.w=='gatling')add(3,'Gatling gun');if(b.w=='cannon')add(3,'Cannon');if(b.t=='mortar')add(2,'Mortar');if(b.t=='shed'&&b.lv==3)add(3,'Trucks');if(b.t=='smelter'&&ppl.some(p=>p.nj=='crafter'))add(2,'Smelter at night');if(b.t=='mine')add(1,'Shaft mine');if(b.t=='mast')add(2,'Radio mast')}
+/* the ordinary camp leaves this out */
+function noise(){if(gs.gm=='camp')return{n:0,f:1,w:'',l:[]};const l=[],add=(n,t)=>l.push([t,n]);for(const b of blds)if(ready(b)){if(b.w=='gatling')add(3,'Gatling gun');if(b.w=='cannon')add(3,'Cannon');if(b.t=='mortar')add(2,'Mortar');if(b.t=='shed'&&b.lv==3)add(3,'Trucks');if(b.t=='smelter'&&ppl.some(p=>p.nj=='crafter'))add(2,'Smelter at night');if(b.t=='mine')add(1,'Shaft mine');if(b.t=='mast')add(2,'Radio mast')}
  const n=l.reduce((s,x)=>s+x[1],0),t={};for(const[k]of l)t[k]=(t[k]||0)+1;return{n,f:Math.min(1.25,.92+.016*n),w:n<5?'Quiet':n<8?'Ordinary':n<15?'Loud':'Deafening',l:Object.keys(t).map(k=>k+(t[k]>1?' x'+t[k]:''))}}
 
 /* ---- the fallen: named, remembered, and sometimes back ---- */
@@ -82,7 +83,7 @@ function stepDog(dt){if(!dog)return;const d=dog;d.mv=0;d.zz=0;const near=night&&
  if((d.fnd+=dt)>45){d.fnd=0;const[k,n]=pickR([['scrap',4],['food',3],['wood',5]]);gain(k,n,d.x,d.z)}}
 function petDog(){if(!dog)return;pop('♥',dog.x,dog.z);if(gs.pet!=day){gs.pet=day;for(const p of ppl)cheer(p,2);say(dog.name+' is a very good dog. Everyone smiles.',4)}}
 /* what you know about tonight: 2 = everything, 1 = which way, 0 = nothing. The first two nights are free */
-const know=()=>spy()||gs.r&&gs.r.warn==day?2:dog&&time>T.day-45||day<3?1:0;
+const know=()=>spy()||gs.r&&gs.r.warn==day?2:0;
 const dirs=()=>{const q=gs.h&&hordePl()?[...new Set(gs.h.q.map(x=>x.split(':')[1]))]:[];return q.length?q:sides};
 
 /* ---- the horde player ---- */
@@ -113,7 +114,7 @@ function trek(n,goods,leave,kt){const last=gs.stop>=gs.stops,o=gs.road&&gs.road[
 const arrive=go=>{won=true;const n=ppl.length-go.length;end(true,'You reached the coast',`After ${gs.stops} stops and ${day} days you can smell the sea. ${go.length} of you made it${n?`, and ${n} had to be left at the last camp`:''}. ${gs.dead.length?'You remember '+gs.dead.map(d=>d.n).slice(-8).join(', ')+'.':'Nobody was lost on the way.'}`);};
 /* swap the whole world for a new one, keeping whatever o says comes along */
 function moveTo(o){const k={lev,kills,glut,use,hc,gs:o.gs},nm=P.name,dn=dog&&dog.name,me=o.me||ofPl(P),m=o.mates||{...mates,...Object.fromEntries(net.links.map(l=>[l.key,ofPl(l.q)]))};
- blank();({lev,kills,glut,use,hc,gs}=k);({day,camp,tech,land}=o);rs=o.rs||[];mates=m;had=null;pickSides();Object.assign(res,o.goods);Object.assign(P,me);P.name=nm;gear=P.gear;setTool(P,PTOOL[gear.weapon]);
+ blank();({lev,kills,glut,use,hc,gs}=k);({day,camp,tech,land}=o);rs=o.rs||[];mates=m;had=flo=null;pickSides();Object.assign(res,o.goods);Object.assign(P,me);P.name=nm;gear=P.gear;setTool(P,PTOOL[gear.weapon]);
  time=0;wx='clear';nwx=o.nwx||pickWx(day+1);HQ.max=HQ.hp=CAMP[camp].hp;genWorld();reveal(C,C,CAMP[camp].r+3);waterMesh(wat);campMesh();calcFlow();
  for(const p of o.who){const q=backP(p);q.down=0;if(!(q.hp>0))q.hp=pMax(q);q.x=C+rnd(-2,2);q.z=C+rnd(1.8,3)}if(dn)getDog(dn,C+2,C+3);
  for(const b of o.kit){let ok=0;for(let r=b.t=='shed'?5:4;r<CAMP[camp].r&&!ok;r++)for(let a=0;a<6.28&&!ok;a+=.5){const x=C+Math.cos(a)*r|0,z=C+Math.sin(a)*r|0;const n=nat[idx(x,z)];if(n&&n.k!='ruin')rmNat(n);if(!whyNot(b.t,x,z,1)){addB(b.t,x,z,b);ok=1}}}}

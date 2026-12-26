@@ -45,10 +45,9 @@ $('why').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b
 
 /* ---- the evening report. How much it says about the raid depends on who's been out looking ---- */
 const line=(i,t,b,a,bad)=>`<div class="ln ${bad?'bad':''}">${ic(i)}<span>${t}</span>${b?`<button data-a="${a}">${b}</button>`:''}</div>`;
-function raidLine(){const k=know(),d=dirs().join(' and the '),sc=ppl.filter(p=>p.dj=='scout'&&!p.down&&!p.patient),big=lastNight()?'This is the last night, and it will be enormous. ':late()?'The huge horde is here. ':boss1().length?'Something huge is with them. ':'',ask=sc.length?'':'Send a scout',go=someone('d','scout',1);
+function raidLine(){const sc=ppl.filter(p=>p.dj=='scout'&&!p.down&&!p.patient),big=lastNight()?'This is the last night, and it will be enormous. ':late()?'The huge horde is here. ':boss1().length?'Something huge is with them. ':'',ask=sc.length?'':'Send a scout',go=someone('d','scout',1);
  if(!gs.ease)return line('night','Nothing is coming tonight.');
- if(k==2){const t=spyText(),bs=hordePl()&&gs.h.q.length?[]:boss1(),r=risen().map(x=>gs.dead[x.slice(5)].n);return line('scout',cap1(t)+'.'+bs.map(b=>` A ${ZK[b].n}: ${ZK[b].b[0].toLowerCase()+ZK[b].b.slice(1)}.`).join('')+(r.length?` Your scout swears one of them is ${r.join(', and another is ')}.`:''),'','',1)}
- if(k==1)return line(day<3?'walk':'dog',`${big}They're coming from the ${d}. ${day<3?'There won\'t be many yet.':dog.name+' can smell them, but can\'t count.'}`,ask,go,big);
+ if(know()){const t=spyText(),bs=hordePl()&&gs.h.q.length?[]:boss1(),r=risen().map(x=>gs.dead[x.slice(5)].n);return line('scout',cap1(t)+'.'+bs.map(b=>` A ${ZK[b].n}: ${ZK[b].b[0].toLowerCase()+ZK[b].b.slice(1)}.`).join('')+(r.length?` Your scout swears one of them is ${r.join(', and another is ')}.`:''),'','',1)}
  return line('scout',big+(sc.length?`${sc[0].name} hasn't reported back yet. Scouts know more ${time<T.day-45?'later in the day':'when they\'ve been outside the camp today'}.`:'Nobody has been out to look, so you don\'t know how many there are or where from.'),ask,go,1)}
 const mixed=l=>{const r={};for(const x of l)r[x]=(r[x]||0)+1;return Object.keys(r).map(k=>plural(r[k],ZK[k].n.toLowerCase())).join(', ')};
 const memorial=()=>`<h3>Remembered</h3>`+([...gs.dead].reverse().map(d=>`<div class="ln">${ic(d.b==1?'grave':'back')}<span><b>${d.n}${d.k?` "${d.k}"`:''}</b>, ${TRAIT[d.t][0].toLowerCase()}. ${d.how}.${d.pal?' '+d.pal+'\'s closest friend.':''}<small>${d.b==1||cnt('grave')?'At rest':d.b==2?'Walking with the dead':'Never buried'}</small></span></div>`).join('')||'<p>Nobody yet. Long may it last.</p>');
@@ -59,7 +58,7 @@ Object.assign(VIEWS,{
    line('food',res.food<e?`Breakfast needs ${e} food and you have ${res.food}. Everyone will be slow tomorrow.`:`Enough food for ${f|0} breakfast${(f|0)==1?'':'s'}.`,res.food<e?'Farming':'',cnt('farm')?someone('d','farmer',ppl.filter(p=>p.dj=='farmer').length+1):'x:build:farm',res.food<e)+
    (lastNight()?'':joinLine())+
    line('medic',hu.length?`Hurt: ${hu.map(p=>p.name).join(', ')}.`:ppl.length?'Nobody is hurt.':'You\'re on your own.',hu.length&&!cnt('clinic')&&has('clinic')?'Infirmary':'','x:build:clinic',hu.length)+
-   (n=>line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
+   (n=>!q.w?'':line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
    rest.map(w=>line(w.i,w.t,w.b,w.a,w.n>50)).join('')+
    `<label class="hc"><input type="checkbox" data-opt="pop" ${opts.pop?'checked':''}>Open reports by themselves<small>This one each evening, and the choice some mornings.</small></label>`+(night||P.horde?'':`<div class="row">${time<T.day-T.dusk?btn('x:night','Skip to dusk','','1','main'):''}</div>`)]},
  card(){return['This morning',gs.choice?`<p>Pick one. The others are gone by tonight.</p><div class="cards">${gs.choice.map((c,i)=>{const K=CARD[c.k],no=K.no&&K.no(c.w);return`<button data-a="x:card:${i}" ${no?'disabled':''}>${ic(K.i)}<b>${K.n}</b><span>${K.d(c.w)}</span>${no?`<small class="no">${no}</small>`:''}</button>`}).join('')}</div>`:'<p>Already decided.</p>']},

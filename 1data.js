@@ -9,7 +9,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
 const T={friend:.5,frail:3,repair:.4,glut:.3,day:100,dusk:12,night:62,seasonDays:5,
-  zCount:n=>3+Math.round(1.9*n),zHp:n=>24+2.9*n,cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
+  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(1.3*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:21,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -31,7 +31,12 @@ const B={
  depot:{n:'Drop-off',tab:'Work',c:{wood:15,stone:5},hp:130,t:3,room:1,wild:2,d:'Build it anywhere you have explored. Out in the wild it keeps its own stock until a transporter brings it home. You can build defences around it.'},
  shed:{n:'Cart shed',tab:'Work',c:{wood:30,stone:15},hp:150,t:7,room:2,need:'carts',d:'Lets transporters bring stock home from wild drop-offs by day. Upgrade it for bigger, faster carts: horses eat food, engines burn fuel.'},
  smelter:{n:'Smelter',tab:'Work',c:{wood:20,stone:40},hp:170,t:8,room:2,need:'smelt',d:'Crafters turn 2 ore and 1 wood into 1 iron. Room for 3. Running it at night is noisy.'},
- mine:{n:'Shaft mine',tab:'Work',c:{wood:60,stone:50,scrap:30},hp:200,t:10,room:1,wild:1,need:'shaft',d:'Iron ore that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'}};
+ mine:{n:'Shaft mine',tab:'Work',c:{wood:60,stone:50,scrap:30},hp:200,t:10,room:1,wild:1,need:'shaft',d:'Iron ore that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
+ lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
+/* the job each building gives people. You can post them to it, up to how many fit */
+const JOBAT={turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','mine','lodge','clinic'].includes(b.t)?3:1;
+/* the buildings that never run dry: where each one goes, what it gives, and the seconds of work for each piece */
+const WELL={mine:['quarry','ore',2.4],lodge:['grove','wood',1.3]};
 /* only in the campaign, so its tech doesn't exist */
 B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,need:'none',d:'It keeps the crossing open. If it falls, the bridge is lost.'};
 /* ready-made outposts. r = how far out the walls go */
@@ -68,7 +73,7 @@ const JOBS={
  foreman:{n:'Foreman',d:'Finds rich spots far out, builds drop-offs there, and moves on when they run dry. Needs a cart shed and a transporter',m:'Each one runs one far drop-off for up to 5 gatherers, who work 20% faster near them. Aim for 1 foreman to every 5 gatherers.',s:'d',e:1,c:0xd9b04a,need:'foreman'},
  /* patrol is the soldier's old name, kept so saved camps still load */
  patrol:{n:'Soldier',d:'Fights in a squad you can give orders to: patrol, guard a spot, follow you or attack a nest',m:'More soldiers kill faster and lose fewer fights. By day on patrol they stay close to people working outside, and by drop-offs.',s:'dn',e:2,c:0x8a3f3f},
- scout:{n:'Scout',d:'Uncovers the map, finds new seams and supplies, and warns you about tonight\'s raid',m:'Each one searches separately, so more find seams, supplies and survivors faster. One is enough to warn you about tonight\'s raid.',s:'d',e:2,c:0x4f8a83},
+ scout:{n:'Scout',d:'The only one who can tell you where tonight\'s raid is coming from. Also finds supply crates, seams and new ground',m:'Each one searches separately, so more find crates, seams and survivors faster. One is enough to warn you about tonight\'s raid.',s:'d',e:2,c:0x4f8a83},
  builder:{n:'Builder',d:'Builds by day and repairs by night',m:'Each one works on a different building. With Battle engineers in Tech, they also repair under attack and rebuild fallen walls.',s:'dn',e:1,c:0xe0b83c},
  gunner:{n:'Gunner',d:'Mans one stand or mortar',m:'Each one mans another stand, so you need a stand for each.',s:'dn',e:2,c:0x4c6f9c},
  medic:{n:'Medic',d:'Picks up the fallen and heals the hurt',m:'Each one can pick up another fallen person, and up to 3 can work in an infirmary.',s:'dn',e:1,c:0xe4dfd0},
@@ -132,18 +137,30 @@ Frontier:[
  ['shaft','Shaft mining','Unlocks the shaft mine, for iron ore that never runs out',{wood:60,stone:60,scrap:35},38,'mine'],
  ['horses','Horses','Unlocks horse carts: faster than wagons, and they eat food instead of fuel',{wood:40,food:60,scrap:25},36,'horse'],
  ['stores','Warehouses','Every drop-off holds 300',{wood:110,stone:80,scrap:45},42,'depot'],
- ['deep','Deep shafts','Shaft mines give twice as much ore',{wood:80,iron:25,scrap:70},55,'drill']]};
+ ['deep','Deep shafts','Shaft mines give twice as much ore',{wood:80,iron:25,scrap:70},55,'drill'],
+ ['forest','Forestry','Unlocks the forester\'s lodge, for wood that never runs out',{wood:80,stone:40,scrap:35},38,'lodge']]};
 /* what each player can choose to be good at */
 const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
 /* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */
 const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemies and bosses'},{n:'Normal',z:1,hp:1,d:1,b:1,t:'How the game is meant to be'},{n:'Hard',z:1.35,hp:1.15,d:1.2,b:1.15,t:'Bigger attacks, and tougher enemies'}];
 const LAND={forest:['Forest','Open ground on every side'],river:['River','A river runs past the camp, with three crossings to hold'],town:['Ruined town','Old walls to hide behind or mine for stone and scrap, but little wood'],island:['Island','Water all round, and three bridges in']};
-const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.45,d:8,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.3,d:7,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1,d:22,g:4},plate:{n:'Armoured',c:0x7f8a86,s:1.1,h:1.7,sp:1.25,d:13,g:4},drown:{n:'Drowned',c:0x5b9488,s:1.05,h:1.5,sp:1.2,d:12,g:3},ice:{n:'Frozen',c:0x9cc4d6,s:1.05,h:2.2,sp:1.05,d:14,g:3},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25,b:'It hits very hard'},
+/* a nest: its health, how strong its guards are however early you go (as if it were this day), how much harder they hit, how long before it heals once left alone and how fast,
+   seconds between calls for help, and what climbs out at each quarter of its health. Most of this stays the same all game, so your gear is what makes it easier */
+const NEST={hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
+/* a Bloater's blast: r = how far walls are destroyed, far = how far they crack, near = how far other buildings are hit, crack and hit = the share of full health lost */
+const BURST={r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
+/* an empty den fills again: days = the soonest, p = the chance each morning after that */
+const DEN={days:5,p:.25};
+/* where the infirmary's beds stand round it */
+const BEDS=[[-1.3,1.15],[0,1.45],[1.3,1.15],[-1.3,-.35],[1.3,-.35]];
+/* a campaign chapter that asks for nests has smaller ones */
+const nestK=()=>gs.gm=='story'&&chap().nest||1,nestHp=()=>NEST.hp*nestK();
+const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.65,d:10,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.6,d:9,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1.15,d:26,g:4},plate:{n:'Armoured',c:0x7f8a86,s:1.1,h:1.7,sp:1.25,d:13,g:4},drown:{n:'Drowned',c:0x5b9488,s:1.05,h:1.5,sp:1.2,d:12,g:3},ice:{n:'Frozen',c:0x9cc4d6,s:1.05,h:2.2,sp:1.05,d:14,g:3},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25,b:'It hits very hard'},
  /* bosses take turns, one every five days */
  ram:{n:'Wallbreaker',c:0x7a6a58,s:2.3,h:9,sp:1,d:20,g:25,b:'It smashes walls and gates four times faster'},caller:{n:'Howler',c:0x8f5f9c,s:2.1,h:7,sp:.9,d:16,g:25,b:'It keeps calling more zombies until it falls'},douse:{n:'Drencher',c:0x4f86a0,s:2.2,h:7.5,sp:1.15,d:34,g:25,b:'It heads for your campfire and drenches it from a distance'},
  /* someone you lost, back in their own clothes */
- back:{n:'Fallen friend',c:0x7f9a72,s:1,h:2,sp:1.7,d:12,g:0},rogue:{n:'Rival fighter',c:0xe0b48c,s:1,h:1.5,sp:2.2,d:11,g:4},wolf:{n:'Wolf',c:0x6d7076,s:1,h:.9,sp:3.2,d:8,g:0}};
-const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],tar:['Tar pits','Oil, bubbling up from below'],ship:['Shipwreck','Search it, and again every few days when the tide has been in'],hosp:['Hospital ship','They were looking for a cure too. Find out how far they got'],icelab:['Frozen lab','They were working on a cure. Search it for samples and notes'],city:['Substation','Copper, if you can strip it out'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win'],rival:['Neighbours','Another camp, trying to survive like you'],cabin:['Cabin','Somebody is still in there']};
+ back:{n:'Fallen friend',c:0x7f9a72,s:1,h:2,sp:1.7,d:12,g:0},rogue:{n:'Rival fighter',c:0xe0b48c,s:1,h:1.5,sp:2.2,d:11,g:4},wolf:{n:'Wolf',c:0x6d7076,s:1,h:1.5,sp:5.2,d:12,g:0}};
+const ZONE={quarry:['Quarry','Rich stone and iron ore'],wreck:['Wreck yard','Fuel and scrap'],grove:['Old grove','Huge trees'],tar:['Tar pits','Oil, bubbling up from below'],ship:['Shipwreck','Search it, and again every few days when the tide has been in'],hosp:['Hospital ship','They were looking for a cure too. Find out how far they got'],icelab:['Frozen lab','They were working on a cure. Search it for samples and notes'],city:['Substation','Copper, if you can strip it out'],den:['Wolf den','Wolves come from here'],nest:['Zombie nest','Destroy all three to win. It heals if you leave, and calls for help if you stay'],rival:['Neighbours','Another camp, trying to survive like you'],cabin:['Cabin','Somebody is still in there']};
 const SIDES=['north','east','south','west'],SEASON=['Spring','Summer','Autumn','Winter'],WX={clear:'Clear',rain:'Rain',fog:'Fog',storm:'Storm',cold:'Cold snap',dry:'Drought'},BOSS=['boss','ram','caller','douse'];
 /* one colour for each player, host first. Add more to let more people join */
 const PCOL=[0xd9623b,0x4f8fd9,0xe0b83c,0x59b39a];

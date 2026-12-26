@@ -88,13 +88,28 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Up to four players: the host's device runs the game and saves it, a guest's only draws it. Anything a guest can change must go through `CMD` in `7net.js`, and any new field they need to see must be in `KEYS`. Both need the same build. Night attacks grow by `T.friend` for each extra player. `PCOL` in `1data.js` sets the colours and how many can play.
 - Crops only grow while worked.
 - Clearing all three nests wins, then endless.
+- Hidden crates (`hid`) hold double, because crates are a big share of a camp's income: hiding them without that cost most camps the game. Simulated evening camps are the measure: about half won before zombies were made more dangerous.
+- Nests are meant to be a fight for your life early on. Their numbers are `NEST` in `1data.js`: guards are never weaker than night `NEST.lv`, hurting one at the nest wakes them all, it keeps calling more, sends a wave at each quarter of health (a Giant at half), and heals once you've left. The campaign chapter that asks for two has smaller ones (`nest:` in `CH`, read by `nestK()`). `node nestbot.js [camp|solo] [tries]` sends a skilled player at one on six different days. Run it after changing `NEST` or the weapons.
+- Bloaters burst when they reach a building, or when killed (`BURST`, `burst()`): near walls go, further walls lose half, other buildings lose 70%. The fire, the bridge and the cure machine only lose 100 health.
+- A gate faces along whatever is beside it (`faceG()`), whichever was built first. Fallen ones keep their facing in `ruins`, and builders put gates back before walls. Tapping a wall offers a gate (`toGate()`).
+- Wolves bite once, dash off (`z.away`, set in `winding()`), then come round again. A cleared den fills again from `DEN.days` later (`denBack()`), unless something is built beside it.
+- Under the Gatherer slider, `gathers()` sets how many stick to each resource (`CMD.gather`). The rest are balanced, which is `focus` 'auto'.
+- A drop-off outside camp can have a builder posted to it (`post`, the same field stands use for gunners). `based(p)` says which builder has which.
+- `floTick()` keeps the last minute of what came in and went out, for the arrow beside the resources (`opts.rate`).
+- `WELL` lists the buildings that never run dry: the shaft mine on a quarry and the forester's lodge in an old grove. An eighth tech in a branch sits beside the fourth.
+- Buildings that touch only at a corner are a closed wall: `clearLine()` checks both diagonals, and `solid()` blocks the corner. `dry()` keeps anything that turns up at least 4 squares from a building.
+- Stands shoot Bloaters before anything else in range.
+- People by the fire sit where `seatOf()` says, never on a building.
 - Look: low-poly blocks, dark olive panels, orange accent.
 
 - `gs` holds everything about the way this camp is played (mode, length, last night, the dead, this morning's choice, Migration and horde state). It saves and reaches friends whole. Each mode has its own save.
+- On a big screen (`roomy()`, 1000x560 and up) no page scrolls. Tech, Equipment, People, Learn and How to play have their own wide layouts (`OWN`), and `fit()` puts any other page in two or three columns, then shrinks it a little if it still doesn't fit. The jobs panel at the side is `drawJobs()`, and it shares its sliders with People (`slides()`). `node pctest.js` checks every page at three sizes with a full camp.
 - `node modetest.js` checks all of `4story.js` and `5view.js`.
 - `wrongs()` is the one list of problems, for both the What's wrong button and the evening report.
-- The report only says what `know()` allows: 2 = a scout was outside the camp that day, 1 = the dog or the first two days, 0 = nothing.
-- `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one.
+- The report, the dusk message and the raid route only give numbers and directions when `know()` does: a scout was outside the camp that day, or the neighbours warned you. The dog only says that something is coming. Solo has no scouts, so it still gets told.
+- After day 1 the daily crate is hidden (`event.hid`) until a scout's first find of the day, or until you walk within 7 squares.
+- `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one. It's switched off in the ordinary camp game (`gm=='camp'`).
+- `walled()` finds a finished ring of walls with a drop-off inside, where anything can be built. `JOBAT` gives each building its job: `sendTo()` is the one tap that posts someone there, and `postOf()` works out who, each step.
 - A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
 - The story is `SCENE` in `4saga.js`. Each scene has a chapter and day, or is played by an event. `gs.fl` remembers what matters later and `did()` asks about it. The choice that costs nothing goes last, because that's what happens if nobody answers. `gs.cp` keeps a copy of all of it, so starting a chapter again undoes it.
 - Nothing in the game has a bar behind it. Side buttons are round (`.rb`) and set with `chip(id, icon, words, badge, rim)`; empty words hide the button. The words are only seen by screen readers and on mouse hover, so a tap must open something that explains itself.
