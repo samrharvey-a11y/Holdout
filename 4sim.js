@@ -169,7 +169,8 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  if(P.ch!=null){const z=nearest(zs,P,3.5,q=>!q.dead);if(z)face(z);P.act='charge';return}
  const pal=bodies().find(p=>p!==P&&p.out>0&&dist(p,P)<1.8),med=P.role=='medic'?2:1;if(pal){face(pal,'heal');pal.save=(pal.save||0)+dt*med;if(pal.save>2){pal.out=pal.save=0;pal.hp=pmax(pal)*.4;pal.act=null;snd('up');say(P.name+' got '+pal.name+' back up.',4)}return}
  const down=ppl.find(p=>p.down&&dist(p,P)<1.6);if(down){face(down,'heal');down.save=(down.save||0)+dt*med;if(down.save>2)revive(down);return}
- P.cd-=dt;const z=nearest(zs,P,1.85+(solo()?wepStat(wepOf(P)).far:0),q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;if(solo())return hitS(z);hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b){z.x+=(z.x-P.x)/d*.35;z.z+=(z.z-P.z)/d*.35}P.cd=.45}return}
+ const work=n=>{face({x:n.x+.5,z:n.z+.5},n.k=='wood'?'chop':'mine');if(sum(P.bag)>=bagCap()){P.act=null;if(!(P.full>tt)){P.full=tt+4;tell(P,'Your bag is full. Unload at the campfire or a drop-off.',3)}return}if(P.cd<=0){dig(n,P.bag,bagCap());P.cd=.36/(solo()?wepStat(wepOf(P))[n.k=='wood'?'chop':'mine']:1)/(has('tools')?1.4:1)/(P.role=='gatherer'?1.4:1)}};
+ P.cd-=dt;/* held down on purpose, so it comes before any enemy */const hn=P.dg!=null&&nat[P.dg];if(hn&&hn.n>seamMin(hn)&&hyp(hn.x+.5-P.x,hn.z+.5-P.z)<1.6)return work(hn);const z=nearest(zs,P,1.85+(solo()?wepStat(wepOf(P)).far:0),q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;if(solo())return hitS(z);hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b){z.x+=(z.x-P.x)/d*.35;z.z+=(z.z-P.z)/d*.35}P.cd=.45}return}
  if(event&&event.hid&&dist(P,event)<7)found();
  if(event&&hyp(event.x+.5-P.x,event.z+.5-P.z)<1.6){face({x:event.x+.5,z:event.z+.5},'heal');event.t+=dt;if(event.t>1.2)loot();return}
  const q=zones.find(q=>(q.k=='nest'||q.k=='den')&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<2.6);if(q){face(q);if(P.cd<=0){hurtSite(q,pDmg('weapon'));snd('hit');P.cd=.45}return}
@@ -180,7 +181,7 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  const f=nearest(blds,P,1.35,b=>(b.t=='farm'||b.t=='pen'&&(b.care<1||b.give))&&ready(b)&&!b.by);if(f&&!P.mv){face(cen(f),'hoe');f.by=P;tend(f,dt*1.2);return}
  const r=nearest(blds,P,1.8,b=>b.hp<maxHp(b)-1);if(r&&!foes(P.x,P.z,7)){if(mend(r,26*(P.role=='builder'?2:1)*dt)){face(cen(r),'hammer');return}if(!(P.nag>tt)){P.nag=tt+5;tell(P,'Repairing this '+B[r.t].n.toLowerCase()+' takes '+cost(fixCost(r))+'. You\'re short of '+r.lack+'.',4)}}
  if(solo()&&!P.mv&&workMach(dt))return;
- const n=nearN(P,1.45);if(n){face({x:n.x+.5,z:n.z+.5},n.k=='wood'?'chop':'mine');if(sum(P.bag)>=bagCap()){P.act=null;if(!(P.full>tt)){P.full=tt+4;tell(P,'Your bag is full. Unload at the campfire or a drop-off.',3)}return}if(P.cd<=0){dig(n,P.bag,bagCap());P.cd=.36/(solo()?wepStat(wepOf(P))[n.k=='wood'?'chop':'mine']:1)/(has('tools')?1.4:1)/(P.role=='gatherer'?1.4:1)}return}
+ const n=nearN(P,1.45);if(n)return work(n);
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||b.t=='smelter'||WELL[b.t]&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9}else if(WELL[w.t]){face(cen(w),w.t=='mine'?'mine':'chop');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else if(res.ore>1&&res.wood){face(cen(w),'hammer');smelt(w,dt)}}}
 /* in the solo world a rich seam runs dry but never disappears, or the machine beside it would have nothing left. Each dawn it fills up a bit */
 const seamMin=n=>solo()&&n.rich&&['wood','stone','ore','oil','copper'].includes(n.k)?1:0;

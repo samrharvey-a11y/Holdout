@@ -22,7 +22,7 @@ const CMD={
  role:setRole,noquest(){if(quest){questFail()}},
  choose,preset,pet:petDog,trek,redo,answer,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
- belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo,dodge:dodgeDo,swing:swingDo};
+ belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo,dodge:dodgeDo,swing:swingDo,dig:digDo};
 /* the horde player can't touch the camp */
 const may=n=>!P.horde||['horde','side','ping'].includes(n);
 function cmd(n,...a){if(!may(n))return'';if(net.role!='guest')return CMD[n](...a);send({c:n,a:a.map(o=>o&&o.nid?{r:o.nid}:o)});net.fresh=performance.now()+800;return 1}

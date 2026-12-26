@@ -27,23 +27,30 @@ function dodge(at){if(!fightOn||P.mount||P.out>0||tt<(P.dcd||0))return;let x=inp
 function charge(on){if(on&&(!fightOn||P.mount||P.out>0||tt<(P.hcd||0))||!on&&P.ch==null)return;cmd('swing',on?1:0);if(net.role=='guest'){P.ch=on?tt:null;if(!on)P.hcd=tt+FT.swingCD}}
 /* fingers on the screen, and which one is charging. With enemies near: hold still to charge, let go to swing, tap twice to dodge.
    One thumb can do it all, or walk with one and fight with the other */
+/* which tree or rock is under a finger, if it's close enough to walk to */
+function natAt(e){for(const h of[1.4,.9,.5,0]){const[x,z]=hitAt(e,h),n=inb(x,z)&&nat[idx(x,z)];if(n&&n.n>seamMin(n)&&hyp(x+.5-P.vx,z+.5-P.vz)<7)return idx(x,z)}return-1}
+function digDo(i){P.dg=Number.isInteger(i)&&nat[i]?i:null;return 1}
+let holdDig=null;/* [finger, square] */
+function digEnd(){if(!holdDig)return;holdDig=null;cmd('dig',-1);kin()}
+/* walk up to it, and stay there */
+function digWalk(){if(!holdDig)return;const n=nat[holdDig[1]],d=downs.get(holdDig[0]);if(!n||!d||d.go||!fightOn)return digEnd();const x=n.x+.5-P.vx,z=n.z+.5-P.vz,l=hyp(x,z),k=l>1.3?1/l:0;inp.x=x*k;inp.z=z*k}
 const downs=new Map();let holdId=null,tapT=0,tapAt=null,tapW=0;
-function fDown(e){const t=performance.now(),d={x:e.clientX,y:e.clientY,t,go:0,mouse:e.pointerType=='mouse'};downs.set(e.pointerId,d);if(fightOn&&tapAt&&t-tapT<320&&hyp(e.clientX-tapAt[0],e.clientY-tapAt[1])<90){clearTimeout(tapW);tapAt=null;d.used=1;dodge(e.pointerType=='mouse'?hitAt(e).slice(2):null)}}
-function fMove(e){const d=downs.get(e.pointerId);if(d&&holdId!=e.pointerId&&hyp(e.clientX-d.x,e.clientY-d.y)>12)d.go=1}
+function fDown(e){const t=performance.now(),d={x:e.clientX,y:e.clientY,t,go:0,mouse:e.pointerType=='mouse',n:natAt(e)};downs.set(e.pointerId,d);if(fightOn&&tapAt&&t-tapT<320&&hyp(e.clientX-tapAt[0],e.clientY-tapAt[1])<90){clearTimeout(tapW);tapAt=null;d.used=1;dodge(e.pointerType=='mouse'?hitAt(e).slice(2):null)}}
+function fMove(e){const d=downs.get(e.pointerId);if(d&&holdId!=e.pointerId&&hyp(e.clientX-d.x,e.clientY-d.y)>12){d.go=1;if(holdDig&&holdDig[0]==e.pointerId)digEnd()}}
 /* true if the fight has used this press, so it isn't a tap on the camp */
-function fUp(e){const d=downs.get(e.pointerId),t=performance.now();downs.delete(e.pointerId);if(holdId==e.pointerId){holdId=null;charge(0);return true}if(!d||d.used)return true;if(!fightOn||e.type!='pointerup'||d.go||t-d.t>250)return false;
+function fUp(e){const d=downs.get(e.pointerId),t=performance.now();downs.delete(e.pointerId);if(holdDig&&holdDig[0]==e.pointerId){digEnd();return true}if(holdId==e.pointerId){holdId=null;charge(0);return true}if(!d||d.used)return true;if(!fightOn||e.type!='pointerup'||d.go||t-d.t>250)return false;
  /* wait to see if it's a double tap. A single one still opens a building or person, but never the build ring */
  tapT=t;tapAt=[e.clientX,e.clientY];clearTimeout(tapW);tapW=setTimeout(()=>{tapAt=null;if(!panel&&!mode)pick(e,1)},320);return true}
 function rolling(dt){if(!(P.rt>0))return false;P.rt-=dt;const x=clamp(P.x+P.rx*FT.rollV*dt,.4,N-.4),z=clamp(P.z+P.rz*FT.rollV*dt,.4,N-.4),b=blk(x|0,z|0);/* a roll is fast enough to jump into a wall, so stop short */if(hard(idx(x|0,z|0))||b&&b.t!='gate'||(x|0)!=(P.x|0)&&(z|0)!=(P.z|0)&&blk(x|0,P.z|0)&&blk(P.x|0,z|0)){P.rt=0;return false}P.x=x;P.z=z;P.ry=Math.atan2(P.rx,P.rz);P.mv=1;solid(P,.3,1);return true}
 /* taps only mean fighting while there's something to fight */
-function fightUI(){const on=!panel&&!mode&&!ringOn&&!over&&!P.horde&&!(P.out>0)&&!P.mount&&(foes(P.x,P.z,9)||zones.some(q=>(q.k=='nest'||q.k=='den')&&q.seen&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<4));if(fightOn&&!on){charge(0);holdId=null}fightOn=on;if(!on)return;
- if(P.ch==null)for(const[id,d]of downs)if(!d.go&&!d.mouse&&performance.now()-d.t>200){charge(1);if(P.ch!=null)holdId=id;break}
+function fightUI(){digWalk();const on=!panel&&!mode&&!ringOn&&!over&&!P.horde&&!(P.out>0)&&!P.mount&&(foes(P.x,P.z,9)||zones.some(q=>(q.k=='nest'||q.k=='den')&&q.seen&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<4));if(fightOn&&!on){charge(0);holdId=null}fightOn=on;if(!on)return;
+ if(!holdDig&&P.ch==null)for(const[id,d]of downs)if(!d.go&&!d.used&&performance.now()-d.t>200){if(d.n>=0&&nat[d.n]){d.used=1;holdDig=[id,d.n];cmd('dig',d.n);break}if(d.mouse)continue;charge(1);if(P.ch!=null)holdId=id;break}
  if(opts.tips&&opts.fs<2){opts.fs=2;keep();note(FIGHT(),10)}}
-const FIGHT=()=>finger?'Hold still to charge a swing, then let go to hit everything in front of you. When one rears back, double tap to dodge.':'Hold the right mouse button or E to charge a swing, then let go. When one rears back, double-click or press Space to dodge.';
+const FIGHT=()=>finger?'Hold still to charge a swing, then let go to hit everything in front of you. Hold a tree or rock to gather it instead. When one rears back, double tap to dodge.':'Hold the right mouse button or E to charge a swing, then let go. When one rears back, double-click or press Space to dodge.';
 /* a mouse walks with the left button, so it swings with the right */
 let swungT=0;$('c').addEventListener('mousedown',e=>{if(e.button==2&&fightOn){swungT=performance.now();charge(1)}});addEventListener('mouseup',e=>{if(e.button==2&&P.ch!=null){swungT=performance.now();charge(0)}});
 addEventListener('keydown',e=>{if(!fightOn||/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==' '){e.preventDefault();if(!e.repeat)dodge()}else if(e.key.toLowerCase()=='e'&&!e.repeat)charge(1)});
-addEventListener('keyup',e=>{if(e.key.toLowerCase()=='e')charge(0);if(e.key==' '&&fightOn)e.preventDefault()});addEventListener('blur',()=>{charge(0);holdId=null;downs.clear()});
+addEventListener('keyup',e=>{if(e.key.toLowerCase()=='e')charge(0);if(e.key==' '&&fightOn)e.preventDefault()});addEventListener('blur',()=>{charge(0);holdId=null;digEnd();downs.clear()});
 /* what's drawn over the top: where a slam will land, who is about to hit, and how charged you are */
 function fightDraw(dt){const ringP=(x,z,r,f,c,w)=>{ox.beginPath();for(let i=0;i<=28;i++){const a=i/28*6.283*f-1.57,[X,Y]=scr(x+Math.cos(a)*r,.08,z+Math.sin(a)*r);i?ox.lineTo(X,Y):ox.moveTo(X,Y)}if(w){ox.strokeStyle=c;ox.lineWidth=w;ox.stroke()}else{ox.fillStyle=c;ox.fill()}};
  for(const z of zs){z.tl=z.tell==2?(z.tl||0)+dt:0;if(z.tell==2&&z.g.visible){const R=slamR(z);ringP(z.x,z.z,R*Math.min(1,z.tl/FT.big),1,'#e2604a66');ringP(z.x,z.z,R,1,'#ff8a70',2.5)}}

@@ -96,8 +96,8 @@ const TREE={Defence:[
  ['spikes','Spikes','Unlocks spike traps, and walls hurt attackers',{wood:30,scrap:10},22,'trap'],
  ['engineer','Battle engineers','Builders repair under attack, and rebuild walls where they fell',{wood:40,stone:40,scrap:25},32,'engineer'],
  ['quick','Drill practice','Stands fire 25% faster',{food:30,scrap:30,iron:5},36,'rate'],
- ['mortar','Mortar','Unlocks the mortar',{stone:50,scrap:25,iron:10},36,'mortar'],
- ['heavy','Heavy weapons','Unlocks the cannon and gatling gun',{iron:35,scrap:50,fuel:12},55,'cannon']],
+ ['mortar','Mortar','Unlocks the mortar. Loud, so attacks grow',{stone:50,scrap:25,iron:10},36,'mortar'],
+ ['heavy','Heavy weapons','Unlocks the cannon and gatling gun. Loud, so attacks grow',{iron:35,scrap:50,fuel:12},55,'cannon']],
 Food:[
  ['compost','Compost','Crops need 15% less work',{wood:20,food:5},18,'compost'],
  ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22,'pen'],

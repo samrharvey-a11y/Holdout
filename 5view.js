@@ -58,7 +58,7 @@ Object.assign(VIEWS,{
    line('food',res.food<e?`Breakfast needs ${e} food and you have ${res.food}. Everyone will be slow tomorrow.`:`Enough food for ${f|0} breakfast${(f|0)==1?'':'s'}.`,res.food<e?'Farming':'',cnt('farm')?someone('d','farmer',ppl.filter(p=>p.dj=='farmer').length+1):'x:build:farm',res.food<e)+
    (lastNight()?'':joinLine())+
    line('medic',hu.length?`Hurt: ${hu.map(p=>p.name).join(', ')}.`:ppl.length?'Nobody is hurt.':'You\'re on your own.',hu.length&&!cnt('clinic')&&has('clinic')?'Infirmary':'','x:build:clinic',hu.length)+
-   (n=>!q.w?'':line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
+   (n=>line(n>0?'bell':'rest',`${q.w} camp${q.l.length?': '+q.l.join(', ').toLowerCase():''}. ${n?`Attacks are ${Math.abs(n)}% ${n>0?'bigger':'smaller'}.`:''}`))(Math.round(q.f*100-100))+
    rest.map(w=>line(w.i,w.t,w.b,w.a,w.n>50)).join('')+
    `<label class="hc"><input type="checkbox" data-opt="pop" ${opts.pop?'checked':''}>Open reports by themselves<small>This one each evening, and the choice some mornings.</small></label>`+(night||P.horde?'':`<div class="row">${time<T.day-T.dusk?btn('x:night','Skip to dusk','','1','main'):''}</div>`)]},
  card(){return['This morning',gs.choice?`<p>Pick one. The others are gone by tonight.</p><div class="cards">${gs.choice.map((c,i)=>{const K=CARD[c.k],no=K.no&&K.no(c.w);return`<button data-a="x:card:${i}" ${no?'disabled':''}>${ic(K.i)}<b>${K.n}</b><span>${K.d(c.w)}</span>${no?`<small class="no">${no}</small>`:''}</button>`}).join('')}</div>`:'<p>Already decided.</p>']},

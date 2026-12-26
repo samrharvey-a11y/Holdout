@@ -42,6 +42,9 @@ await fresh(1);const at=await ev(()=>{addB('wall',(P.x|0)-2,P.z|0);draw(.05);ret
 // placing buildings and menus turn it all off
 await fresh(1);await ev(()=>{setMode('wall');fightUI()});assert(await ev(()=>!fightOn));await ev(()=>{setMode(null);fightUI();charge(1);sheet({k:'you'});fightUI()});assert(await ev(()=>P.ch==null&&!fightOn));await ev(()=>open_(null));
 // a mouse swings with the right button and double-clicks to roll towards the cursor. Keys work too
+// hold a tree in a fight and you walk to it and chop, whatever is biting you. Let go and you fight again
+for(const touch of[0,1]){await fresh(1);const at=await ev(()=>{P.cd=0;const x=(P.x|0)+2,z=P.z|0;addNat(x,z,'wood');nat[idx(x,z)].n=60;P.vx=P.x;P.vz=P.z;draw(.01);const v=new THREE.Vector3(x+.5,.9,z+.5).project(cam);return[(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]});
+if(touch)await T('touchStart',at);else{await p.mouse.move(...at);await p.mouse.down()}await wait(260);const w=await ev(()=>{const h=zs[0].hp;for(let i=0;i<40;i++){fightUI();step(.05);draw(.05)}return[P.bag.wood>0,P.dg!=null,zs[0].hp==h||hyp(zs[0].x-P.x,zs[0].z-P.z)>1.9]});if(touch)await T('touchEnd');else await p.mouse.up();assert.deepEqual([...w,await ev(()=>P.dg==null&&!inp.x)],[true,true,true,true])}
 await fresh(1);await p.mouse.move(195,200);await p.mouse.down({button:'right'});assert(await ev(()=>P.ch!=null));await ev(()=>go(.8));await p.mouse.up({button:'right'});assert(await ev(()=>P.ch==null&&zs[0].hp<5000));await fresh(1);await p.mouse.dblclick(195,200);assert(await ev(()=>P.rt>0&&P.rz<-.8));
 await fresh(1);await p.keyboard.down('e');assert(await ev(()=>P.ch!=null));await ev(()=>go(.8));await p.keyboard.up('e');assert(await ev(()=>P.ch==null&&zs[0].hp<5000));await p.keyboard.press(' ');assert(await ev(()=>P.rt>0));
 // the same in every mode

@@ -108,7 +108,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `wrongs()` is the one list of problems, for both the What's wrong button and the evening report.
 - The report, the dusk message and the raid route only give numbers and directions when `know()` does: a scout was outside the camp that day, or the neighbours warned you. The dog only says that something is coming. Solo has no scouts, so it still gets told.
 - After day 1 the daily crate is hidden (`event.hid`) until a scout's first find of the day, or until you walk within 7 squares.
-- `noise()` makes attacks 8% smaller in a quiet camp and up to 25% bigger in a loud one. It's switched off in the ordinary camp game (`gm=='camp'`).
+- `noise()` makes attacks 8% smaller in a quiet camp and up to 80% bigger in a loud one, in every mode but solo. Learning the big machines counts too (`TNOISE`), as well as building them.
+- Hold a finger or the mouse on a tree or rock in a fight and you walk to it and gather, ignoring enemies (`P.dg`, `digDo`, and `holdDig` on the player's own screen).
 - `walled()` finds a finished ring of walls with a drop-off inside, where anything can be built. `JOBAT` gives each building its job: `sendTo()` is the one tap that posts someone there, and `postOf()` works out who, each step.
 - A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
 - The story is `SCENE` in `4saga.js`. Each scene has a chapter and day, or is played by an event. `gs.fl` remembers what matters later and `did()` asks about it. The choice that costs nothing goes last, because that's what happens if nobody answers. `gs.cp` keeps a copy of all of it, so starting a chapter again undoes it.
