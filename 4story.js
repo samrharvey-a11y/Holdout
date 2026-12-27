@@ -89,7 +89,7 @@ const know=()=>spy()||gs.r&&gs.r.warn==day?2:0;
 const dirs=()=>{const q=gs.h&&hordePl()?[...new Set(gs.h.q.map(x=>x.split(':')[1]))]:[];return q.length?q:sides};
 
 /* ---- the horde player ---- */
-const HCOST={walk:2,run:3,grub:3,spit:4,bloat:5,brute:8,boss:28,ram:25,caller:28,douse:26},FRENZY=12;
+const HCOST={walk:2,run:3,grub:3,spit:4,bloat:5,choke:6,brute:8,boss:28,ram:25,caller:28,douse:26},FRENZY=12;
 const hBudget=()=>Math.round(attack()*2.7);
 let rage=0;const callRescue=()=>{if(gs.last||!cnt('mast')||gs.gm=='trek'||gs.gm=='story')return;gs.last=day+1;snd('bell');say('Somebody answered! They\'ll be here at first light after night '+(day+1)+'. So will every zombie for miles.',9)};
 function hordeDo(a,k,s){const h=gs.h;if(!h||!P.horde||over)return;

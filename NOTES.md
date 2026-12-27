@@ -72,11 +72,17 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Anyone who falls in a raid has `T.raidDown` seconds, and `T.downTime` otherwise. First aid doubles both. In hardcore (`hc`) they die at once.
 - Up to three people work at a hut, smelter, infirmary or mine (`roomIn`, `spotAt`). `rs` is a list with one entry per tech being researched, one for each hut.
 - Drop-offs have no levels. `depCap()` comes from the Bigger stores and Warehouses techs, for all of them.
-- A foreman runs one drop-off (`b.fm`), for up to 5 gatherers, and packs it up once it's dry and empty. It needs a cart shed and a transporter.
+- A foreman runs one drop-off (`b.fm`), for up to 5 gatherers, and packs it up once it's dry and empty. It needs a cart shed and a transporter. `b.fm` is 2 when the player sent them there, and then the drop-off is never removed. `b.hl` is how many transporters empty this one first (`runOf`). `sendJob()` sets both, and gives the job to someone free if nobody has it.
 - One person joins each dawn, two with a radio, if there's a bed and food. `T.more` is the chance, 1 in 4, of one extra as a surprise when there's a spare bed and another breakfast put by. The screens don't hint at it, and it's never more than one, so the radio keeps its worth.
 - The People button shows people and places, such as 3/5. Places are beds or what the campfire supports, whichever is less. It turns orange when nobody can join tomorrow, and the dusk report, the list of problems and the dawn message say why (`noJoin`, `joinFix`).
 - Rich seams run out for good in the other modes. In solo, wood, stone, ore, oil and copper seams run dry for the day and partly fill up again each dawn. A tree feller replants its own trees. Scouts find new ones, and a shaft mine, only on a quarry, never runs out.
-- `SHEDUP` says what a cart shed can become: wagons, then horse carts (food) or motor trucks (fuel). Horses never take food people need for the next meal.
+- `SHEDUP` says what a cart shed can become: wagons, then horse carts (food) or motor trucks (fuel). Horses never take food people need for the next meal. In three minutes from a drop-off 26 squares out, wagons bring home about 1,950, horse carts 6,900 and trucks 9,800. Trucks also burn fuel, which is harder to get than food, and add 3 noise.
+- Unallocated means no job on either shift. Resting means a job on the other one. `freeTxt()` words both.
+- A Choker (`choke`) slows everyone within `CLOUD.r` to `CLOUD.k` of their speed, work, shooting and damage. `lungs()` is that share: use it for anything new that people do at a speed. Stands shoot them first. With them added, 13 of 16 simulated evening camps were won, against 15 before.
+- Things tipped out of a bag are a pile with `bg` set. They go back in a bag, never straight to the stores, or tipping would be a free delivery.
+- Anything that takes time gets a bar from `workAt()`, all the same size.
+- `opts.keys` is which key starts each building, by its name in `B`, or `plan:` and its name in `PLAN`. `TAKEN` lists letters the game uses.
+- `node asktest.js` checks all of these, the guide, and that no page scrolls sideways.
 - Stands with `ammo` in `W` use 1 scrap for that many shots, and fire at half speed without it.
 - `raidPlan()` is tonight's attack. It gives the same answer all day, so scouts can report it. Keep randomness out of it.
 - Ready-made outposts are in `PLAN`, and `planAt()` works out where each piece goes.

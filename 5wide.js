@@ -36,4 +36,4 @@ const XTRA={
 /* side buttons, and the first page of each chapter */
 function wideExtras(){const r=gs.r;chip('nchip','rival',r&&!P.horde?r.n:'',r&&(r.offer||r.wants&&!r.pact)?1:'')}
 $('nchip').onclick=()=>sheet({k:'rival'});
-$('next').onclick=()=>sheet({k:'march',go:bestOf(seats()),n:null});$('redo').onclick=()=>{redo();open_(null)};
+$('tomenu').onclick=()=>goHome();$('next').onclick=()=>sheet({k:'march',go:bestOf(seats()),n:null});$('redo').onclick=()=>{redo();open_(null)};
