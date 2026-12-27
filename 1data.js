@@ -8,7 +8,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* ================= TUNING: change numbers here ================= */
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
-const T={friend:.5,frail:3,repair:.7,glut:.3,day:130,dusk:12,night:62,seasonDays:5,
+const T={friend:.5,frail:3,repair:.7,glut:.3,/* how fast people work after 0, 1, 2 and 3 or more nights in a row of working both shifts, how many of those before they refuse the night, and how many refusals before they leave */tired:[1,.8,.4,.25],strike:3,quit:2,day:130,dusk:12,night:62,seasonDays:5,
   /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:27,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
@@ -81,7 +81,10 @@ const JOBS={
  builder:{n:'Builder',d:'Builds by day and repairs by night',m:'Each one works on a different building. With Battle engineers in Tech, they also repair under attack and rebuild fallen walls.',s:'dn',e:1,c:0xe0b83c},
  gunner:{n:'Gunner',d:'Mans one stand or mortar',m:'Each one mans another stand, so you need a stand for each.',s:'dn',e:2,c:0x4c6f9c},
  medic:{n:'Medic',d:'Picks up the fallen and heals the hurt',m:'Each one can pick up another fallen person, and up to 3 can work in an infirmary.',s:'dn',e:1,c:0xe4dfd0},
- crafter:{n:'Crafter',d:'Runs research huts and smelters, wherever there\'s work',m:'Up to 3 fit in each building, and each one speeds it up. They spread out by themselves. Tap one to keep them on research or on iron.',s:'dn',e:1,c:0x7c62a8}};
+ crafter:{n:'Crafter',d:'Runs research huts and smelters, wherever there\'s work',m:'Up to 3 fit in each building, and each one speeds it up. They spread out by themselves. Tap one to keep them on research or on iron.',s:'dn',e:1,c:0x7c62a8},
+ mayor:{n:'Mayor',d:'Gives out jobs and puts up buildings for you, though slower and at a higher price than you would',m:'You only need one. If you change jobs yourself, they leave jobs alone until tomorrow. They never pick research or upgrade stands.',s:'d',e:2,c:0x3f5f8a,need:'mayor'}};
+/* one decision every so many seconds, and what their buildings cost next to yours */
+const MAYOR={every:12,cost:1.25};
 /* jobs that were merged, so old camps still load */
 const OLDJOB={engineer:'builder',researcher:'crafter',smith:'crafter'};
 /* what people can be kept on. The first means whatever\'s needed */
@@ -131,7 +134,7 @@ Community:[
  ['open','Open doors','Room for 3 more people, and 1 more bed in every shelter',{wood:90,food:60},42,'people',1],
  ['hands','Old hands','Everyone works 25% faster',{food:60,scrap:45},42,'mood',1],
  ['family','Extended family','Room for 3 more people again, and another bed in every shelter',{wood:130,stone:50,food:90},60,'shelter',2],
- ['masters','Masters','People learn jobs twice as fast, and working both shifts no longer tires them',{food:100,scrap:70},60,'builder',2]],
+ ['masters','Masters','People learn jobs twice as fast, and can work both shifts for one more night before it costs you',{food:100,scrap:70},60,'builder',2]],
 Industry:[
  ['carts','Carts','Unlocks the cart shed and transporters',{wood:30,stone:15},18,'transporter'],
  ['smelt','Smelting','Unlocks the smelter, where crafters make iron',{wood:25,stone:40,scrap:8},24,'smelter'],
@@ -153,6 +156,7 @@ Survivors:[
  ['sbow','Soldier crossbows','Soldiers shoot from 6 squares away, then fight up close',{wood:50,scrap:35,iron:8},40,'xbow'],
  ['plate','Iron plate','Survivors have 40% more health',{iron:25,scrap:30},44,'smith'],
  ['steel','Steel swords','Soldiers hit 60% harder up close',{iron:35,scrap:30,fuel:8},55,'dmg'],
+ ['mayor','Town mayor','Unlocks a mayor, who gives out jobs and puts up buildings for you',{wood:50,food:50,scrap:30},34,'mayor'],
  ['phalanx','Shield wall','Soldiers take 40% less damage',{wood:60,iron:8},40,'guard',1],
  ['raid','Raiders','Soldiers hit 50% harder',{scrap:45,iron:8},40,'patrol',1],
  ['thorns','Spiked shields','Anything that hits a soldier gets hurt back',{wood:80,iron:18},55,'barbed',2],

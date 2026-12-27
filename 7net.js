@@ -3,18 +3,21 @@
    PeerJS introduces the devices, then they talk directly. */
 const BUILD='@BUILD@';
 /* everything a player can change. A guest's go to the host, which checks them */
+/* only one at a time */
+function newMayor(p){gs.mh=0;for(const q of ppl)if(q!==p&&q.dj=='mayor'){q.dj='rest';look(q)}}
 const CMD={
  build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},
  plan(k,x,z){return Number.isInteger(x)&&Number.isInteger(z)&&Object.hasOwn(PLAN,k)&&has('blueprint')?placePlan(k,x,z):''},
- job(p,s,v){if(ppl.includes(p)&&(s=='d'||s=='n')&&Object.hasOwn(JOBS,v)&&JOBS[v].s.includes(s)&&(!JOBS[v].need||has(JOBS[v].need))){p[s+'j']=v;look(p)}},
+ job(p,s,v){if(ppl.includes(p)&&(s=='d'||s=='n')&&Object.hasOwn(JOBS,v)&&JOBS[v].s.includes(s)&&(!JOBS[v].need||has(JOBS[v].need))){if(v=='mayor')newMayor(p);else gs.mh=day;p[s+'j']=v;if(s=='n')p.one=null;look(p);twoJobs()}},
+ cover,maybuild(on){gs.nb=on?0:1},/* a night off for anyone who's worn out and still down for both shifts */ease(){for(const p of ppl)if(both(p)&&tired(p)){p.nj='rest';p.one=null;look(p)}},
  /* how many gatherers stick to one resource. The rest stay balanced, and k = 'auto' puts everyone back to that */
  gather(k,n){const g=ppl.filter(p=>p.dj=='gatherer'),set=(l,v)=>{for(const p of l){p.focus=v;p.job2=null}};if(!FOCUS.gatherer.includes(k)||!Number.isInteger(n))return;if(k=='auto')return set(g,k);const of=v=>g.filter(p=>foc(p,'gatherer')==v),on=of(k);if(n>on.length)set(of('auto').slice(0,n-on.length),k);else set(on.slice(Math.max(0,n)),'auto')},
  focus(p,v){if(ppl.includes(p)&&[p.dj,p.nj].some(j=>(FOCUS[j]||[]).includes(v))){p.focus=v;p.job2=null}},
  deal(b,g,t){if(!Object.hasOwn(LOT,g)||!Object.hasOwn(LOT,t)||g==t)return;const f=price(g);if(blds.includes(b)&&b.t=='trader'&&ready(b)&&b.deals>0&&can(f)){pay(f);pay(swap(g,t),-1);b.deals--;glut[g]=(glut[g]||0)+1;snd('build')}},
  /* how many people do a job. Extra hands come from those resting, best suited first */
  /* whoever is free on the other shift goes first, then night owls, and only then does skill count */
- staff(s,j,n){if(s!='d'&&s!='n'||!Number.isInteger(n)||j=='rest'||!Object.hasOwn(JOBS,j)||!JOBS[j].s.includes(s)||JOBS[j].need&&!has(JOBS[j].need))return;const f=s+'j',o=s=='d'?'nj':'dj',fit=p=>(p.sk[j]||0)+(FIT[j]==p.trait?30:0)-(p[o]=='rest'?0:p.trait=='owl'?1e5:2e5),on=ppl.filter(p=>p[f]==j).sort((a,b)=>fit(a)-fit(b)),off=ppl.filter(p=>p[f]=='rest').sort((a,b)=>fit(b)-fit(a)),less=n<on.length;
-  for(const p of less?on.slice(0,on.length-Math.max(0,n)):off.slice(0,n-on.length)){p[f]=less?'rest':j;look(p)}},
+ staff(s,j,n){if(s!='d'&&s!='n'||!Number.isInteger(n)||j=='rest'||!Object.hasOwn(JOBS,j)||!JOBS[j].s.includes(s)||JOBS[j].need&&!has(JOBS[j].need))return;const f=s+'j',o=s=='d'?'nj':'dj',fit=p=>(p.sk[j]||0)+(FIT[j]==p.trait?30:0)-(p[o]=='rest'?0:p.trait=='owl'?1e5:2e5),on=ppl.filter(p=>p[f]==j).sort((a,b)=>fit(a)-fit(b)),off=ppl.filter(p=>p[f]=='rest').sort((a,b)=>fit(b)-fit(a)),less=n<on.length;if(j=='mayor'){n=Math.min(n,1);gs.mh=0}else gs.mh=day;
+  for(const p of less?on.slice(0,on.length-Math.max(0,n)):off.slice(0,n-on.length)){p[f]=less?'rest':j;if(s=='n')p.one=null;look(p)}twoJobs()},
  squad(i,o,a,b){if(!Number.isInteger(i)||!squads[i])return;const s={o,x:0,z:0,q:null,pl:null,t:null};if(o=='follow')s.pl=P;else if(o=='guard'){if(!Number.isFinite(a)||!Number.isFinite(b))return;s.x=clamp(a,1,N-1);s.z=clamp(b,1,N-1)}else if(o=='attack'){if(!zones.includes(a)||!(a.hp>0)||a.dead)return;s.q=a}else if(o!='patrol')return;squads[i]=s;snd('tend')},
  insquad(p,i){if(ppl.includes(p)&&Number.isInteger(i)&&squads[i])p.sq=i},
  bell(){if(bell){bell=0;say('Everyone can stand down.',4)}else if(cnt('bell')){bell=1;rung=1;snd('bell');say('The bell is ringing! Everyone to the defences.',6)}},
@@ -33,7 +36,7 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 /* ---- host: send only what changed since last time ---- */
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire','off','grid','held'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
- p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save'],
+ p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save','tir','no','mu','one'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde','save'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);

@@ -50,7 +50,7 @@ await is('what the pairs lead to',()=>{const r=[];const go=(k,f)=>{setup();const
  r.push(go('stock',()=>{const b=addB('pen',C+6,C);b.n=4;b.care=1;res.food=99;wx=nwx='clear';night=true;dawn();return b.n}));
  r.push(go('bumper',()=>{const b=addB('farm',C+6,C);res.food=0;b.gr=.999;tend(b,1);return res.food}));
  r.push(go('family',()=>{addB('shelter',C+6,C);return beds()+'/'+capN()}));
- r.push(go('masters',()=>{const p=hire('gatherer','gunner','tough');xp(p,'scout',1);return tired(p)+'/'+p.sk.scout}));
+ r.push(go('masters',()=>{const p=hire('gatherer','gunner','tough');p.tir=1;xp(p,'scout',1);return tired(p)+'/'+p.sk.scout}));
  r.push(go('convoy',()=>crewOf(addB('shed',C+6,C))));
  r.push(go('alloy',()=>{const b=addB('smelter',C+6,C);res.ore=10;res.wood=10;res.iron=0;for(let i=0;i<4;i++)smelt(b,3.3);return res.iron+'/'+res.ore}));
  r.push(go('thorns',()=>{const p=hire('patrol'),z=addZ('walk',C+6,C);p.x=z.x+.5;p.z=z.z;z.hp=z.max=1e3;z.vt=p;z.tell=1;z.wu=.01;winding(z,[p],.1);return z.hp<1e3}));

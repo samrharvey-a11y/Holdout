@@ -55,6 +55,9 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ## Rules worth keeping
 
+- Working day and night is for emergencies. `p.tir` counts nights in a row with both shifts really worked, and `T.tired` is how fast they then work (100%, 80%, 40%, 25%). One night is worth about a quarter of a day, two in a row lose a little, three lose over a day. After `T.strike` of those they refuse the night (`strike()`, at dusk), and after `T.quit` refusals they leave at dawn (`restUp()`), one a morning at most. Each night off takes one off the count. Night owls are exempt, and Masters forgives one night. If the length of day or night changes, run `shifttest.js`: it works out the gain and loss.
+- No button gives anyone two jobs by surprise: `suggest()` and the presets put up to two in five on nights. Fill tonight (`cover()`) and All hands do, for one night only: `p.one` is the night job each goes back to at dawn.
+- The mayor (`mayStep()`) makes one decision every `MAYOR.every` seconds, by day. Jobs come first, then buildings at `MAYOR.cost` times the price, unless `gs.nb` is set. If the player changes jobs, `gs.mh` makes them leave jobs alone until tomorrow. Research, upgrades, walls and drop-offs stay with the player.
 - One person to a stand, one farmer to a plot.
 - Walls block everyone. Gates let your people through and are weaker.
 - Resources are one shared pool. Wild drop-offs are the exception: they hold their own stock until carted home, but defences within 7 squares can spend it. Removing one leaves its stock in a pile.
@@ -163,7 +166,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - The sounds were chosen by name and by measuring them, not by ear.
 - Foremen, horses, mines and late upgrades are tested one by one, but the test player seldom gets that far.
 - The balance of bosses, maps, difficulty, mood and bad weather has only been tried by the test player.
-- Latest balance, 16 simulated evening camps each: with a 145 second day and `zCount` 2.2, 8 won. With the day cut to 130 and zombies hurting on touch, 7 won, with losses from night 7 to 25. Lost games finish first, so wait for all 16. Other modes haven't been played with either change, so they may be harder than they were.
+- Working both shifts, 16 simulated evening camps each at `zCount` 2.2: 9 won when nobody ever covers a night, 15 when Fill tonight is used on every night that nobody is worn out. With cover, `zCount` 2.7 won 12 and 3.2 won 11. Handing over to a mayor once learned (around day 9 to 19) won 13, against 15 without one, which is too close to call.
+- Before that, 16 simulated evening camps each: with a 145 second day and `zCount` 2.2, 8 won. With the day cut to 130 and zombies hurting on touch, 7 won, with losses from night 7 to 25. Lost games finish first, so wait for all 16. Other modes haven't been played with either change, so they may be harder than they were.
 - Nests with touch damage, by `nestbot.js`: a good player with 6 soldiers won none of 8 on day 16, and with 8 soldiers 6 of 8 on day 24 and all 8 on day 32. Two players won 0, 3 and 6 of 6.
 - The balance of raids that last into the day, and of paid repairs, has only been tried by the test player.
 - Difficulty numbers are in `T` at the top of `1data.js`.

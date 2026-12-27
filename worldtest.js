@@ -29,7 +29,7 @@ await is('medic role',()=>{setup();P.role='medic';const p=hire('rest');p.x=P.x=C
 // the bow shoots when you stand still, not when you walk
 await is('bow',()=>{setup();P.x=C-9;const z=addZ('brute',C-4,C+2,{goal:'fire'});z.sp=0;z.hp=1e4;run(3);const a=z.hp;gear.bow=2;run(5);const c=z.hp;inp.z=.2;run(1);const d=z.hp;run(1);inp.z=0;return[a,c<1e4-60,z.hp==d]},[1e4,true,true]);
 // mood
-await is('mood',()=>{const go=(f,n=6)=>{setup();const p=hire('farmer','rest','light');f(p);for(let i=0;i<n;i++){wx=nwx='clear';quest=null;res.food=900;dawn();quest=null;for(const q of[...ppl])if(q!==p){ppl.splice(ppl.indexOf(q),1);S.remove(q.g)}}return p.mo},ok=go(()=>{}),cook=go(()=>addB('cook',C+4,C+4)),tiredM=go(p=>p.nj='gunner');return[tiredM<50,ok>70,cook>ok]},[true,true,true]);
+await is('mood',()=>{const go=(f,n=6)=>{setup();const p=hire('farmer','rest','light');f(p);for(let i=0;i<n;i++){wx=nwx='clear';quest=null;res.food=900;dawn();quest=null;for(const q of[...ppl])if(q!==p){ppl.splice(ppl.indexOf(q),1);S.remove(q.g)}}return p.mo},ok=go(()=>{}),cook=go(()=>addB('cook',C+4,C+4)),tiredM=go(p=>{p.nj='gunner';p.tir=9});return[tiredM<50,ok>70,cook>ok]},[true,true,true]);
 await is('mood at work',()=>{setup();const p=hire('farmer');return[0,50,100].map(m=>{p.mo=m;return +(pace(p,'farmer')).toFixed(2)})},[.75,1,1.25]);
 await is('grief',()=>[0,1].map(g=>{setup();if(g)addB('grave',C+4,C+4);const a=hire('rest'),b=hire('rest');a.down=.01;run(.1);return[ppl.length,b.mo]}),[[1,45],[1,53]]);
 // weather, told a day ahead
