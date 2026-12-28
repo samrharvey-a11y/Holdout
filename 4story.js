@@ -134,6 +134,11 @@ function travel(o,g,go,kb){for(const p of ppl)if(!go.includes(p))remember(p,'Lef
 
 /* ---- endings and scores ---- */
 function rescued(){if(gs.gm=='story'){tally();return chapterWon()}const n=ppl.length;won=true;gs.last=0;end(true,'You\'ve been rescued',`They came at first light on day ${day+1}. ${n?`${ppl.map(full).join(', ')} climbed aboard with you.`:'You climbed aboard alone.'} ${!gs.r?'':gs.r.gone=='taken'?`Nobody mentioned ${gs.r.n}. `:gs.r.gone?`There was no smoke over ${gs.r.n}. `:gs.r.trust>54||gs.r.live||gs.r.pact?`They made a second trip, for ${gs.r.n}. `:`You flew over ${gs.r.n}. They were looking up, and nobody said anything. `}${kills} kills. ${gs.dead.length?'You remember '+gs.dead.map(d=>d.n).slice(-10).join(', ')+'.':'Nobody was left behind.'}`)}
-const score=w=>(w?day:day-1)*100+kills*2+ppl.length*50+(w?1000:0);
+/* what a finished game is worth, piece by piece: picture, name, how many, points for each */
+const worth=w=>[['night','Nights',w?day:day-1,100],['weapon','Kills',kills,2],...(solo()?[['serum','Cured',gs.w.cured||0,10]]:[['people','Survivors',ppl.length,50],['grave','Lost',gs.dead.length,-20]]),['tech','Learned',tech.size,10],...(gs.gm=='story'?[['quest','Chapters',gs.m+(gs.fin?1:0),500]]:gs.gm=='trek'?[['horse','Stops',gs.stop||0,150]]:[]),...(w||won?[['tick','Won',1,1000]]:[])].filter(p=>p[2]);
+const score=w=>Math.max(0,Math.round(worth(w).reduce((s,p)=>s+p[2]*p[3],0)*[.75,1,1.5][lev]));
+/* the score on the last screen. Playing with god mode on, or on a friend's screen, never sets a best */
+function scoreBox(w){const s=score(w),g=gs.gm,old=opts.hi[g]||0,mine=!god&&net.role!='guest'&&Object.hasOwn(MODE,g);if(mine&&s>old){opts.hi[g]=s;keep()}
+ return`<div class="total"><b>${s}</b><small>${mine&&s>old?old?'Your best yet':'Your first score':old?'Best: '+Math.max(old,mine?s:0):'points'}</small></div><div class="pts">${worth(w).map(([i,n,c,v])=>`<span>${ic(i)}<b>${c}</b><small>${n}</small><i class="${v<0?'no':''}">${v*c>0?'+':''}${v*c}</i></span>`).join('')}${lev!=1?`<span>${ic('upgrade')}<b>x${[.75,1,1.5][lev]}</b><small>${DIFF[lev].n}</small></span>`:''}</div>`}
 function dailyText(w){const s=score(w),b=opts.best&&opts.best.date==gs.date?opts.best.s:0;if(s>b){opts.best={date:gs.date,s};keep()}return` Score: ${s}. ${s>b?'Your best today.':'Your best today is '+b+'.'}`}
 const shareText=w=>`Holdout daily ${gs.date}, ${RULE[gs.rule][0]}: ${w?'rescued':'fell on night '+day}, ${kills} kills, ${score(w)} points`;

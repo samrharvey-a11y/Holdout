@@ -1,6 +1,6 @@
 # Sounds
 
-Every sound here except `down1.mp3` is CC0 (free to use, no credit needed), taken from the npm package `game-sound-effects`, which lists Kenney (kenney.nl) and OpenGameArt authors as its sources. They have been shortened and made smaller.
+Every sound here except `down1.mp3` and `rise1.mp3` is CC0 (free to use, no credit needed), taken from the npm package `game-sound-effects`, which lists Kenney (kenney.nl) and OpenGameArt authors as its sources. They have been shortened and made smaller.
 
 | File | Original | From |
 |---|---|---|
@@ -58,3 +58,4 @@ Every sound here except `down1.mp3` is CC0 (free to use, no credit needed), take
 | cage1.mp3 | opengameart/clang-1.mp3 | an author on OpenGameArt |
 | cure1.mp3 | opengameart/chime-1.mp3 | an author on OpenGameArt |
 | down1.mp3 | made for this game | nobody else's |
+| rise1.mp3 | made for this game | nobody else's |

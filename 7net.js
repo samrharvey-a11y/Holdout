@@ -43,7 +43,7 @@ const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','de
 const str=v=>JSON.stringify(v===undefined?null:v,(k,x)=>typeof x=='number'?Math.round(x*100)/100:x);
 /* the world as text, worked out once a tick and shared by every friend's message */
 function pack(){const id=o=>o.nid=o.nid||++nids,row=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,str(v)]));
- const F={g:row({day,time,night,camp,over,won,kills,hungry,wx,sides,rs,res,hc,use,tech:[...tech],hp:HQ.hp,ev:event&&{k:event.k,x:event.x,z:event.z,hid:event.hid},et:event?event.t:0,bell,weary,glut,lev,land,nwx,chill,quest,gs,dg:dog?[dog.name,dog.x,dog.z,dog.ry||0,dog.mv,dog.zz]:null,squads:squads.map(s=>[s.o,s.x,s.z,s.q?id(s.q):0,s.pl?id(s.pl):0]),end:over?[$('eh').textContent,$('et').textContent]:null})};
+ const F={g:row({day,time,night,camp,over,won,kills,hungry,wx,sides,rs,res,hc,use,tech:[...tech],hp:HQ.hp,ev:event&&{k:event.k,x:event.x,z:event.z,hid:event.hid,sc:event.sc},et:event?event.t:0,bell,weary,glut,lev,land,nwx,chill,quest,gs,dg:dog?[dog.name,dog.x,dog.z,dog.ry||0,dog.mv,dog.zz]:null,squads:squads.map(s=>[s.o,s.x,s.z,s.q?id(s.q):0,s.pl?id(s.pl):0]),end:over?[$('eh').textContent,$('et').textContent]:null})};
  const L={b:blds,p:ppl,z:zs.filter(z=>!z.dead&&seen[idx(clamp(z.x|0,0,N-1),clamp(z.z|0,0,N-1))]),q:pls,a:zones,l:piles};
  for(const k in L)F[k]=new Map(L[k].map(o=>{const cur={};for(const f of KEYS[o.t=='belt'?'belt':k])cur[f]=o[f];for(const f of REFS)cur[f]=o[f]?id(o[f]):null;return[id(o),row(cur)]}));return F}
 function changes(old,cur){const d={};let any=false;for(const k in cur)if((old[k]||'null')!==cur[k]){old[k]=cur[k];d[k]=JSON.parse(cur[k]);any=true}return any&&d}
@@ -83,7 +83,7 @@ function fromHost(m){net.last=performance.now();
  for(const k of['b','p','q'])for(const[id,d]of m[k]||[])for(const f of REFS)if(f in d)ids.get(id)[f]=ids.get(d[f])||null;
  if(g.squads)squads=g.squads.map(([o,x,z,q,pl])=>({o,x,z,q:ids.get(q)||null,pl:ids.get(pl)||null}));gear=P.gear;for(const p of ppl)look(p);
  for(const[f,...a]of m.ev||[])if(Object.hasOwn(FX,f))FX[f](...a);
- if(over&&g.end){$('eh').textContent=g.end[0];$('et').textContent=g.end[1];open_('pEnd')}else if(m.full||had&&!over)open_(null);
+ if(over&&g.end){$('eh').textContent=g.end[0];$('et').textContent=g.end[1];$('escore').innerHTML=scoreBox(won);open_('pEnd')}else if(m.full||had&&!over)open_(null);
  if(panel=='sheet'&&performance.now()<net.fresh)render()}
 function guestStep(dt){tt+=dt;P.mv=0;if(!over&&!(P.out>0))walk(dt);const k=Math.min(1,dt*12);for(const o of[...zs,...ppl,...pls,...dog?[dog]:[]])if(o!==P&&o.nx!=null){o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k}moveBelts(dt,1);stepShots(dt)}
 /* ten times a second. If the line is clogged, wait: the next message carries everything that changed */

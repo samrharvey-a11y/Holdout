@@ -9,7 +9,7 @@ const hyp=Math.hypot,idx=(x,z)=>z*N+x,inb=(x,z)=>x>=0&&z>=0&&x<N&&z<N,cap1=s=>s[
 /* friend = how much bigger night attacks get for each extra player. .5 is half as big again */
 /* frail = how many times more damage an unfinished building takes. repair = share of the original price a full repair costs. glut = how much more the trader wants of something each time you sell it */
 const T={friend:.5,frail:3,repair:.7,glut:.3,/* how fast people work after 0, 1, 2 and 3 or more nights in a row of working both shifts, how many of those before they refuse the night, and how many refusals before they leave */tired:[1,.8,.4,.25],strike:3,quit:2,day:130,dusk:12,night:62,seasonDays:5,
-  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:27,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3};
+  /* fewer than there were, now each one is more dangerous */zCount:n=>3+Math.round(2.2*n),zHp:n=>24+2.5*n,/* zombies smell blood: below this share of health, whatever is chasing you runs this much faster */blood:[.35,1.35],cropWork:27,cropFood:5,downTime:22,raidDown:8,wildRange:7,/* the chance of one extra person turning up at dawn */more:.25,/* seconds after getting back up when nothing can hurt you, and you can't hurt anything */grace:.3,/* how much health one food heals, and how fast people heal with none left */heal:15,slow:.4,/* a still: food for each fuel, and the seconds of work */still:[6,6],/* shots from a guard-less stand for each fuel */auto:25};
 const RK=['wood','stone','food','scrap','ore','iron','fuel'];
 /* room = clear squares needed around it. wr = clear squares needed from walls */
 const B={
@@ -33,7 +33,7 @@ const B={
  smelter:{n:'Smelter',tab:'Work',c:{wood:20,stone:40},hp:170,t:8,room:2,need:'smelt',d:'Crafters turn 2 ore and 1 wood into 1 iron. Room for 3. Running it at night is noisy.'},
  mine:{n:'Shaft mine',tab:'Work',c:{wood:60,stone:50,scrap:30},hp:200,t:10,room:1,wild:1,need:'shaft',d:'Iron ore that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
  pit:{n:'Stone pit',tab:'Work',c:{wood:70,stone:20,scrap:30},hp:200,t:10,room:1,wild:1,need:'pit',d:'Stone that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
- still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 4 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
+ still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 6 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
  lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
 /* once walls are stone, they cost stone */
 for(const[k,w,s]of[['wall',{wood:3},{stone:3}],['gate',{wood:8},{wood:3,stone:6}]])Object.defineProperty(B[k],'c',{get:()=>has('stone')?s:w});
@@ -47,16 +47,16 @@ B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,ne
 const PLAN={post:{n:'Outpost',i:'depot',r:0,d:'A drop-off and a bow stand.'},fort:{n:'Walled outpost',i:'wall',r:3,d:'A drop-off and a bow stand, with walls round them and a gate.'},ring:{n:'Site fort',i:'gate',r:5,d:'Wide enough to go round a quarry or wreck yard. Trees and rocks in the way are left, so clear them for a full wall.'}};
 const armed=b=>b.t=='turret'||b.t=='mortar',/* you can walk over belts. In the solo world nothing can walk over spikes, and everywhere else zombies can */solidT=t=>t!='farm'&&t!='belt'&&t!='cross'&&(t!='trap'||solo());
 const CAMP=[0,{r:10,cap:5,hp:900},{r:13,cap:8,hp:1400,c:{wood:50,stone:40,scrap:10}},{r:16,cap:13,hp:2000,c:{wood:130,stone:110,scrap:35,iron:10}},{r:19,cap:20,hp:3000,c:{wood:260,stone:220,scrap:80,iron:40}},{r:21,cap:26,hp:4300,c:{wood:420,stone:360,scrap:300,iron:80}}];
-const SHED=[0,{n:'Handcarts',cap:20,sp:2.5,crew:2},{n:'Wagons',cap:50,sp:3.1,crew:3,c:{wood:60,stone:30,scrap:15}},{n:'Motor trucks',cap:110,sp:4.8,crew:4,need:'motor',burn:['fuel',1],c:{iron:30,scrap:30,fuel:10}},{n:'Horse carts',cap:90,sp:4.2,crew:4,need:'horses',burn:['food',2],c:{wood:80,food:60,scrap:20}}];
+const SHED=[0,{n:'Handcarts',cap:20,sp:2.5,crew:2},{n:'Wagons',cap:50,sp:3.1,crew:3,c:{wood:60,stone:30,scrap:15}},{n:'Motor trucks',cap:110,sp:4.8,crew:4,need:'motor',burn:['fuel',2],c:{iron:30,scrap:30,fuel:10}},{n:'Horse carts',cap:90,sp:4.2,crew:4,need:'horses',burn:['food',2],c:{wood:80,food:60,scrap:20}}];
 /* what each shed can become. Horses and engines both follow wagons */
 const SHEDUP=[[],[2],[3,4],[],[]];
-/* what a stand can become. ammo = shots from 1 scrap */
+/* what a stand can become. ammo = shots from 1 scrap, burn = shots from 1 fuel */
 const W={bow:{n:'Bow stand',dmg:11,rate:1,range:8,next:['xbow']},
  xbow:{n:'Crossbow',dmg:20,rate:1.1,range:9,next:['ballista','repeater'],c:{wood:25,stone:15,scrap:8}},
  ballista:{n:'Ballista',dmg:46,rate:1.7,range:11,pierce:2,ammo:20,next:['cannon'],c:{wood:45,stone:30,iron:8},d:'Slow, long range, goes through a group'},
  repeater:{n:'Repeater',dmg:11,rate:.4,range:8.5,ammo:60,next:['gatling'],c:{wood:45,stone:20,iron:8},d:'Fast, best against runners'},
- cannon:{n:'Cannon',dmg:72,rate:1.9,range:11.5,splash:1.7,ammo:8,need:'heavy',next:[],c:{stone:60,iron:30,fuel:10},d:'Every shot explodes'},
- gatling:{n:'Gatling gun',dmg:14,rate:.17,range:9.5,ammo:50,need:'heavy',next:[],c:{scrap:40,iron:30,fuel:10},d:'Shreds anything close'}};
+ cannon:{n:'Cannon',dmg:72,rate:1.9,range:11.5,splash:1.7,ammo:8,burn:10,need:'heavy',next:[],c:{stone:60,iron:30,fuel:10},d:'Every shot explodes'},
+ gatling:{n:'Gatling gun',dmg:14,rate:.17,range:9.5,ammo:50,burn:60,need:'heavy',next:[],c:{scrap:40,iron:30,fuel:10},d:'Shreds anything close'}};
 const TRK={dmg:['Damage','+20% damage'],rate:['Speed','+15% fire rate'],range:['Range','+8% range'],hp:['Strength','+40% health']};
 const TRKMAX=6,trkCost=l=>{const k=l+1,c={wood:12*k,stone:9*k,scrap:k>4?35*(k-3):3*k};if(k>2)c.iron=5*(k-2);return c};
 const GEAR={weapon:{n:'Weapon',l:['Club','Hatchet','Spear','Sword','Forged blade','Steel blade','Master blade'],d:'Damage',v:[15,22,32,46,65,85,110]},
@@ -77,7 +77,7 @@ const JOBS={
  foreman:{n:'Foreman',d:'Finds rich spots far out, builds drop-offs there, and moves on when they run dry. Needs a cart shed and a transporter',m:'Each one runs one far drop-off for up to 5 gatherers, who work 20% faster near them. Aim for 1 foreman to every 5 gatherers.',s:'d',e:1,c:0xd9b04a,need:'foreman'},
  /* patrol is the soldier's old name, kept so saved camps still load */
  patrol:{n:'Soldier',d:'Fights in a squad you can give orders to: patrol, guard a spot, follow you or attack a nest',m:'More soldiers kill faster and lose fewer fights. By day on patrol they stay close to people working outside, and by drop-offs.',s:'dn',e:2,c:0x8a3f3f},
- scout:{n:'Scout',d:'The only one who can tell you where tonight\'s raid is coming from. Also finds supply crates, seams and new ground',m:'Each one searches separately, so more find crates, seams and survivors faster. One is enough to warn you about tonight\'s raid.',s:'d',e:2,c:0x4f8a83},
+ scout:{n:'Scout',d:'The only one who can tell you where tonight\'s raid is coming from. Also finds supply crates, lost people, seams and new ground, and does triple damage to wolves',m:'Each one searches separately, so more find crates, seams and survivors faster. One is enough to warn you about tonight\'s raid.',s:'d',e:2,c:0x4f8a83},
  builder:{n:'Builder',d:'Builds by day and repairs by night',m:'Each one works on a different building. With Battle engineers in Tech, they also repair under attack and rebuild fallen walls.',s:'dn',e:1,c:0xe0b83c},
  gunner:{n:'Gunner',d:'Mans one stand or mortar',m:'Each one mans another stand, so you need a stand for each.',s:'dn',e:2,c:0x4c6f9c},
  medic:{n:'Medic',d:'Picks up the fallen and heals the hurt',m:'Each one can pick up another fallen person, and up to 3 can work in an infirmary.',s:'dn',e:1,c:0xe4dfd0},
@@ -106,7 +106,7 @@ const TREE={Defence:[
  ['quick','Drill practice','Stands fire 25% faster',{food:30,scrap:30,iron:5},36,'rate'],
  ['mortar','Mortar','Unlocks the mortar. Loud, so attacks grow',{stone:50,scrap:25,iron:10},36,'mortar'],
  ['heavy','Heavy weapons','Unlocks the cannon and gatling gun. Loud, so attacks grow',{iron:35,scrap:50,fuel:12},55,'cannon'],
- ['traps','Trap masters','Spike traps hurt three times as much and wear out slowly. Silent',{wood:70,scrap:40},40,'trap',1],
+ ['traps','Trap masters','Spike traps hurt twice as much and last twice as long. Silent',{wood:70,scrap:40},40,'trap',1],
  ['guns','Gun crews','Stands do 35% more damage. Loud, so attacks grow',{stone:60,scrap:40},40,'turret',1],
  ['blasts','Blast traps','A spike trap blows up when it breaks, hurting everything near it',{scrap:70,iron:10,fuel:6},55,'fuel',2],
  ['barrels','Long barrels','Stands reach 20% further and do 20% more damage. Loud, so attacks grow',{stone:80,scrap:60,iron:15},55,'range',2]],
@@ -115,12 +115,12 @@ Food:[
  ['pens','Animal pens','Unlocks the animal pen',{wood:30,food:15},22,'pen'],
  ['irrigate','Irrigation','+2 food from every harvest, and drought does no harm',{stone:30,scrap:8},22,'water'],
  ['kitchen','Camp kitchen','Everyone eats 1 less food, and it keeps for longer',{wood:40,stone:30,scrap:20},32,'kitchen'],
- ['green','Greenhouse frames','Winter and cold snaps no longer slow your crops',{wood:50,scrap:25,iron:6},36,'greenhouse'],
+ ['green','Greenhouse frames','Winter and cold snaps no longer slow your crops. With Hardy crops as well, no weather does, and they grow 25% faster',{wood:50,scrap:25,iron:6},36,'greenhouse'],
  ['breed','Better feed','Animals give 50% more food',{food:50,scrap:20},36,'feed'],
  ['meals','Hearty meals','Everyone works 20% faster',{food:90,scrap:40,fuel:6},50,'meals'],
  ['still','Fuel still','Unlocks the still, which turns spare food into fuel',{wood:50,stone:40,scrap:30},34,'still'],
  ['herds','Herders','Animal pens give 75% more food',{wood:60,food:60},38,'pen',1],
- ['hardy','Hardy crops','Bad weather and winter do half the harm to crops',{wood:50,food:40,scrap:15},38,'farm',1],
+ ['hardy','Hardy crops','Bad weather and winter do half the harm to crops. With Greenhouse frames as well, they do none, and crops grow 25% faster',{wood:50,food:40,scrap:15},38,'farm',1],
  ['stock','Big herds','Animal pens hold 7 animals, up from 4',{wood:90,food:90},55,'food',2],
  ['bumper','Bumper crops','+3 food from every harvest',{wood:60,food:70,scrap:30},55,'reaper',2]],
 Community:[
@@ -173,7 +173,7 @@ Frontier:[
  ['strong','Strongholds','Everything outside the camp takes half the damage',{wood:70,stone:70},40,'wall',1],
  ['paths','Pathfinders','Everyone walks 25% faster',{wood:50,food:50,scrap:20},40,'boots',1],
  ['mending','Self-reliance','Everything outside the camp slowly repairs itself when left alone',{wood:100,stone:100},55,'engineer',2],
- ['trails','Trail packs','You and your gatherers carry 50% more',{wood:80,food:70,scrap:35},55,'bag',2]]};
+ ['trails','Trail packs','You, your gatherers and your carts carry 50% more',{wood:80,food:70,scrap:35},55,'bag',2]]};
 /* how quick and cheap research is, all at once. The rows above are the full price */
 const STUDY={time:.75,cost:.8,/* each hut after the first speeds up all of them by this much, up to three */more:.25};
 for(const b in TREE)for(const t of TREE[b]){t[4]=Math.round(t[4]*STUDY.time);for(const k in t[3])t[3][k]=Math.ceil(t[3][k]*STUDY.cost)}
@@ -208,7 +208,7 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound =================
    chop1.mp3 and chop2.mp3 in the sounds folder take turns as snd('chop'). Ones that start with bg- loop in the background */
-let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
+let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,rise:.5,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
 /* here = only on this screen */
 function snd(k,here){if(!here)relay('snd',k);if(!AC||!opts.sfx||!Object.hasOwn(BUF,k))return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=pickR(BUF[k]);o.playbackRate.value=rnd(.93,1.07);g.gain.value=(VOL[k]||.3)*opts.sfx;o.connect(g).connect(AC.destination);o.start()}
 function loadSounds(){for(const f in SFX){const k=f.replace(/\d+$/,''),d=AC.decodeAudioData(Uint8Array.from(atob(SFX[f]),c=>c.charCodeAt(0)).buffer,b=>{if(!f.startsWith('bg-'))return void(BUF[k]=BUF[k]||[]).push(b);const o=AC.createBufferSource(),g=LOOP[k.slice(3)]=AC.createGain();g.gain.value=0;o.buffer=b;o.loop=true;o.connect(g).connect(AC.destination);o.start()},()=>{});if(d)d.catch(()=>{})}}

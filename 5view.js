@@ -82,7 +82,7 @@ function xDo(k,a,b,c){if(Object.hasOwn(XTRA,k))return XTRA[k](a,b,c);const redra
  if(k=='build'){open_(null);return setMode(a)}
  if(k=='sheet'&&a=='map'){open_(null);return showMap(1)}if(k=='sheet')return sheet({k:a,tab:'Defence'});if(k=='pack')return sheet({k:'trek',g:autoPack(),lv:[],kt:[],n:0});
  if(k=='fire'){open_(null);camAt={x:C,z:C,t:performance.now()+6e4};cx.x=cx.z=C;draw(0);return openRing({b:HQ})}
- if(k=='staff')cmd('staff',a,b,+c);if(k=='gunners')cmd('cover');if(k=='ease')cmd('ease');if(k=='tip')cmd('tip',a);if(k=='key')view.kb=view.kb==a?'':a;if(k=='keys0'){opts.keys={...KEY0};keep()}if(k=='maybuild')cmd('maybuild',!!gs.nb);if(k=='suggest'){cmd('suggest');if(!panel)return sheet({k:'people'})}
+ if(k=='staff')cmd('staff',a,b,+c);if(k=='gunners')cmd('cover');if(k=='ease')cmd('ease');if(k=='mil')view.mt=a;if(k=='st')view.st=a;if(k=='sup'){const b=blds.filter(armed).find(b=>at1(b)==view.st)||blds.find(armed);if(b&&/^(wep|trk)/.test(a))cmd('ring',b,a)}if(k=='tip')cmd('tip',a);if(k=='key')view.kb=view.kb==a?'':a;if(k=='keys0'){opts.keys={...KEY0};keep()}if(k=='maybuild')cmd('maybuild',!!gs.nb);if(k=='suggest'){cmd('suggest');if(!panel)return sheet({k:'people'})}
  if(k=='preset')cmd('preset',a);if(k=='night'){popN=day;cmd('dusk');return open_(null)}
  if(k=='card'){cmd('choose',+a);return open_(null)}
  if(k=='give'){view.gv=a;if(view.gt==a||!view.gt&&a=='scrap')view.gt=a=='food'?'scrap':'food'}if(k=='get')view.gt=a;if(k=='deal')cmd('deal',view.b,view.gv||'food',view.gt||'scrap');
