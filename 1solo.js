@@ -13,7 +13,7 @@ const RKS=['plank','gear','oil','steel','copper','circuit','sample','serum'];
 Object.assign(B,{
  bench:{n:'Workbench',tab:'Basics',c:{wood:20,stone:8},hp:140,t:5,room:0,d:'Learn new machines here, and build weapons from parts.'},
  fire:{n:'Move the campfire',tab:'Basics',hp:1,t:0,room:1,d:'Moves your campfire here. The zombies lose your trail, so the next horde comes a day later and is a day weaker. Costs more each time.'},
- store:{n:'Store',tab:'Basics',c:{wood:20,stone:5},hp:140,t:3,room:0,d:'Belts that run into it fill your stores, and you can unload here too. Tap it to send something back out on a belt.'},
+ store:{n:'Store',tab:'Basics',c:{wood:20,stone:5},hp:140,t:3,room:0,d:'Takes whatever the machines touching it make, and anything a belt brings. You can unload here too. Tap it to send something back out on a belt.'},
  belt:{n:'Belt',tab:'Basics',c:{wood:1},hp:30,t:.2,room:0,need:'belts',d:'Drag from one machine to the next. It carries things the way you drag.'},
  furnace:{n:'Furnace',tab:'Make',c:{stone:40,wood:10},hp:170,t:6,room:0,need:'kiln',d:'Turns 1 ore and 1 wood into 1 iron. Needs no wind.'},
  windmill:{n:'Windmill',tab:'Basics',c:{wood:50,stone:20,iron:4},hp:150,t:7,room:0,need:'wind',d:'Powers 3 machines within 8 squares. Where windmills overlap, they share the work.'},

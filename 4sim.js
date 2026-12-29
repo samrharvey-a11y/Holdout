@@ -213,14 +213,14 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  const c=nearest(blds,P,1.8,b=>b.con>0);if(c){face(cen(c),'hammer');raise(c,dt*2*(P.role=='builder'?2:1)*(foes(P.x,P.z,8)?.5:1));return}
  /* stand still and your bow finds the nearest enemy */
  const far=gear.bow&&!P.mv&&nearest(zs,P,7,q=>!q.dead);if(far){face(far,'bow');if(P.cd<=0){P.cd=gear.bow>3?.55:.95;P.sw=.2;snd('arrow');const k=pDmg('bow');fire(P.x,.9,P.z,()=>[far.x,far.z],Math.max(.06,dist(far,P)*.022),mA,0,()=>hurtZ(far,k))}return}
- const f=nearest(blds,P,1.35,b=>(b.t=='farm'||b.t=='pen'&&(b.care<1||b.give))&&ready(b)&&!b.by);if(f&&!P.mv){face(cen(f),'hoe');f.by=P;tend(f,dt*1.2);return}
+ const f=nearest(blds,P,1.35,b=>(b.t=='farm'||b.t=='pen'&&(b.care<1||b.give))&&ready(b)&&!b.by&&!minded(b));if(f&&!P.mv){face(cen(f),'hoe');f.by=P;tend(f,dt*1.2);return}
  const r=nearest(blds,P,1.8,b=>b.hp<maxHp(b)-1);if(r&&!foes(P.x,P.z,7)){if(mend(r,26*(P.role=='builder'?2:1)*dt)){face(cen(r),'hammer');return}if(!(P.nag>tt)){P.nag=tt+5;tell(P,'Repairing this '+B[r.t].n.toLowerCase()+' takes '+cost(fixCost(r))+'. You\'re short of '+r.lack+'.',4)}}
  if(solo()&&!P.mv&&workMach(dt))return;
  const n=nearN(P,1.45);if(n)return work(n);
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||(b.t=='smelter'||b.t=='still')&&work1(b)||WELL[b.t]&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9*study()}else if(WELL[w.t]){face(cen(w),w.t!='lodge'?'mine':'chop');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else{face(cen(w),'hammer');smelt(w,dt)}}}
 /* in the solo world a rich seam runs dry but never disappears, or the machine beside it would have nothing left. Each dawn it fills up a bit */
 const seamMin=n=>solo()&&n.rich&&['wood','stone','ore','oil','copper'].includes(n.k)?1:0;
-function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n||n.n<=seamMin(n))continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd){bd=d;b=n}}return b}
+function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++){const n=inb(x,z)&&nat[idx(x,z)];if(!n||n.n<=seamMin(n))continue;const d=hyp(x+.5-p.x,z+.5-p.z)-(n.rich?.2:0);if(d<bd&&!minded(n)){bd=d;b=n}}return b}
 function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.hp=pMax(p)*.3;back1(p);p.patient=1;p.g.rotation.x=0;snd('rise');say(p.name+' is back up'+(cnt('clinic')?' and heading for the infirmary.':'.'),4)}
 /* how it looks and sounds: the pose, the tool in their hand, the noise */
 const digAct=k=>k=='wood'?['chop','axe','chop']:k=='fuel'||k=='oil'?['siphon','jerry','tend']:['mine','pick','mine'];

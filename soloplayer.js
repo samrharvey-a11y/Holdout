@@ -70,7 +70,7 @@ function think(){job=null;if(P.out>0)return;if(!P.role)setRole('gatherer');
  const f=all('farm');if((Q('food')<eat()*1.6||block=='food')&&f.length&&!all('reaper').some(b=>b.on&&day>1&&Q('food')>eat())){const q=nearest(f,P,90,b=>!b.con);if(q){job={x:q.x+.5,z:q.z+.5,s:1,l:'farm'};return}}
  const full=blds.find(b=>MACH[b.t]&&total(b.out)>14&&hyp(b.x-C,b.z-C)<22);if(full&&!h.length){job={x:full.x+.5,z:full.z+.5,s:1.3,l:'empty'};return}
  for(const[k]of h.length?h:[[['wood','stone','ore'].sort((a,b)=>Q(a)-Q(b))[0]]]){const kk=k=='scrap'?'fuel':k,v=stores[k],o=v||{x:C,z:C},a=nearest(nat.filter(q=>q&&(yld(q)==kk)&&q.n>seamMin(q)&&!mine1(q)&&hyp(q.x-o.x,q.z-o.z)<(v?9:70)),v&&hyp(P.x-v.x,P.z-v.z)>12?v:P,150)||nearest(nat.filter(q=>q&&yld(q)==kk&&q.n>seamMin(q)&&hyp(q.x-C,q.z-C)<90),P,150);if(a){job={x:a.x+.5,z:a.z+.5,s:1.2,l:h.length?'dig':'spare',n:a};return}}}
-const mine1=q=>q.k=='wood'&&mods.some(m=>m.t=='feller'&&hyp(m.x-q.x,m.z-q.z)<4.5);const mv=(x,z,s)=>goTo(P,x,z,s,DT,GEAR.boots.v[P.gear.boots]*(hungry?.85:1));let lastV=0;
+const mine1=q=>minded(q)||q.k=='wood'&&mods.some(m=>m.t=='feller'&&hyp(m.x-q.x,m.z-q.z)<4.5);const mv=(x,z,s)=>goTo(P,x,z,s,DT,GEAR.boots.v[P.gear.boots]*(hungry?.85:1));let lastV=0;
 while(day<=LAST&&!gs.w.done&&performance.now()-T0<MINS*60000){n++;if(n%8==1||!job)n%4==1&&think();inp.x=inp.z=0;
  for(const z of zs)if(z.goal=='fire'&&!seenZ.has(z)){seenZ.add(z);came++;z.born=now()}if(raiders)raidT+=DT;
  if(P.out>0){if(!wasOut)downs++;wasOut=1}else{wasOut=0;const home=hyp(P.x-C,P.z-C),big=gs.w.fight>0||day==gs.w.hn&&(night||time>T.day-15)||gs.w.cn==day&&night,e=nearest(zs,P,P.hp>pmax()*.4?(big?11:6):3,z=>!z.dead),far=raiders&&(big||all('thrower').length+all('steamgun').length<4)&&nearest(zs,HQ,16,z=>!z.dead&&z.goal=='fire');

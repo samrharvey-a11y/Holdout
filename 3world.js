@@ -28,7 +28,7 @@ const hard=i=>wat[i]==1||wat[i]==3||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='towe
 /* the nearest square to x,z that you can stand on */
 /* dry ground near here for something to turn up on, and never in among buildings */
 function dry(x,z){for(const gap of[4,0])for(let r=0;r<16;r+=.7)for(let a=0;a<6.28;a+=r?.5:7){const X=clamp(x+Math.cos(a)*r,1,N-2),Z=clamp(z+Math.sin(a)*r,1,N-2),i=idx(X|0,Z|0);if(!hard(i)&&(flow[i]<1e8||N>80)&&!(gap&&blds.some(b=>Math.abs(b.x+.5-X)<gap&&Math.abs(b.z+.5-Z)<gap)))return[X,Z]}return[x,z]}
-const cen=o=>o.hq?{x:C,z:C}:{x:o.x+.5,z:o.z+.5};
+const cen=o=>o.hq?{x:HX,z:HZ}:{x:o.x+.5,z:o.z+.5};
 const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
 function maxHp(b){return b.hq?b.max:B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?has('steelw')?4.4:2.2:b.t=='cure'&&has('casing')?2:1)*(1+.4*((b.tr&&b.tr.hp)||0))*(gs.rule=='glass'?.5:1)}
 function addNat(x,z,k,n,rich){const i=idx(x,z),s=rnd(.88,1.2),r=rnd(0,6);for(const l of net.links)l.nat.push([x,z,k,n,rich]);nat[i]={x,z,k,n:n||(rich?90:k=='wood'?12:14),rich,s,r,g:null};/* on the big map, only what's near you is drawn: see natNear */if(N==80||nearCam(x,z))natG(nat[i]);flowDirty=true}

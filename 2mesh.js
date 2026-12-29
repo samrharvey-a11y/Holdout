@@ -30,6 +30,9 @@ const uBox=new THREE.BoxGeometry(1,1,1),bm=(c,o)=>new THREE.MeshBasicMaterial({c
 const ghost=new THREE.Mesh(uBox,bm(0xffffff,.45)),ghostR=new THREE.Mesh(uBox,bm(0xffffff,.16));S.add(ghost,ghostR);
 const ring=new THREE.Mesh(new THREE.RingGeometry(.985,1,80),bm(0xf08a3c,.75));ring.rotation.x=-Math.PI/2;ring.position.set(C,.07,C);S.add(ring);
 const wRings=[];for(let i=0;i<8;i++){const r=ring.clone();r.scale.setScalar(T.wildRange);r.visible=false;S.add(r);wRings.push(r)}
+/* a bright ring round everything a machine you're placing would gather from. Drawn over the top, so trees don't hide it */
+const pickM=new THREE.InstancedMesh(new THREE.RingGeometry(.42,.56,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.95,depthTest:false,fog:false}),90);pickM.count=0;pickM.renderOrder=3;pickM.frustumCulled=false;S.add(pickM);
+function lightUp(l){pickM.count=Math.min(l.length,90);const m=new THREE.Matrix4();for(let i=0;i<pickM.count;i++)pickM.setMatrixAt(i,m.makeTranslation(l[i].x+.5,.12,l[i].z+.5));pickM.instanceMatrix.needsUpdate=true}
 const rRing=new THREE.Mesh(new THREE.RingGeometry(.985,1,64),bm(0xffffff,.5));rRing.rotation.x=-Math.PI/2;rRing.visible=false;S.add(rRing);
 ghost.visible=ghostR.visible=ring.visible=false;
 
