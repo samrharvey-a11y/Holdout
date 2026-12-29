@@ -169,6 +169,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `inReach()` is what a gathering machine works on. The machine and the rings you see while placing it (`pickM`) both use it, so they can't disagree.
 - A store on any of a machine's four sides takes what it makes (`intoStore`), but only what a belt leading away can't, so a store never robs a belt.
 - You don't gather by hand what a powered, switched-on machine is working (`minded`), harvested farm plots included. Holding on one in a fight still does.
+- Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
 - The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.

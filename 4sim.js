@@ -117,7 +117,7 @@ const coldWood=()=>6+3*ppl.length,BAD={storm:()=>'Lightning will hit buildings a
 function pickWx(d){if(gs.rule=='fog')return'fog';const s=gs.rule=='winter'?3:((d-1)/T.seasonDays|0)%4;if(d<3)return'clear';if(d>4&&Math.random()<.28)return s==3?'cold':s==1?'dry':s==2?Math.random()<.6?'storm':'cold':Math.random()<.6?'storm':'dry';return Math.random()<.5?'clear':Math.random()<.6?'rain':'fog'}
 function weather(){boltT=rnd(8,20);if(wx=='storm')return'A storm has rolled in. ';if(wx=='dry')return'A drought has set in. ';if(wx!='cold')return'';const n=coldWood();if(res.wood>=n){res.wood-=n;return`A cold snap. The fire burned ${n} extra wood to keep everyone warm. `}res.wood=0;chill=1;for(const p of ppl)p.hp=Math.max(10,p.hp-pMax(p)*.25);for(const p of pls)p.hp=Math.max(10,p.hp-25);return'A cold snap, and not enough wood to keep warm. Everyone is hurt and slow today. '}
 /* lightning never finishes a building off */
-function bolt(){const b=pickR(blds.filter(b=>ready(b)&&b.t!='farm'));if(!b)return;const d=Math.min(maxHp(b)*.25,b.hp-5);if(d>0)hurtB(b,d);puff(b.x+.5,b.z+.5,1.4);snd('thunder')}
+function bolt(){const b=pickR(blds.filter(b=>ready(b)&&b.t!='farm'));if(!b)return;const d=Math.min(maxHp(b)*.25,b.hp-5);if(d>0)hurtB(b,d);bolt1(b.x+.5,b.z+.5);pop('Lightning',b.x+.5,b.z+.5);snd('thunder')}
 
 /* ---- jobs your survivors ask for, one at a time ---- */
 const zname=q=>(ZONE[q.zk]||[''])[0].toLowerCase();
@@ -161,6 +161,8 @@ function end(w,h,x){over=true;if(!w)toFar({f:'fell'});const dl=gs.gm=='daily';$(
 const scars=[],scarG=new THREE.CircleGeometry(1,9);
 function scar(x,z,r){if(r<1||hard(idx(clamp(x|0,0,N-1),clamp(z|0,0,N-1))))return;const o=new THREE.Mesh(scarG,new THREE.MeshLambertMaterial({color:lin(0x4f3722),transparent:true,opacity:.6,depthWrite:false}));o.rotation.x=-Math.PI/2;o.rotation.z=rnd(0,6);o.scale.setScalar(r*.85);o.position.set(x,.022+scars.length*.0004,z);S.add(o);scars.push({o,l:120});if(scars.length>40)scarOff(0)}
 function scarOff(i){const s=scars.splice(i,1)[0];S.remove(s.o);s.o.material.dispose()}
+/* lightning: a jagged streak down onto x,z, and a scorch mark */
+function bolt1(x,z){relay('bolt1',x,z);scar(x,z,1);const g=new THREE.PlaneGeometry(.22,11,1,9),p=g.attributes.position;for(let i=0;i<p.count;i++){const row=i>>1;p.setX(i,p.getX(i)*(1.6-row*.12)+(row==9?0:rnd(-.1,.1)+(row%2?.45:-.35)*(1-row/14)));p.setY(i,p.getY(i)+5.5)}const o=new THREE.Mesh(g,bm(0xdff2ff,.95));o.material.side=THREE.DoubleSide;o.position.set(x,.3,z);S.add(o);boom.push({o,l:.45,r:1,own:1})}
 function puff(x,z,r){relay('puff',x,z,r);scar(x,z,r);const o=new THREE.Mesh(PRIM.d,bm(0xffb35c,.99));o.position.set(x,.4,z);S.add(o);boom.push({o,l:.3,r})}
 /* dz hurts zombies, db buildings and dp people, less at the edge */
 function blast(x,z,r,dz,db,dp){snd('boom');puff(x,z,r);if(dp)for(const p of[...bodies(),...ppl]){const d=hyp(p.x-x,p.z-z);if(d<r&&!(p.out>0)&&!p.down&&!p.up&&!p.mount&&!(tt<(p.safe||0)))hurtP(p,dp*(1-.5*d/r))}for(const q of zs)if(!q.dead&&hyp(q.x-x,q.z-z)<r)hurtZ(q,dz);if(db)for(const b of [...blds])if(hyp(b.x+.5-x,b.z+.5-z)<r)hurtB(b,db)}

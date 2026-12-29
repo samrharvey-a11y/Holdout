@@ -1,7 +1,10 @@
-import base64,glob,hashlib,os
+import base64,glob,hashlib,os,re
 d=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p:open(os.path.join(d,p),encoding='utf-8').read()
 g='\n'.join(rd(os.path.basename(f)) for f in sorted(glob.glob(os.path.join(d,'[0-9]*.js'))))
+# all the files share one scope, so a second function with the same name would silently replace the first
+fn=re.findall(r'^function (\w+)',g,re.M);two={n for n in fn if fn.count(n)>1}
+if two:raise SystemExit('Two functions are called '+', '.join(sorted(two))+'. Rename one.')
 t=(rd('three.min.js') if os.path.exists(os.path.join(d,'three.min.js')) else rd('../node_modules/three/build/three.min.js')).replace('</script','<\\/script')
 # every picture in icons/ becomes a CSS class: icons/wood.svg -> .ic-wood
 MIME={'.svg':'svg+xml','.png':'png','.webp':'webp','.jpg':'jpeg','.jpeg':'jpeg'}
