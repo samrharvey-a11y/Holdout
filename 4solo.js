@@ -173,7 +173,7 @@ function stepSolo(dt){const w=gs.w,was=time-dt;moveBelts(dt);runMach(dt);
  else if(night&&time>=T.night)dawnS()}
 function dawnS(){tally();tideOut();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+=`There wasn't enough to eat. You're slower and weaker${hungry>1?', and it\'s getting worse':''}. `}
  for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+30);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
- for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich)n.n=Math.max(n.n,Math.min(90,n.n+15));
+ for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich){const e=dugOut(n);n.n=Math.max(n.n,Math.min(90,n.n+15));if(e)tellN(n)}
  denBack();for(const q of zones)if(bodies().every(p=>dist(p,q)>30))guards(q);newEvent();if(day==w.hn)t+='A horde is coming tonight. ';else if(day==w.hn-1)t+='A horde is coming tomorrow night. Build walls and traps, and stock up on food. ';gs.ease=1;
  snd('dawn');say(t,9);tally();use=[{},use[0]];save()}
 

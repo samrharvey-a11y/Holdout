@@ -1380,7 +1380,7 @@ function dawn(){if(solo())return dawnS();tally();if(night&&gs.last&&day>=gs.last
  for(const p of pls)p.hp=Math.min(pmax(p),p.hp+40);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.12);
  wx=nwx;nwx=pickWx(day+1);chill=0;txt+=weather();if(BAD[nwx])txt+='Tomorrow: '+WX[nwx].toLowerCase()+'. '+BAD[nwx]()+' ';if(season()!=sWas)txt+=SEASON[season()]+' has come. '+(winter()&&!has('green')?'Crops barely grow, everyone eats more, and wolves are hungry. ':'');
  /* the last twelve come up just outside the camp, where gatherers can reach them */for(let i=0;i<46;i++){const a=rnd(0,6.283),d=rnd(CAMP[camp].r+2,CAMP[camp].r+7),x=(i>33?HX+Math.cos(a)*d:rnd(1,N-1))|0,z=(i>33?HZ+Math.sin(a)*d:rnd(1,N-1))|0;if(hyp(x-HX,z-HZ)>CAMP[camp].r+1&&!G[idx(x,z)]&&!nat[idx(x,z)]&&!wat[idx(x,z)]&&!zones.some(q=>hyp(q.x-x,q.z-z)<q.r+1.2)&&!blds.some(b=>Math.abs(b.x-x)<3&&Math.abs(b.z-z)<3))addNat(x,z,Math.random()<.7?'wood':'stone')}
- denBack();for(const q of zones)guards(q);for(const n of nat)if(n&&n.rich)n.n=Math.min(90,n.n+(n.k=='fuel'||n.k=='ore'?25:15));newEvent();if(quest&&day>quest.end)questFail();if(!quest&&day>2&&ppl.length&&Math.random()<.65){newQuest();txt+=questText(quest)+' '}txt+=stories()+rDawn();if(gs.gm=='story'&&chap().n=='The signal'&&cnt('mast'))gs.n++;gs.choice=null;if(day>2&&day%2)deal3();if(gs.h)gs.h.p=hBudget(),gs.h.q=[];if(gs.gm=='trek'&&day==gs.due)txt+='The huge horde arrives tonight. Pack up and go! ';if(gs.last&&day==gs.last)txt+='Tonight is the last night. Rescue comes at dawn. ';for(const p of ppl)look(p);snd('dawn');say(txt,10);tally();use=[{},use[0]];if(!left)save()}
+ denBack();for(const q of zones)guards(q);for(const n of nat)if(n&&n.rich&&n.n<90){const e=dugOut(n);n.n=Math.min(90,n.n+(n.k=='fuel'||n.k=='ore'?25:15));if(e)tellN(n)}newEvent();if(quest&&day>quest.end)questFail();if(!quest&&day>2&&ppl.length&&Math.random()<.65){newQuest();txt+=questText(quest)+' '}txt+=stories()+rDawn();if(gs.gm=='story'&&chap().n=='The signal'&&cnt('mast'))gs.n++;gs.choice=null;if(day>2&&day%2)deal3();if(gs.h)gs.h.p=hBudget(),gs.h.q=[];if(gs.gm=='trek'&&day==gs.due)txt+='The huge horde arrives tonight. Pack up and go! ';if(gs.last&&day==gs.last)txt+='Tonight is the last night. Rescue comes at dawn. ';for(const p of ppl)look(p);snd('dawn');say(txt,10);tally();use=[{},use[0]];if(!left)save()}
 /* bad weather is known a day ahead, and this is how to get ready for it */
 const coldWood=()=>6+3*ppl.length,BAD={storm:()=>'Lightning will hit buildings and crops will barely grow, so keep food and materials.',cold:()=>`Keep ${coldWood()} wood for the fire, or everyone freezes. Crops slow down and everyone eats more.`,dry:()=>has('irrigate')?'Your irrigation will keep the crops going.':'Crops will grow at a third of the speed, so stock up on food or research Irrigation.'};
 function pickWx(d){if(gs.rule=='fog')return'fog';const s=gs.rule=='winter'?3:((d-1)/T.seasonDays|0)%4;if(d<3)return'clear';if(d>4&&Math.random()<.28)return s==3?'cold':s==1?'dry':s==2?Math.random()<.6?'storm':'cold':Math.random()<.6?'storm':'dry';return Math.random()<.5?'clear':Math.random()<.6?'rain':'fog'}
@@ -1493,7 +1493,9 @@ function nearN(p,r){let b=null,bd=r;const cx=p.x|0,cz=p.z|0;for(let x=cx-2;x<=cx
 function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.hp=pMax(p)*.3;back1(p);p.patient=1;p.g.rotation.x=0;snd('rise');say(p.name+' is back up'+(cnt('clinic')?' and heading for the infirmary.':'.'),4)}
 /* how it looks and sounds: the pose, the tool in their hand, the noise */
 const digAct=k=>k=='wood'?['chop','axe','chop']:k=='fuel'||k=='oil'?['siphon','jerry','tend']:['mine','pick','mine'];
-function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n-seamMin(n),cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(digAct(n.k)[2]);pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n);else if(n.n<=seamMin(n))pop('Dug out for today',n.x+.5,n.z+.5)}
+/* dug out until dawn. Friends aren't sent how much is left, only when this changes */
+const dugOut=n=>seamMin(n)>0&&n.n<=1,tellN=n=>{for(const l of net.links)l.nat.push([n.x,n.z,n.k,n.n,n.rich])};
+function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n-seamMin(n),cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(digAct(n.k)[2]);pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n);else if(dugOut(n)){tellN(n);pop('Dug out for today',n.x+.5,n.z+.5)}}
 /* dig ore from a mine. Everyone in it shares the work */
 function shaft(b,bag,dt){b.m2=(b.m2||0)+dt/WELL[b.t][2];if(b.m2<1)return;b.m2--;const g=WELL[b.t][1],n=g=='ore'&&has('deep')?2:1;bag[g]+=n;snd(g=='wood'?'chop':'mine');pop('+'+n+' '+g,b.x+.5,b.z+.5,1);return true}
 /* what a hut is working on. A spare hut helps with the first */
@@ -1916,7 +1918,7 @@ function stepSolo(dt){const w=gs.w,was=time-dt;moveBelts(dt);runMach(dt);
  else if(night&&time>=T.night)dawnS()}
 function dawnS(){tally();tideOut();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+=`There wasn't enough to eat. You're slower and weaker${hungry>1?', and it\'s getting worse':''}. `}
  for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+30);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
- for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich)n.n=Math.max(n.n,Math.min(90,n.n+15));
+ for(let i=0;i<500;i++)grow(rnd(1,N-1)|0,rnd(1,N-1)|0,.35);for(const n of nat)if(n&&n.rich){const e=dugOut(n);n.n=Math.max(n.n,Math.min(90,n.n+15));if(e)tellN(n)}
  denBack();for(const q of zones)if(bodies().every(p=>dist(p,q)>30))guards(q);newEvent();if(day==w.hn)t+='A horde is coming tonight. ';else if(day==w.hn-1)t+='A horde is coming tomorrow night. Build walls and traps, and stock up on food. ';gs.ease=1;
  snd('dawn');say(t,9);tally();use=[{},use[0]];save()}
 
@@ -3005,6 +3007,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  for(const z of zs)if(z.hp<z.max*.99&&z.g.visible)bar(z.x,ZK[z.k].s*1.35+.15,z.z,z.hp/z.max,'#e2604a',ZK[z.k].b?70:z.k=='brute'?36:22);
  for(const z of zs)if(z.nm&&z.g.visible&&!panel){const[a,b,d]=scr(z.x,1.75,z.z);if(d<1)tag(z.nm,a,b-6,'#e8f0dc','#3d4f33dd')}
  if(solo()&&!panel)for(const q of zones)if((q.k=='ship'||q.k=='hosp')&&q.seen&&shipReady(q)&&hyp(q.x-P.x,q.z-P.z)<16){const[a,b,d]=scr(q.x,q.k=='hosp'?3.9:3.2,q.z);if(d<1)tag('Search',a,b,'#26180c','#f0c06a')}
+ if(solo()&&!panel&&!ringOn){const n=nearest(nat,P,2.6,n=>dugOut(n)&&!minded(n));if(n){const[a,b,d]=scr(n.x+.5,1.1,n.z+.5);if(d<1)tag('Back at dawn',a,b)}}
  for(const q of zones)if(q.seen&&!q.dead&&(q.k=='nest'&&q.hp<nestHp()||q.k=='den'&&q.hp<160))bar(q.x,3,q.z,q.hp/(q.k=='nest'?nestHp():160),'#c97fd0',60);
  for(const p of ppl){const c=p.g.position,f=p.hp/pMax(p);if(p.down>0){const[a,b,d]=scr(c.x,1.2,c.z);if(d<1)tag('Help! '+Math.ceil(p.down),a,b,'#fff','#b3392acc');saveBar(p,c);continue}if(f<.985)bar(c.x,c.y+1.5,c.z,f,hpCol(f),24);if(soldier(p)&&!panel){const[a,b,d]=scr(c.x,c.y+1.72,c.z);if(d<1){ox.fillStyle=SQUAD[p.sq||0][1];ox.strokeStyle='#14180f';ox.lineWidth=1.5;ox.beginPath();ox.arc(a,b,4.5,0,7);ox.fill();ox.stroke()}}
   if(p.dj=='rest'&&p.nj=='rest'&&!panel){const[a,b,d]=scr(c.x,c.y+1.75,c.z);if(d<1)tag('Tap me',a,b-6,'#26180c','#f08a3c')}else if(p.act=='sleep'){const[a,b]=scr(c.x+.3,1.1,c.z),k=(tt*.7+p.ph)%1;ox.globalAlpha=1-k;ox.fillStyle='#e8eef8';ox.font='700 12px sans-serif';ox.fillText('z',a+k*7,b-k*16);ox.globalAlpha=1}}
@@ -3028,7 +3031,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  HQ.f.scale.set(.42,(.6+.6*HQ.hp/HQ.max)*(1+Math.sin(tt*9)*.08),.42);
  for(let i=scars.length;i--;){const s=scars[i];s.l-=p2;s.o.material.opacity=Math.min(.6,s.l/40);if(s.l<=0)scarOff(i)}hitFlash(dt);
  for(const p of pls){pose(p,p2,1);p.g.visible=!p.horde}if(dog)poseDog(p2);for(const p of ppl)pose(p,p2);for(const z of zs)poseZ(z,p2);
- natNear();for(const n of nat)if(n&&n.sh>0){n.sh-=dt;if(n.g)n.g.rotation.z=n.sh>0?rnd(-.06,.06):0}
+ natNear();/* a dug out seam is only a stump until dawn */for(const n of nat)if(n&&n.g&&n.rich){const s=n.s*(dugOut(n)?.45:1);if(n.g.scale.x!=s)n.g.scale.setScalar(s)}for(const n of nat)if(n&&n.sh>0){n.sh-=dt;if(n.g)n.g.rotation.z=n.sh>0?rnd(-.06,.06):0}
  for(const q of zones)if(q.hit>0){q.hit-=dt;q.m.position.x=q.hit>0?rnd(-.06,.06):0}else if(q.k=='nest'&&!q.dead)q.m.scale.setScalar(1+Math.sin(tt*2)*.025);
  for(const b of blds){if(b.con>0){const k=1-b.con/B[b.t].t;b.m.scale.y=.25+.75*k;if(b.head)b.head.visible=k>.8}else if(b.m.scale.y!=1){b.m.scale.y=1;if(b.head)b.head.visible=true}
   const wd=b.con>0||b.t=='farm'||b.t=='trap'||b.t=='belt'?0:b.hp<maxHp(b)*.33?2:b.hp<maxHp(b)*.66?1:0;if(b.wd!=wd)wear(b,wd);
@@ -3057,7 +3060,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='f1a4e03a';
+const BUILD='306b602a';
 /* everything a player can change. A guest's go to the host, which checks them */
 /* only one at a time */
 function newMayor(p){gs.mh=0;for(const q of ppl)if(q!==p&&q.dj=='mayor'){q.dj='rest';look(q)}}
@@ -3126,7 +3129,7 @@ const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();
  if(m.full){{const g=m.g&&m.g.gs||{};blank(g.gm,g.size)};if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);setTimeout(richMap);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
- for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else addNat(x,z,k,n,rich);
+ for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else if(nat[idx(x,z)]&&nat[idx(x,z)].k==k)nat[idx(x,z)].n=n;else addNat(x,z,k,n,rich);
  for(const i of m.seen||[]){seen[i]=1;seenDirty=1;if(nat[i]&&nat[i].g)nat[i].g.visible=true}
  const g=m.g||{},had=over;if(g.tech){tech=new Set(g.tech);for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b)}
  ({day=day,time=time,night=night,camp=camp,over=over,won=won,kills=kills,hungry=hungry,wx=wx,sides=sides,res=res,bell=bell,weary=weary,glut=glut,lev=lev,land=land,nwx=nwx,chill=chill,rs=rs,hc=hc,use=use,gs=gs}=g);if(gs.w&&gs.w.fx&&(gs.w.fx!=HX||gs.w.fz!=HZ)){fireAt(gs.w.fx,gs.w.fz);richMap()}if(m.full)paintLand();if('tech'in g)beltV++;if('dg'in g){const d=g.dg;if(!d){if(dog)S.remove(dog.g);dog=null}else{if(!dog)getDog(d[0],d[1],d[2]);Object.assign(dog,{nx:d[1],nz:d[2],ry:d[3],mv:d[4],zz:d[5]})}}if('quest'in g)quest=g.quest;if('hp'in g)HQ.hp=g.hp;if(g.camp||m.full){HQ.max=CAMP[camp].hp;campMesh()}

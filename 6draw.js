@@ -67,6 +67,7 @@ function overlay(dt){ox.setTransform(OP,0,0,OP,0,0);ox.clearRect(0,0,innerWidth,
  for(const z of zs)if(z.hp<z.max*.99&&z.g.visible)bar(z.x,ZK[z.k].s*1.35+.15,z.z,z.hp/z.max,'#e2604a',ZK[z.k].b?70:z.k=='brute'?36:22);
  for(const z of zs)if(z.nm&&z.g.visible&&!panel){const[a,b,d]=scr(z.x,1.75,z.z);if(d<1)tag(z.nm,a,b-6,'#e8f0dc','#3d4f33dd')}
  if(solo()&&!panel)for(const q of zones)if((q.k=='ship'||q.k=='hosp')&&q.seen&&shipReady(q)&&hyp(q.x-P.x,q.z-P.z)<16){const[a,b,d]=scr(q.x,q.k=='hosp'?3.9:3.2,q.z);if(d<1)tag('Search',a,b,'#26180c','#f0c06a')}
+ if(solo()&&!panel&&!ringOn){const n=nearest(nat,P,2.6,n=>dugOut(n)&&!minded(n));if(n){const[a,b,d]=scr(n.x+.5,1.1,n.z+.5);if(d<1)tag('Back at dawn',a,b)}}
  for(const q of zones)if(q.seen&&!q.dead&&(q.k=='nest'&&q.hp<nestHp()||q.k=='den'&&q.hp<160))bar(q.x,3,q.z,q.hp/(q.k=='nest'?nestHp():160),'#c97fd0',60);
  for(const p of ppl){const c=p.g.position,f=p.hp/pMax(p);if(p.down>0){const[a,b,d]=scr(c.x,1.2,c.z);if(d<1)tag('Help! '+Math.ceil(p.down),a,b,'#fff','#b3392acc');saveBar(p,c);continue}if(f<.985)bar(c.x,c.y+1.5,c.z,f,hpCol(f),24);if(soldier(p)&&!panel){const[a,b,d]=scr(c.x,c.y+1.72,c.z);if(d<1){ox.fillStyle=SQUAD[p.sq||0][1];ox.strokeStyle='#14180f';ox.lineWidth=1.5;ox.beginPath();ox.arc(a,b,4.5,0,7);ox.fill();ox.stroke()}}
   if(p.dj=='rest'&&p.nj=='rest'&&!panel){const[a,b,d]=scr(c.x,c.y+1.75,c.z);if(d<1)tag('Tap me',a,b-6,'#26180c','#f08a3c')}else if(p.act=='sleep'){const[a,b]=scr(c.x+.3,1.1,c.z),k=(tt*.7+p.ph)%1;ox.globalAlpha=1-k;ox.fillStyle='#e8eef8';ox.font='700 12px sans-serif';ox.fillText('z',a+k*7,b-k*16);ox.globalAlpha=1}}
@@ -90,7 +91,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  HQ.f.scale.set(.42,(.6+.6*HQ.hp/HQ.max)*(1+Math.sin(tt*9)*.08),.42);
  for(let i=scars.length;i--;){const s=scars[i];s.l-=p2;s.o.material.opacity=Math.min(.6,s.l/40);if(s.l<=0)scarOff(i)}hitFlash(dt);
  for(const p of pls){pose(p,p2,1);p.g.visible=!p.horde}if(dog)poseDog(p2);for(const p of ppl)pose(p,p2);for(const z of zs)poseZ(z,p2);
- natNear();for(const n of nat)if(n&&n.sh>0){n.sh-=dt;if(n.g)n.g.rotation.z=n.sh>0?rnd(-.06,.06):0}
+ natNear();/* a dug out seam is only a stump until dawn */for(const n of nat)if(n&&n.g&&n.rich){const s=n.s*(dugOut(n)?.45:1);if(n.g.scale.x!=s)n.g.scale.setScalar(s)}for(const n of nat)if(n&&n.sh>0){n.sh-=dt;if(n.g)n.g.rotation.z=n.sh>0?rnd(-.06,.06):0}
  for(const q of zones)if(q.hit>0){q.hit-=dt;q.m.position.x=q.hit>0?rnd(-.06,.06):0}else if(q.k=='nest'&&!q.dead)q.m.scale.setScalar(1+Math.sin(tt*2)*.025);
  for(const b of blds){if(b.con>0){const k=1-b.con/B[b.t].t;b.m.scale.y=.25+.75*k;if(b.head)b.head.visible=k>.8}else if(b.m.scale.y!=1){b.m.scale.y=1;if(b.head)b.head.visible=true}
   const wd=b.con>0||b.t=='farm'||b.t=='trap'||b.t=='belt'?0:b.hp<maxHp(b)*.33?2:b.hp<maxHp(b)*.66?1:0;if(b.wd!=wd)wear(b,wd);

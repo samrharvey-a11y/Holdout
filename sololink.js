@@ -23,6 +23,8 @@ const at0=await c.evaluate(()=>{const x=P.x;inp.x=-1;dodge();inp.x=0;return x});
 // a friend sees the heap a fallen building leaves, sees it grow, and can pick it up for everyone
 await a.evaluate(()=>{for(const p of[...piles])S.remove(p.g);piles.length=0;hurtB(addB('store',C-12,C+12),1e5)});await until(c,()=>piles.length==1&&piles[0].s.wood==10);await a.evaluate(()=>hurtB(addB('store',C-11,C+12),1e5));await until(c,()=>piles.length==1&&piles[0].s.wood==20);
 {const[w,at]=await a.evaluate(()=>{const q=piles[0];pls[1].x=q.x;pls[1].z=q.z;return[res.wood,[q.x,q.z]]}),back=await c.evaluate(q=>{const b=[P.x,P.z];P.x=P.vx=q[0];P.z=P.vz=q[1];return b},at);await until(c,()=>!piles.length);assert.equal(await a.evaluate(()=>res.wood),w+20);await c.evaluate(b=>{[P.x,P.z]=b;P.vx=P.x;P.vz=P.z},back);await a.evaluate(b=>{[pls[1].x,pls[1].z]=b},back)}
+// a friend sees a seam run dry and come back, without a second copy of it
+{const i=await a.evaluate(()=>{const n=[...nat].find(n=>n&&n.k=='ore');n.n=2;dig(n,emptyBag(),30);return idx(n.x,n.z)});await until(c,i=>nat[i]&&dugOut(nat[i]),i);await a.evaluate(i=>{nat[i].n=16;tellN(nat[i])},i);await until(c,i=>nat[i].n==16,i)}
 // rubbish is turned away
 assert.equal(await a.evaluate(()=>{const n=blds.length;CMD.build('shelter',C+5,C+8);CMD.belt('x',1,2,3,4);CMD.belt(1e9,1,2,3,4);CMD.craft('constructor','stick','');CMD.learn('thrower');return blds.length-n}),0);
 // how much is sent each second with a busy factory

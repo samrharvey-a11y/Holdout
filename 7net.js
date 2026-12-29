@@ -70,7 +70,7 @@ const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();
  if(m.full){{const g=m.g&&m.g.gs||{};blank(g.gm,g.size)};if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);setTimeout(richMap);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
- for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else addNat(x,z,k,n,rich);
+ for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else if(nat[idx(x,z)]&&nat[idx(x,z)].k==k)nat[idx(x,z)].n=n;else addNat(x,z,k,n,rich);
  for(const i of m.seen||[]){seen[i]=1;seenDirty=1;if(nat[i]&&nat[i].g)nat[i].g.visible=true}
  const g=m.g||{},had=over;if(g.tech){tech=new Set(g.tech);for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b)}
  ({day=day,time=time,night=night,camp=camp,over=over,won=won,kills=kills,hungry=hungry,wx=wx,sides=sides,res=res,bell=bell,weary=weary,glut=glut,lev=lev,land=land,nwx=nwx,chill=chill,rs=rs,hc=hc,use=use,gs=gs}=g);if(gs.w&&gs.w.fx&&(gs.w.fx!=HX||gs.w.fz!=HZ)){fireAt(gs.w.fx,gs.w.fz);richMap()}if(m.full)paintLand();if('tech'in g)beltV++;if('dg'in g){const d=g.dg;if(!d){if(dog)S.remove(dog.g);dog=null}else{if(!dog)getDog(d[0],d[1],d[2]);Object.assign(dog,{nx:d[1],nz:d[2],ry:d[3],mv:d[4],zz:d[5]})}}if('quest'in g)quest=g.quest;if('hp'in g)HQ.hp=g.hp;if(g.camp||m.full){HQ.max=CAMP[camp].hp;campMesh()}
