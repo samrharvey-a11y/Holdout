@@ -11,10 +11,11 @@ const ruleOn=d=>Object.keys(RULE)[Math.floor(Date.parse(d)/864e5)%8],landOn=d=>O
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function fixed(k,f){if(gs.gm!='daily')return f();let a=hash(gs.date+k);rand=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rand=Math.random}}
-const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[],w:null,two:0,/* the day the player last changed jobs, and whether the mayor may not build */mh:0,nb:0});
+const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,size:80,pre:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[],w:null,two:0,/* the day the player last changed jobs, and whether the mayor may not build */mh:0,nb:0});
 /* called on an empty world, before the map is made */
 function setGame(){gs=newGs(opts.gm,opts.len);
  if(gs.gm=='daily'){gs.date=today();gs.len=0;gs.last=10;gs.rule=ruleOn(gs.date);lev=1;hc=false;land=landOn(gs.date);if(gs.rule=='fog')wx=nwx='fog'}
+ if(gs.gm!='solo')gs.size=N;
  if(gs.gm=='solo'){gs.w=newW();gs.last=0;hc=false;land='forest';for(const k of RKS)res[k]=0;res.food=SW.larder}
  if(gs.gm=='learn'){gs.len=2;gs.last=0;gs.tu=0;lev=0;hc=false;land='forest'}
  if(gs.gm=='horde'){gs.last=gs.last||40;gs.h={p:0,q:[]}}
@@ -77,12 +78,12 @@ function choose(i){const c=gs.choice&&gs.choice[i];if(!c)return;const K=CARD[c.k
 /* ---- the dog: finds things, barks at raids, and does as it likes ---- */
 let dog=null;const DOGS=['Biscuit','Pickle','Muffin','Waffle','Noodle','Turnip'];
 function getDog(name,x,z){dog={name,x,z,fnd:0,t:0,...dogMesh(x,z)}}
-function stepDog(dt){if(!dog)return;const d=dog;d.mv=0;d.zz=0;const near=night&&nearest(zs,{x:C,z:C},CAMP[camp].r+5,z=>!z.dead&&(z.goal=='fire'||z.goal=='farm'));
+function stepDog(dt){if(!dog)return;const d=dog;d.mv=0;d.zz=0;const near=night&&nearest(zs,{x:HX,z:HZ},CAMP[camp].r+5,z=>!z.dead&&(z.goal=='fire'||z.goal=='farm'));
  if((d.bark=(d.bark||0)-dt)<=0&&near){d.bark=rnd(3,6);d.ry=Math.atan2(near.x-d.x,near.z-d.z);pop('Woof!',d.x,d.z)}
- /* out in the open world, it never leaves you */if(solo()){if(dist(d,P)>26){d.x=P.x;d.z=P.z}}else if(night||foes(d.x,d.z,6)){if(goTo(d,C+1.7,C+1.9,.4,dt,4.6)&&!near)d.zz=1;return}
+ /* out in the open world, it never leaves you */if(solo()){if(dist(d,P)>26){d.x=P.x;d.z=P.z}}else if(night||foes(d.x,d.z,6)){if(goTo(d,HX+1.7,HZ+1.9,.4,dt,4.6)&&!near)d.zz=1;return}
  if((d.t-=dt)<=0||!d.w||d.w.out>0||d.w.down||!ppl.includes(d.w)&&!pls.includes(d.w)){d.t=rnd(8,18);d.w=pickR([...bodies(),...ppl])}
  if(d.w)goTo(d,d.w.x+Math.sin(d.t|0),d.w.z+Math.cos(d.t|0),1,dt,4.2);
- if((d.fnd+=dt)>45){d.fnd=0;const[k,n]=pickR([['scrap',4],['food',3],['wood',5]]);gain(k,n,d.x,d.z)}}
+ if((d.fnd+=dt)>45){d.fnd=0;const[k,n]=pickR([['scrap',4],/* on your own, this alone would feed you */solo()?['stone',4]:['food',3],['wood',5]]);gain(k,n,d.x,d.z)}}
 function petDog(){if(!dog)return;pop('♥',dog.x,dog.z);if(gs.pet!=day){gs.pet=day;for(const p of ppl)cheer(p,2);say(dog.name+' is a very good dog. Everyone smiles.',4)}}
 /* what you know about tonight: 2 = everything, 1 = which way, 0 = nothing. The first two nights are free */
 const know=()=>spy()||gs.r&&gs.r.warn==day?2:0;
@@ -136,9 +137,9 @@ function travel(o,g,go,kb){for(const p of ppl)if(!go.includes(p))remember(p,'Lef
 function rescued(){if(gs.gm=='story'){tally();return chapterWon()}const n=ppl.length;won=true;gs.last=0;end(true,'You\'ve been rescued',`They came at first light on day ${day+1}. ${n?`${ppl.map(full).join(', ')} climbed aboard with you.`:'You climbed aboard alone.'} ${!gs.r?'':gs.r.gone=='taken'?`Nobody mentioned ${gs.r.n}. `:gs.r.gone?`There was no smoke over ${gs.r.n}. `:gs.r.trust>54||gs.r.live||gs.r.pact?`They made a second trip, for ${gs.r.n}. `:`You flew over ${gs.r.n}. They were looking up, and nobody said anything. `}${kills} kills. ${gs.dead.length?'You remember '+gs.dead.map(d=>d.n).slice(-10).join(', ')+'.':'Nobody was left behind.'}`)}
 /* what a finished game is worth, piece by piece: picture, name, how many, points for each */
 const worth=w=>[['night','Nights',w?day:day-1,100],['weapon','Kills',kills,2],...(solo()?[['serum','Cured',gs.w.cured||0,10]]:[['people','Survivors',ppl.length,50],['grave','Lost',gs.dead.length,-20]]),['tech','Learned',tech.size,10],...(gs.gm=='story'?[['quest','Chapters',gs.m+(gs.fin?1:0),500]]:gs.gm=='trek'?[['horse','Stops',gs.stop||0,150]]:[]),...(w||won?[['tick','Won',1,1000]]:[])].filter(p=>p[2]);
-const score=w=>Math.max(0,Math.round(worth(w).reduce((s,p)=>s+p[2]*p[3],0)*[.75,1,1.5][lev]));
+const score=w=>Math.max(0,Math.round(worth(w).reduce((s,p)=>s+p[2]*p[3],0)*[.75,1,1.5,2][lev]));
 /* the score on the last screen. Playing with god mode on, or on a friend's screen, never sets a best */
 function scoreBox(w){const s=score(w),g=gs.gm,old=opts.hi[g]||0,mine=!god&&net.role!='guest'&&Object.hasOwn(MODE,g);if(mine&&s>old){opts.hi[g]=s;keep()}
- return`<div class="total"><b>${s}</b><small>${mine&&s>old?old?'Your best yet':'Your first score':old?'Best: '+Math.max(old,mine?s:0):'points'}</small></div><div class="pts">${worth(w).map(([i,n,c,v])=>`<span>${ic(i)}<b>${c}</b><small>${n}</small><i class="${v<0?'no':''}">${v*c>0?'+':''}${v*c}</i></span>`).join('')}${lev!=1?`<span>${ic('upgrade')}<b>x${[.75,1,1.5][lev]}</b><small>${DIFF[lev].n}</small></span>`:''}</div>`}
+ return`<div class="total"><b>${s}</b><small>${mine&&s>old?old?'Your best yet':'Your first score':old?'Best: '+Math.max(old,mine?s:0):'points'}</small></div><div class="pts">${worth(w).map(([i,n,c,v])=>`<span>${ic(i)}<b>${c}</b><small>${n}</small><i class="${v<0?'no':''}">${v*c>0?'+':''}${v*c}</i></span>`).join('')}${lev!=1?`<span>${ic('upgrade')}<b>x${[.75,1,1.5,2][lev]}</b><small>${DIFF[lev].n}</small></span>`:''}</div>`}
 function dailyText(w){const s=score(w),b=opts.best&&opts.best.date==gs.date?opts.best.s:0;if(s>b){opts.best={date:gs.date,s};keep()}return` Score: ${s}. ${s>b?'Your best today.':'Your best today is '+b+'.'}`}
 const shareText=w=>`Holdout daily ${gs.date}, ${RULE[gs.rule][0]}: ${w?'rescued':'fell on night '+day}, ${kills} kills, ${score(w)} points`;

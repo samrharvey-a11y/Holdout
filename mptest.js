@@ -7,9 +7,9 @@ const joinAs=async(p,code)=>{if(!await p.isVisible('#jcode'))await p.click('#bSh
 // the guest has a camp of their own, which must survive
 await J(()=>{reset();day=7;save();localStorage.setItem('own',localStorage.getItem(KEY))});
 await joinAs(g,'abc');assert.match(await g.textContent('#jmsg'),/6 letters/);await joinAs(g,'ZZZZZZ');await until(g,()=>/No camp has that code/.test($('jmsg').textContent));
-await H(()=>{opts.land='river'});await h.click('#bNew');await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
+await H(()=>{opts.land='river';opts.size=104});await h.click('#bNew');await h.click('#fresh');await H(()=>{for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<9)rmNat(n);Object.assign(res,{wood:900,stone:900,scrap:900,food:900,iron:99});for(const z of zs)z.dead=2;sweep();const r=recruit('Ash','tough');r.x=C-3});
 await h.click('#bMenu');await h.click('[data-a="net:open"]');await h.fill('#hname','Sam<b>');await h.click('[data-a="net:host"]');await until(h,()=>net.code);const code=await H(()=>net.code);
-await joinAs(g,code.toLowerCase());await until(g,()=>net.role=='guest'&&pls.length==2);await until(h,()=>net.on);
+await joinAs(g,code.toLowerCase());await until(g,()=>net.role=='guest'&&pls.length==2);await until(h,()=>net.on);assert.deepEqual([await J(()=>N),await J(()=>HX)],[104,52]);
 // what the connection server is told: the version, and never a name or a player's own code
 assert.deepEqual(await H(()=>[Object.keys(net.links[0].conn.metadata),net.links[0].conn.peer.includes(net.links[0].key)]),[['build'],false]);
 // both see the same world
@@ -34,7 +34,7 @@ await J(()=>sheet({k:'people'}));await g.selectOption('select[data-s=n]','gunner
 await J(()=>sheet({k:'people'}));await g.locator('[data-staff=patrol]').fill('1');await until(h,()=>ppl[0].dj=='patrol');await J(()=>{open_(null);cmd('squad',0,'follow')});await until(h,()=>squads[0].pl===net.links[0].q);await until(g,()=>squads[0].pl===P&&orderText(squads[0])=='Following you');
 await H(()=>{addB('bell',C-5,C+4)});await until(g,()=>cnt('bell')==1);await g.waitForTimeout(300);await g.click('#bBell');assert.equal(await H(()=>bell),0,'one tap only asks');await g.click('#bBell');await until(h,()=>bell==1);await until(g,()=>bell==1);await H(()=>{CMD.bell();rung=0;rmB(blds.find(b=>b.t=='bell'));CMD.squad(0,'patrol')});
 // water, roles, requests, mood and reviving reach the guest
-const w0=await H(()=>wat.join(''));assert(w0.includes('1'));assert.equal(await J(()=>wat.join('')),w0);await J(()=>sheet({k:'you'}));await g.click('[data-a=rolemedic]');await until(h,()=>net.links[0].q.role=='medic');await until(g,()=>P.role=='medic');await J(()=>{open_(null);cmd('role','nope');cmd('role','__proto__')});
+const w0=await H(()=>wat.join(''));assert(w0.includes('1'));assert.equal(await J(()=>wat.join('')),w0);await J(()=>sheet({k:'you'}));await g.click('[data-a=rolemedic]');await g.click('[data-a=rolemedic]');await until(h,()=>net.links[0].q.role=='medic');await until(g,()=>P.role=='medic');await J(()=>{open_(null);cmd('role','nope');cmd('role','__proto__')});
 await H(()=>{newQuest('kill');ppl[0].mo=33});await until(g,()=>quest&&quest.k=='kill'&&ppl[0].mo==33);await J(()=>cmd('noquest'));await until(h,()=>!quest);await until(g,()=>!quest);
 await H(()=>{for(const z of zs)z.dead=2;sweep();clearEvent();hurtP(net.links[0].q,1e4);const q=net.links[0].q;P.x=q.x+1;P.z=q.z});await until(g,()=>P.out>0);const fell=await H(()=>net.links[0].q.x);await until(g,()=>!(P.out>0));assert(Math.abs(await J(()=>P.x)-fell)<.5,'back up where they fell');assert.equal(await H(()=>net.links[0].q.role),'medic');
 await H(()=>learn('stone'));await same('building');
@@ -62,7 +62,7 @@ await until(x,()=>/You're down/.test($('msg').textContent));await until(y,()=>ge
 await H(()=>{god=true;time=T.day});await until(y,()=>night);await H(()=>{for(let i=0;i<80;i++)spawn('walk',9)});await until(y,()=>zs.length>40);
 const load=await H(async()=>{let n=0;for(const l of net.links){const s=l.conn.send;l.conn.send=function(x){n+=x.length;return s.call(this,x)}}await new Promise(r=>setTimeout(r,2000));for(const l of net.links)delete l.conn.send;const t=performance.now();for(let i=0;i<30;i++)pack();return[n/2048,(performance.now()-t)/30]});console.log('four players, '+await H(()=>zs.length)+' enemies: '+load[0].toFixed(0)+' KB a second in all, '+load[1].toFixed(1)+' ms to pack each update');
 // one leaving doesn't disturb the others, and they come back to their own things
-await y.reload();await until(h,()=>pls.length==3);await until(g,()=>pls.length==3);assert.equal(await x.evaluate(()=>net.on),true);await until(y,()=>panel=='pStart');await joinAs(y,code);await until(y,()=>net.on&&gear.boots==2);await H(()=>{god=false;godDo('dawn')});
+await y.reload();await until(h,()=>pls.length==3);await until(g,()=>pls.length==3);assert.equal(await x.evaluate(()=>net.on),true);await until(y,()=>panel=='pStart');await joinAs(y,code);await until(y,()=>net.on&&gear.boots==2);await H(()=>{god=false;for(const z of zs)z.dead=2;sweep();toSpawn.length=0;godDo('dawn')});
 for(const p of[x,y])await p.close();await until(h,()=>pls.length==2);
 // the guest drops out and comes back with their things; their own camp is untouched
 await H(()=>{net.links[0].q.bag.stone=9});await g.reload();await until(h,()=>!net.on&&pls.length==1);assert.equal(await J(()=>localStorage.getItem(KEY)==localStorage.getItem('own')),true);assert.equal(await H(()=>{save();return Object.values(getSave().mates)[0].gear.weapon}),1);

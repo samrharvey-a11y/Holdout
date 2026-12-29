@@ -7,7 +7,7 @@ const url='file://'+__dirname+'/Holdout rough draft.html',tools=()=>ev(()=>{opts
  window.setup=gm=>{Object.assign(opts,{gm,len:2,land:'forest',diff:1,hc:false});reset();open_(null);calm();clearEvent();Object.assign(res,{wood:500,stone:500,scrap:300,food:400,iron:60,fuel:40});time=5};
  window.chapter=m=>{setup('story');for(let i=0;i<3;i++)hire('gatherer','gunner');beginChapter(m,{...newCp(),who:ppl.map(ofP),tech:['spikes'],me:ofPl(P),mates:{}});calm();open_(null)};
  window.luck=(v,f)=>{const o=Math.random;Math.random=()=>v;try{return f()}finally{Math.random=o}}});
-await p.goto(url);await p.waitForTimeout(300);await p.click('#bNew');await p.click('[data-gm=story]');assert.equal(await p.locator('#newbox select').count(),1,'only difficulty');await p.click('[data-gm=rival]');assert.equal(await p.locator('#newbox select').count(),3);await tools();
+await p.goto(url);await p.waitForTimeout(300);await p.click('#bNew');await p.click('[data-gm=story]');assert.equal(await p.locator('#newbox select').count(),1,'only difficulty');await p.click('[data-gm=rival]');assert.equal(await p.locator('#newbox select').count(),4);await tools();
 // ---- campaign ----
 await is('chapter one',()=>{setup('story');view={k:'brief'};return[ppl.length,land,gs.m,gs.last,/Chapter 1: First fire/.test(VIEWS.brief()[0]),attack()<T.zCount(2)]},[2,'forest',0,0,true,true]);
 await is('every chapter starts',()=>CH.map((c,m)=>{chapter(m);view={k:'brief'};for(let i=0;i<30;i++)draw(.05);hud();run(3);const t=[gs.m==m,land==c.land,camp==c.camp,ppl.length>=c.min,ppl.length<=CAMP[camp].cap,!c.goal()[0],!over,flow[idx(C+3,C+3)]<1e8,!/undefined|NaN/.test(VIEWS.brief().join()+$('gchip').textContent)];return t.every(Boolean)?0:c.n+t}).filter(Boolean),[]);

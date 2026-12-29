@@ -12,10 +12,11 @@ const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
 const RKS=['plank','gear','oil','steel','copper','circuit','sample','serum'];
 Object.assign(B,{
  bench:{n:'Workbench',tab:'Basics',c:{wood:20,stone:8},hp:140,t:5,room:0,d:'Learn new machines here, and build weapons from parts.'},
+ fire:{n:'Move the campfire',tab:'Basics',hp:1,t:0,room:1,d:'Moves your campfire here. The zombies lose your trail, so the next horde comes a day later and is a day weaker. Costs more each time.'},
  store:{n:'Store',tab:'Basics',c:{wood:20,stone:5},hp:140,t:3,room:0,d:'Belts that run into it fill your stores, and you can unload here too. Tap it to send something back out on a belt.'},
  belt:{n:'Belt',tab:'Basics',c:{wood:1},hp:30,t:.2,room:0,need:'belts',d:'Drag from one machine to the next. It carries things the way you drag.'},
  furnace:{n:'Furnace',tab:'Make',c:{stone:40,wood:10},hp:170,t:6,room:0,need:'kiln',d:'Turns 1 ore and 1 wood into 1 iron. Needs no wind.'},
- windmill:{n:'Windmill',tab:'Basics',c:{wood:50,stone:20,iron:4},hp:150,t:7,room:0,need:'wind',d:'Powers 3 machines within 8 squares.'},
+ windmill:{n:'Windmill',tab:'Basics',c:{wood:50,stone:20,iron:4},hp:150,t:7,room:0,need:'wind',d:'Powers 3 machines within 8 squares. Where windmills overlap, they share the work.'},
  feller:{n:'Tree feller',tab:'Gather',c:{wood:40,iron:6},hp:130,t:6,room:0,need:'wind',d:'Cuts wood from trees within 4 squares and replants as it goes, so they never run out. Faster with 4 trees or more.'},
  breaker:{n:'Rock breaker',tab:'Gather',c:{wood:30,stone:20,iron:8},hp:150,t:6,room:0,need:'breaker',d:'Chips stone and ore from rocks within 4 squares, and never runs out. Faster with 4 rocks or more.'},
  sawmill:{n:'Sawmill',tab:'Make',c:{wood:50,iron:6},hp:140,t:6,room:0,need:'sawmill',d:'Cuts 2 wood into 1 plank.'},
@@ -45,8 +46,10 @@ const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},
  sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:6,hold:4,grab:1.9,z:2},fisher:{p:1,o:['food',1],s:5,z:1},/* cap = how much it can be loaded with. The rest is in 4solocure.js */cure:{p:1,load:6,i:{serum:1},cap:40},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
  boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
  dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};
-for(const t of[...Object.keys(MACH),'belt','cross'])B[t].solo=1;
-{const d=B.trap.d;Object.defineProperty(B.trap,'d',{get:()=>solo()?'Too sharp for anyone to walk over, you included. Zombies that try to break through it get hurt.':d})}
+for(const t of[...Object.keys(MACH),'belt','cross','fire'])B[t].solo=1;
+/* moving the campfire costs more each time */
+Object.defineProperty(B.fire,'c',{get(){const n=1+(gs&&gs.w&&gs.w.mv||0);return{wood:200*n,stone:200*n,iron:25*n}}});
+{const d=B.trap.d;Object.defineProperty(B.trap,'d',{get:()=>solo()?'Stops zombies, and hurts them while they break through. The spikes drop to let you walk over.':d})}
 const BUILD_S=['wall','gate','trap','farm'];/* the ordinary buildings that fit here */
 /* the ages. Each list is [key, name, what it does, cost, picture]. The last thing in an age opens the next. A sixth entry is what you have to do first */
 const AGES=[{n:'Hand',i:'tools',l:[

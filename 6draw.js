@@ -97,6 +97,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
   if(b.top){b.top.visible=!b.con;turnTop(b,p2)}
   if(b.shake>0){b.shake-=dt;b.m.rotation.z=b.shake>0?rnd(-.05,.05):0}if(b.head){if(b.aim!=null)b.head.rotation.y=b.aim;if(b.kick>0)b.kick-=dt;b.head.position.z=b.kick>0?-.06*Math.cos(b.aim||0):0;b.head.position.x=b.kick>0?-.06*Math.sin(b.aim||0):0}
   if(b.door){let o=0;for(const p of ppl)if(hyp(p.x-b.x-.5,p.z-b.z-.5)<1.2)o=1;for(const p of pls)if(hyp(p.x-b.x-.5,p.z-b.z-.5)<1.2)o=1;b.door.position.y+=((o?-.42:.55)-b.door.position.y)*Math.min(1,dt*10)}
+  /* spikes drop out of the way of anyone on your side */if(b.sp){let o=b.con>0;if(!o)for(const p of dog?[...pls,...ppl,dog]:[...pls,...ppl])if(hyp(p.x-b.x-.5,p.z-b.z-.5)<.85){o=1;break}b.sp.position.y+=((o?-.38:0)-b.sp.position.y)*Math.min(1,dt*12)}
   if(b.crop){const g=b.gr||0;b.crop.visible=g>.03;b.crop.scale.set(1,.12+g,1);const r=g>.75?1:0;if(b.look!=r){b.look=r;b.crop.geometry=bake('crop'+r,cropP(r?0xf2c545:0x8fbf45))}}
   if(b.an)for(let i=0;i<4;i++){const a=b.an[i];a.visible=i<b.n&&!b.con;a.rotation.y+=Math.sin(tt*.7+i*2)*dt*.6;a.position.y=.05+Math.max(0,Math.sin(tt*3+i*2))*.03}
   if(b.crates){const f=isWild(b)?sum(b.store)/depCap(b):.6;for(let i=0;i<4;i++)b.crates[i].visible=f>i*.25+.02}}

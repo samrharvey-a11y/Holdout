@@ -1,5 +1,5 @@
 'use strict';
-let N=80,C=40;/* how many squares across, and the middle. The solo world is bigger: see setWorld */
+let N=80,C=40,HX=40,HZ=40;/* HX, HZ = the middle of the campfire *//* how many squares across, and the middle. The solo world is bigger: see setWorld */
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+rand()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pickR=a=>a[rand()*a.length|0];
 /* swapped for a fixed sequence while the daily map is made */
 let rand=Math.random;
@@ -45,7 +45,7 @@ const WELL={mine:['quarry','ore',2.4],pit:['quarry','stone',1.4],lodge:['grove',
 B.span={n:'Bridge tower',tab:'',c:{wood:40,stone:40},hp:900,t:9,room:0,wild:1,need:'none',d:'It keeps the crossing open. If it falls, the bridge is lost.'};
 /* ready-made outposts. r = how far out the walls go */
 const PLAN={post:{n:'Outpost',i:'depot',r:0,d:'A drop-off and a bow stand.'},fort:{n:'Walled outpost',i:'wall',r:3,d:'A drop-off and a bow stand, with walls round them and a gate.'},ring:{n:'Site fort',i:'gate',r:5,d:'Wide enough to go round a quarry or wreck yard. Trees and rocks in the way are left, so clear them for a full wall.'}};
-const armed=b=>b.t=='turret'||b.t=='mortar',/* you can walk over belts. In the solo world nothing can walk over spikes, and everywhere else zombies can */solidT=t=>t!='farm'&&t!='belt'&&t!='cross'&&(t!='trap'||solo());
+const armed=b=>b.t=='turret'||b.t=='mortar',/* you can walk over belts. In the solo world spikes stop zombies but not you, and everywhere else zombies walk over them too */solidT=t=>t!='farm'&&t!='belt'&&t!='cross'&&(t!='trap'||solo());
 const CAMP=[0,{r:10,cap:5,hp:900},{r:13,cap:8,hp:1400,c:{wood:50,stone:40,scrap:10}},{r:16,cap:13,hp:2000,c:{wood:130,stone:110,scrap:35,iron:10}},{r:19,cap:20,hp:3000,c:{wood:260,stone:220,scrap:80,iron:40}},{r:21,cap:26,hp:4300,c:{wood:420,stone:360,scrap:300,iron:80}}];
 const SHED=[0,{n:'Handcarts',cap:20,sp:2.5,crew:2},{n:'Wagons',cap:50,sp:3.1,crew:3,c:{wood:60,stone:30,scrap:15}},{n:'Motor trucks',cap:110,sp:4.8,crew:4,need:'motor',burn:['fuel',2],c:{iron:30,scrap:30,fuel:10}},{n:'Horse carts',cap:90,sp:4.2,crew:4,need:'horses',burn:['food',2],c:{wood:80,food:60,scrap:20}}];
 /* what each shed can become. Horses and engines both follow wagons */
@@ -180,7 +180,9 @@ for(const b in TREE)for(const t of TREE[b]){t[4]=Math.round(t[4]*STUDY.time);for
 /* what each player can choose to be good at */
 const ROLE={builder:['Builder','You build and repair twice as fast','builder'],fighter:['Fighter','You do 25% more damage by hand, with a bow and on a stand','patrol'],medic:['Medic','You revive people twice as fast, and heal anyone near you','medic'],gatherer:['Gatherer','You gather 40% faster and carry 25% more','gatherer']};
 /* z = size of attacks, hp = enemy health, d = enemy damage, b = extra boss health on top */
-const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemies and bosses'},{n:'Normal',z:1,hp:1,d:1,b:1,t:'How the game is meant to be'},{n:'Hard',z:1.35,hp:1.15,d:1.2,b:1.15,t:'Bigger attacks, and tougher enemies'}];
+/* squares across, for the ways to play that start from nothing */
+const SIZE={80:['Standard','Everything is close by'],104:['Medium','More to find, further out'],128:['Large','A lot more to find, a long way from home. Carts and drop-offs matter']},SIZED=['camp','rival','horde'];
+const DIFF=[{n:'Easy',z:.7,hp:.8,d:.75,b:.7,t:'Smaller attacks, and weaker enemies and bosses'},{n:'Normal',z:1,hp:1,d:1,b:1,t:'How the game is meant to be'},{n:'Hard',z:1.35,hp:1.15,d:1.2,b:1.15,t:'Bigger attacks, and tougher enemies'},{n:'Extra hard',z:1.75,hp:1.3,d:1.4,b:1.35,t:'Huge attacks that hit much harder. For when Hard feels safe'}];
 const LAND={forest:['Forest','Open ground on every side'],river:['River','A river runs past the camp, with three crossings to hold'],town:['Ruined town','Old walls to hide behind or mine for stone and scrap, but little wood'],island:['Island','Water all round, and three bridges in']};
 /* a nest: its health, how strong its guards are however early you go (as if it were this day), how much harder they hit, how long before it heals once left alone and how fast,
    seconds between calls for help, and what climbs out at each quarter of its health. Most of this stays the same all game, so your gear is what makes it easier */

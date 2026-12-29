@@ -26,7 +26,9 @@ const CMD={
  role:setRole,noquest(){if(quest){questFail()}},
  choose,preset,pet:petDog,trek,redo,answer,rival:rivalDo,horde:hordeDo,side,exile(p){if(ppl.includes(p)&&bitten(p))exile(p)},
  ping(k,x,z){if(!Object.hasOwn(PING,k)||!Number.isFinite(x)||!Number.isFinite(z))return;relay('ping',k,x,z,P.name);addPing(k,x,z,P.name)},
- belt:layBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo,dodge:dodgeDo,swing:swingDo,dig:digDo};
+ savepre:savePre,usepre:usePre,
+ /* fill or empty a place where people work, from the Economy page */post(b,n){if(blds.includes(b)&&JOBAT[b.t]&&Number.isInteger(n)&&n>=0&&n<=fitsIn(b))sendTo(b,n)},
+ belt:layBelt,turn:turnBelt,learn:learnS,hush,craft,suggest,research,gear:gearUp,ring:ringDo,dodge:dodgeDo,swing:swingDo,dig:digDo};
 /* the horde player can't touch the camp */
 const may=n=>!P.horde||['horde','side','ping'].includes(n);
 function cmd(n,...a){if(!may(n))return'';if(net.role!='guest')return CMD[n](...a);send({c:n,a:a.map(o=>o&&o.nid?{r:o.nid}:o)});net.fresh=performance.now()+800;return 1}
@@ -35,7 +37,7 @@ const send=m=>{if(net.conn&&net.conn.open)net.conn.send(JSON.stringify(m))};
 const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v);
 
 /* ---- host: send only what changed since last time ---- */
-const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','on','idle','use','fire','off','grid','held','hl'],
+const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','kp','on','idle','use','fire','off','grid','held','hl'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save','tir','no','mu','one','ld'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde','save'],
@@ -54,7 +56,7 @@ function snap(l,F){const m={};if(l.full){l.full=false;l.sent={g:{}};for(const k 
  for(const k of['nat','seen','ev'])if(l[k].length){m[k]=l[k];l[k]=[]}l.conn.send(JSON.stringify(m))}
 const friends=()=>pls.filter(p=>p.link).map(p=>p.name).join(', ');
 /* give a friend a character: the first free colour, and whatever they had last time */
-function seat(l){const i=PCOL.findIndex(c=>!pls.some(p=>p.c==c)),q=newPl(PCOL[i],C+[0,1,-1,2][i%4]),had=mates[l.key]||mates.old;if(had){q.gear=Object.assign({bow:0},had.gear);q.role=had.role;q.roleDay=had.roleDay;q.bag=had.bag;q.hp=had.hp||40;if(had===mates.old)delete mates.old}
+function seat(l){const i=PCOL.findIndex(c=>!pls.some(p=>p.c==c)),q=newPl(PCOL[i],HX+[0,1,-1,2][i%4]),had=mates[l.key]||mates.old;if(had){q.gear=Object.assign({bow:0},had.gear);q.role=had.role;q.roleDay=had.roleDay;q.bag=had.bag;q.hp=had.hp||40;if(had===mates.old)delete mates.old}
  q.name=l.name||'Player '+(i+1);q.remote=1;q.rmv=0;q.link=l;pls.push(q);Object.assign(l,{q,full:true,ev:[],nat:[],seen:[]})}
 function drop(l){if(!net.links.includes(l))return;const q=l.q;mates[l.key]=ofPl(q);net.links=net.links.filter(x=>x!==l);net.on=net.links.length>0;pls=pls.filter(p=>p!==q);for(const s of squads)if(s.pl===q){s.o='patrol';s.pl=null}if(!bodies().length)P.horde=0;S.remove(q.g);l.conn.close()}
 function fromGuest(l,s){if(s.length>2000||!net.links.includes(l))return;let m;try{m=parse(s)}catch(e){return}if(!m)return;const q=l.q;
@@ -67,11 +69,11 @@ const FX={ping:(...a)=>addPing(...a),say:note,snd,pop,puff,sweep1,freed,mist,sho
 const MAKE={b:d=>addB(d.t,d.x,d.z,d),p:d=>recruit(d.name,d.trait),z:d=>{const z=Object.assign(zombieMesh(d.k,d.x,d.z,d.col),{ph:rnd(0,6)});zs.push(z);return z},q:d=>{const q=newPl(d.c,d.x);q.name=d.name;pls.push(q);return q},a:d=>{addZone(d);return d},l:d=>{addPile(d.x,d.z,d.s);return piles[piles.length-1]}};
 const LIST={b:()=>blds,p:()=>ppl,z:()=>zs,q:()=>pls,a:()=>zones,l:()=>piles};
 function fromHost(m){net.last=performance.now();
- if(m.full){blank(m.g&&m.g.gs&&m.g.gs.gm);if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);setTimeout(richMap);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
+ if(m.full){{const g=m.g&&m.g.gs||{};blank(g.gm,g.size)};if(m.wat)wat=Uint8Array.from(m.wat,Number);waterMesh(wat);setTimeout(richMap);S.remove(P.g);pls=[];ids=new Map([[1,HQ]]);net.role='guest';net.on=true;net.me=m.me;document.body.classList.add('guest');god=false}
  for(const[x,z,k,n,rich]of m.nat||[])if(z===undefined){if(nat[x])rmNat(nat[x])}else addNat(x,z,k,n,rich);
  for(const i of m.seen||[]){seen[i]=1;seenDirty=1;if(nat[i]&&nat[i].g)nat[i].g.visible=true}
  const g=m.g||{},had=over;if(g.tech){tech=new Set(g.tech);for(const b of blds)if(['wall','gate','shelter','clinic','depot'].includes(b.t))bmesh(b)}
- ({day=day,time=time,night=night,camp=camp,over=over,won=won,kills=kills,hungry=hungry,wx=wx,sides=sides,res=res,bell=bell,weary=weary,glut=glut,lev=lev,land=land,nwx=nwx,chill=chill,rs=rs,hc=hc,use=use,gs=gs}=g);if(m.full)paintLand();if('tech'in g)beltV++;if('dg'in g){const d=g.dg;if(!d){if(dog)S.remove(dog.g);dog=null}else{if(!dog)getDog(d[0],d[1],d[2]);Object.assign(dog,{nx:d[1],nz:d[2],ry:d[3],mv:d[4],zz:d[5]})}}if('quest'in g)quest=g.quest;if('hp'in g)HQ.hp=g.hp;if(g.camp||m.full){HQ.max=CAMP[camp].hp;campMesh()}
+ ({day=day,time=time,night=night,camp=camp,over=over,won=won,kills=kills,hungry=hungry,wx=wx,sides=sides,res=res,bell=bell,weary=weary,glut=glut,lev=lev,land=land,nwx=nwx,chill=chill,rs=rs,hc=hc,use=use,gs=gs}=g);if(gs.w&&gs.w.fx&&(gs.w.fx!=HX||gs.w.fz!=HZ)){fireAt(gs.w.fx,gs.w.fz);richMap()}if(m.full)paintLand();if('tech'in g)beltV++;if('dg'in g){const d=g.dg;if(!d){if(dog)S.remove(dog.g);dog=null}else{if(!dog)getDog(d[0],d[1],d[2]);Object.assign(dog,{nx:d[1],nz:d[2],ry:d[3],mv:d[4],zz:d[5]})}}if('quest'in g)quest=g.quest;if('hp'in g)HQ.hp=g.hp;if(g.camp||m.full){HQ.max=CAMP[camp].hp;campMesh()}
  if('ev'in g)g.ev?newEvent(g.ev):clearEvent();if('et'in g&&event)event.t=g.et;
  for(const k in LIST){for(const id of m[k+'x']||[]){const o=ids.get(id),l=LIST[k]();ids.delete(id);if(!o)continue;if(k=='b')rmB(o);else{S.remove(o.g);l.splice(l.indexOf(o),1)}}
   for(const[id,d]of m[k]||[]){let o=ids.get(id);const isNew=!o;if(isNew){o=MAKE[k]({...d});o.nid=id;ids.set(id,o);if(id==net.me){P=o;inp=o.inp}}

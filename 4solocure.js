@@ -17,8 +17,8 @@ function cureLost(){const w=gs.w;if(w.done)return;w.cp=Math.floor(w.cp||0);snd('
 /* the mist spreading out. Everyone sees it */
 let mistO=null;function mist(x,z){relay('mist',x,z);if(mistO)S.remove(mistO.o);const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,12),bm(0x7ff0c4,.4));o.position.set(x,.3,z);S.add(o);mistO={o,l:0}}
 /* ---- the people you cured, back to help. They stand in a ring round the fire and shoot whatever comes near ---- */
-const VOLN=()=>solo()&&has('volun')&&night&&gs.w.cn==day&&!gs.w.done?Math.min(10,Math.ceil((gs.w.cured||0)/3)):0,volAt=(i,n)=>{const a=i*6.283/n+.3;return{x:C+Math.cos(a)*3.4,z:C+Math.sin(a)*3.4,a}},VOLS=[];let volT=0;
+const VOLN=()=>solo()&&has('volun')&&night&&gs.w.cn==day&&!gs.w.done?Math.min(10,Math.ceil((gs.w.cured||0)/3)):0,volAt=(i,n)=>{const a=i*6.283/n+.3;return{x:HX+Math.cos(a)*3.4,z:HZ+Math.sin(a)*3.4,a}},VOLS=[];let volT=0;
 function volShoot(dt){const n=VOLN();if(!n||(volT-=dt)>0)return;volT=1.5/n;volShoot.i=((volShoot.i|0)+1)%n;const v=volAt(volShoot.i,n),z=nearest(zs,v,9,q=>!q.dead);if(!z)return;snd('arrow');fire(v.x,.9,v.z,()=>[z.x,z.z],Math.max(.06,dist(z,v)*.022),mA,0,()=>hurtZ(z,30))}
 function drawCure(dt){if(mistO){const m=mistO;m.l+=dt;m.o.scale.set(m.l*7+1,Math.min(3,m.l*2+.5),m.l*7+1);m.o.material.opacity=Math.max(0,.4*(1-m.l/4.5));if(m.l>4.5){S.remove(m.o);m.o.material.dispose();m.o.geometry.dispose();mistO=null}}
- const n=VOLN();while(VOLS.length>n)S.remove(VOLS.pop().g);while(VOLS.length<n){const o=person([0x5f7fa0,0xa0645a,0x6f8a55,0xb08a4a][VOLS.length%4],C,C);setTool(o,'bow');VOLS.push(o)}
+ const n=VOLN();while(VOLS.length>n)S.remove(VOLS.pop().g);while(VOLS.length<n){const o=person([0x5f7fa0,0xa0645a,0x6f8a55,0xb08a4a][VOLS.length%4],HX,HZ);setTool(o,'bow');VOLS.push(o)}
  VOLS.forEach((o,i)=>{const v=volAt(i,n),z=nearest(zs,v,9,q=>!q.dead);o.g.position.set(v.x,0,v.z);o.g.rotation.y=z?Math.atan2(z.x-v.x,z.z-v.z):Math.PI/2-v.a;o.A.rotation.x=z?-1.4:-.2})}

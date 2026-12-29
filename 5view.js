@@ -20,7 +20,7 @@ const joinLine=()=>{const j=noJoin(),f=joinFix();return line(f[0],`<b>${ppl.leng
 /* ---- what's wrong: everything that needs doing, worst first. n = how bad, a = the button that sorts it out ---- */
 function wrongs(){if(solo())return wrongsS();const l=[],add=(n,i,t,b,a)=>l.push({n,i,t,b,a}),at=o=>`x:at:${o.x}:${o.z}`,any=t=>blds.some(b=>b.t==t),on=(s,j)=>ppl.filter(p=>p[s+'j']==j).length,need=eat(),name=p=>p.name;
  const dn=ppl.filter(p=>p.down);if(dn.length)add(100,'medic',name(dn[0])+' is down and needs help','Show me',at(dn[0]));
- if(!night&&raiders){const z=nearest(zs,{x:C,z:C},99,z=>!z.dead&&z.goal=='fire');if(z)add(95,'walk','Raiders are still in the area','Show me',at(z))}
+ if(!night&&raiders){const z=nearest(zs,{x:HX,z:HZ},99,z=>!z.dead&&z.goal=='fire');if(z)add(95,'walk','Raiders are still in the area','Show me',at(z))}
  const bi=ppl.find(bitten);if(bi)add(90,'back',`${bi.name} has been bitten`+(day>=bi.bit?' and turns tonight':''),'Decide','x:who:'+bi.nid);
  if(gs.gm=='trek'&&gs.due-day<2&&!night)add(day>=gs.due?92:60,'horse',day>=gs.due?'The huge horde arrives tonight':'The huge horde arrives tomorrow night','Pack up','x:pack');
  if(lastNight())add(50,'radio','Tonight is the last night','See report','x:sheet:dusk');
@@ -81,9 +81,11 @@ function xDo(k,a,b,c){if(Object.hasOwn(XTRA,k))return XTRA[k](a,b,c);const redra
  if(k=='who'){const p=ppl.find(p=>p.nid==a);return p&&sheet({k:'person',p})}
  if(k=='build'){open_(null);return setMode(a)}
  if(k=='sheet'&&a=='map'){open_(null);return showMap(1)}if(k=='sheet')return sheet({k:a,tab:'Defence'});if(k=='pack')return sheet({k:'trek',g:autoPack(),lv:[],kt:[],n:0});
- if(k=='fire'){open_(null);camAt={x:C,z:C,t:performance.now()+6e4};cx.x=cx.z=C;draw(0);return openRing({b:HQ})}
+ if(k=='fire'){open_(null);camAt={x:HX,z:HZ,t:performance.now()+6e4};cx.x=cx.z=HZ;draw(0);return openRing({b:HQ})}
  if(k=='staff')cmd('staff',a,b,+c);if(k=='gunners')cmd('cover');if(k=='ease')cmd('ease');if(k=='mil')view.mt=a;if(k=='st')view.st=a;if(k=='sup'){const b=blds.filter(armed).find(b=>at1(b)==view.st)||blds.find(armed);if(b&&/^(wep|trk)/.test(a))cmd('ring',b,a)}if(k=='tip')cmd('tip',a);if(k=='key')view.kb=view.kb==a?'':a;if(k=='keys0'){opts.keys={...KEY0};keep()}if(k=='maybuild')cmd('maybuild',!!gs.nb);if(k=='suggest'){cmd('suggest');if(!panel)return sheet({k:'people'})}
- if(k=='preset')cmd('preset',a);if(k=='night'){popN=day;cmd('dusk');return open_(null)}
+ if(k=='preset')cmd('preset',a);if(k=='eco')view.ec=a;if(k=='upre')cmd('usepre',+a);if(k=='spre'){if((gs.pre||[])[a]&&view.sure!='pre'+a)view.sure='pre'+a;else{view.sure=0;cmd('savepre',+a)}}else if(view&&k!='exile'&&k!='go')view.sure=0;
+ if(k=='psrc'){const p=blds.find(o=>at1(o)==a);if(p)cmd('post',p,(+p.post||0)+ +b)}
+ /* the whole of one material: add where there's room, take from the last */if(k=='src'){if(a=='food')cmd('staff','d','farmer',worksAt(a)[0]+ +b);else{const l=sitesOf(a),q=+b>0?l.find(o=>(+o.post||0)<fitsIn(o)):l.reverse().find(o=>+o.post);if(q)cmd('post',q,(+q.post||0)+ +b)}}if(k=='night'){popN=day;cmd('dusk');return open_(null)}
  if(k=='card'){cmd('choose',+a);return open_(null)}
  if(k=='give'){view.gv=a;if(view.gt==a||!view.gt&&a=='scrap')view.gt=a=='food'?'scrap':'food'}if(k=='get')view.gt=a;if(k=='deal')cmd('deal',view.b,view.gv||'food',view.gt||'scrap');
  if(k=='exile'){const p=ppl.find(p=>p.nid==a);if(p&&view.sure){cmd('exile',p);return open_(null)}view.sure=1}
