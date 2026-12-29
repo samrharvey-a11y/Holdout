@@ -1,7 +1,5 @@
 /* ================= economy ================= */
-/* when you're short of something, what it's made into will do instead, one for one. bill = what would really be taken */
-const INSTEAD={wood:'plank',iron:'steel'},bill=c=>{const r={...c};for(const k in INSTEAD){const n=(r[k]||0)-res[k],s=INSTEAD[k];if(n>0&&res[s]>0){r[s]=(r[s]||0)+n;if(!(r[k]-=n))delete r[k]}}return r};
-const can=c=>Object.entries(bill(c)).every(([k,n])=>res[k]>=n),pay=(c,f=1)=>{if(f==1)c=bill(c);for(const k in c)res[k]-=Math.floor(c[k]*f)};
+const can=c=>Object.keys(c).every(k=>res[k]>=c[k]),pay=(c,f=1)=>{for(const k in c)res[k]-=Math.floor(c[k]*f)};
 const cost=c=>Object.keys(c).map(k=>c[k]+' '+k).join(', ');
 const cnt=t=>blds.filter(b=>b.t==t&&ready(b)).length,beds=()=>cnt('shelter')*(2+has('bunks')+has('open')+has('family')),capN=()=>CAMP[camp].cap+3*(has('open')+has('family')),room=()=>Math.min(beds(),capN()),
  /* why nobody can join tomorrow, as things stand. '' = someone can, max = there's no bigger camp to be had. Each morning they eat first, and a newcomer needs 2 more */
@@ -22,8 +20,8 @@ const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.
 const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
-const canAt=(c,d)=>!d?can(c):Object.keys(c).every(k=>res[k]+((d&&d.store[k])||0)>=c[k]);
-function payAt(c,d){if(!d)return pay(c);for(const k in c){let n=c[k];if(d&&d.store[k]){const u=Math.min(n,d.store[k]);d.store[k]-=u;n-=u}res[k]-=n}}
+const canAt=(c,d)=>Object.keys(c).every(k=>res[k]+((d&&d.store[k])||0)>=c[k]);
+function payAt(c,d){for(const k in c){let n=c[k];if(d&&d.store[k]){const u=Math.min(n,d.store[k]);d.store[k]-=u;n-=u}res[k]-=n}}
 /* everything a building was made from, upgrades included */
 function madeOf(b){if(b.hq)return{wood:30*camp,stone:20*camp};const r={},add=c=>{for(const k in c||{})r[k]=(r[k]||0)+c[k]};add(B[b.t].c);if(b.t=='turret')add(W[b.w].c);if(b.t=='shed'){if(b.lv>1)add(SHED[2].c);if(b.lv>2)add(SHED[b.lv].c)}return r}
 const fixCost=b=>{const c=madeOf(b),f=T.repair*(1-b.hp/maxHp(b)),r={};for(const k in c){const n=Math.ceil(c[k]*f);if(n)r[k]=n}return r};

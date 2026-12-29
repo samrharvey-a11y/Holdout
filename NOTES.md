@@ -168,7 +168,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
 - The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.
-- `bill()` is what a price really takes: planks for wood and steel for iron, one for one, only when you're short. Machines still want the real thing in `inq`, or a sawmill would eat its own planks. A store's `kp` is how much it holds back.
+- A store's `kp` is how much it holds back for building instead of sending it out. Prices take exactly what they say: planks standing in for wood was tried and taken out, as it hid the shortage and ate the planks that gears need.
 - The dog finds scrap, stone and wood in the solo world. It used to bring about as much food as one person eats, so the starting food never ran out.
 
 - Campaign difficulty was set by the test player, a few games a chapter, and always starting that chapter fresh. The neighbours' trust, thefts and raids are tested for working, not for being fair.
