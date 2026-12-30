@@ -40,6 +40,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | `4rival.js` | The camp next door, run by the computer or by a friend's linked game |
 | `4saga.js` | The campaign's story: scenes, what's remembered, and the endings |
 | `5wide.js` | Screens for the campaign and the camp next door |
+| `5zoo.js` | The bestiary (`LORE`) and achievements (`FEATS`) |
 | `5view.js` | What's wrong, the evening report, packing, the map and its ground colours, pings, the horde player's buttons |
 | `5ui.js` | Panels, tap rings, the build panel, the tutorial, god mode, touch and keyboard |
 | `icons/` | One picture per icon. Swap a file for your own SVG, PNG, WebP or JPG with the same name (`wood.svg` or `wood.png`, not both), then build |
@@ -133,6 +134,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - A chapter is one row in `CH`: `h` is how hard its first night is, `goal()` says whether it's won and how it's going, and `start()` adds anything special to the map. `gs.cp` is what you arrived with, so a chapter can be started again. `moveTo()` swaps the map, for Migration too.
 - The story is `SCENE` in `4saga.js`. Each scene has a chapter and day, or is played by an event. `gs.fl` remembers what matters later and `did()` asks about it. The choice that costs nothing goes last, because that's what happens if nobody answers. `gs.cp` keeps a copy of all of it, so starting a chapter again undoes it.
 - Nothing in the game has a bar behind it. Side buttons are round (`.rb`) and set with `chip(id, icon, words, badge, rim)`; empty words hide the button. The words are only seen by screen readers and on mouse hover, so a tap must open something that explains itself.
+- `feats()` runs a few times a second on each player's own screen. Kills by kind are counted for the camp in `gs.zk`, and what's new is added to `opts.zoo`, so the bestiary and achievements (`opts.feat`) belong to the device, like best scores. Backups don't hold them. God mode, the tutorial and playing as the horde don't count. A new kind in `ZK` needs a line in `LORE` and an icon.
 - `ROWS` lists what you can drag.
 - High quality (`hq`) only changes looks, never `rand`, so friends can each pick their own. It's off on phones at first, and turns itself off if frames stay slow. Its shader code sits inside `#ifdef HQ`, so it costs nothing when off. `stuff()` guesses what a part is made of from its colour.
 - Buildings look battered below two thirds and one third of their health (`wear`). Hats are in `HAT`, one for each job.
@@ -172,7 +174,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
 - Nothing damages belts or crossings (`flatT`, in `hurtB`). Zombies step over them, spitters don't aim at them, and a gap in a wall for a belt is still a gap.
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
-- The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`.
+- The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`: half price for the first move, then 2, 3, 4 times the full one.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.
 - A store's `kp` is how much it holds back for building instead of sending it out. Prices take exactly what they say: planks standing in for wood was tried and taken out, as it hid the shortage and ate the planks that gears need.
 - The dog finds scrap, stone and wood in the solo world. It used to bring about as much food as one person eats, so the starting food never ran out.

@@ -11,7 +11,7 @@ const ruleOn=d=>Object.keys(RULE)[Math.floor(Date.parse(d)/864e5)%8],landOn=d=>O
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function fixed(k,f){if(gs.gm!='daily')return f();let a=hash(gs.date+k);rand=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rand=Math.random}}
-const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,size:80,pre:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[],w:null,two:0,/* the day the player last changed jobs, and whether the mayor may not build */mh:0,nb:0});
+const newGs=(gm='camp',len=2)=>({gm,len,last:LEN[len].last,dead:[],choice:null,ease:1,boost:0,pet:0,rule:'',date:'',stop:1,stops:0,came:1,due:0,road:null,h:null,m:0,cp:null,size:80,pre:null,done:0,fin:0,n:0,at:null,hx:0,big:1,boat:6,deeds:[],left:[],r:null,fl:[],sc:null,sd:0,tale:[],w:null,two:0,/* the day the player last changed jobs, and whether the mayor may not build */mh:0,nb:0,/* how many of each enemy this camp has killed */zk:{}});
 /* called on an empty world, before the map is made */
 function setGame(){gs=newGs(opts.gm,opts.len);
  if(gs.gm=='daily'){gs.date=today();gs.len=0;gs.last=10;gs.rule=ruleOn(gs.date);lev=1;hc=false;land=landOn(gs.date);if(gs.rule=='fog')wx=nwx='fog'}

@@ -113,6 +113,6 @@ function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(panel=='p
  chase();fightUI();const go=!panel||net.on;if(net.role=='guest')guestStep(dt);else for(let i=0;i<gspeed&&go;i++)step(dt*(mode&&!net.on?.3:1));netTick();if(sayT>0&&go){sayT-=dt;if(sayT<=0)$('msg').classList.remove('new')}draw(dt);
  /* if a phone struggles, drop sharpness first, then shadows */
  if(!panel&&raw<.3){slow+=raw;if(++fr==120){const a=slow/fr;if(a>.03){if(hq&&!hqSlow++);else if(hq){setHQ(opts.hq=false);keep();hqSlow=0;note('High quality was slowing the game down, so it\'s off. You can turn it back on in the menu.',7)}else if(PR>1.2){PR=Math.max(1,PR*.72);size()}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;VM.needsUpdate=gMat.needsUpdate=true}}else hqSlow=0;fr=slow=0}}
- ut+=dt;if(ut>.2){ut=0;hud();ambience();popUps()}mt+=dt;if(mt>.35){mt=0;if(mg!=gridV){mg=gridV;miniBase=null}if(mapOn)drawMap(mctx,640,1);paintLens()}requestAnimationFrame(loop)}
+ ut+=dt;if(ut>.2){ut=0;hud();ambience();feats();popUps()}mt+=dt;if(mt>.35){mt=0;if(mg!=gridV){mg=gridV;miniBase=null}if(mapOn)drawMap(mctx,640,1);paintLens()}requestAnimationFrame(loop)}
 reset();size();showSaves();showPicks();setHQ(opts.hq);
 requestAnimationFrame(loop);
