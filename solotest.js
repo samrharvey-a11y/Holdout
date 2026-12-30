@@ -25,6 +25,9 @@ assert.deepEqual(r,[[0,0,1,1,1],[0,0,1,1,1],2]);
 assert.deepEqual(await ev(()=>{go(1);const w=res.stone,s=G[idx(C+4,C+4)];let n=0;for(let i=0;i<200;i++){if(n<8&&!s.it&&!s.con){s.it='stone';s.p=0;n++}step(.05)}go(6);return[n,res.stone-w,blds.filter(b=>b.it).length]}),[8,8,0]);
 // a full line waits
 assert.equal(await ev(()=>{const e=G[idx(C+6,C+6)];e.dir=0;const s=G[idx(C+4,C+4)];for(let i=0;i<400;i++){if(!s.it){s.it='ore';s.p=0}step(.05)}return[...'01234'].every((_,i)=>G[idx(...[[C+4,C+4],[C+5,C+4],[C+6,C+4],[C+6,C+5],[C+6,C+6]][i])].it=='ore')}),true);
+// the diary: what came, what fell and what was put back, in the save and the backup, and never sent to friends as part of gs
+assert.deepEqual(await ev(()=>{const d0=diary.length;wave(5,'night');const n=gs.w.q.length;gs.w.q=[];const a=addB('wall',C-9,C+9,{con:0}),b=addB('trap',C-9,C+11,{con:0});hurtB(a,1e6);hurtB(b,1e6);addB('wall',C-9,C+9,{con:0});const w=res.stone;res.stone=0;dyTick();res.stone=w;dawnS();const l=diary[d0],k=[l.in.night==n,l.lost.night,l.back,l.down,l.short.stone,l.day==day-1,l.players];save();const o=JSON.parse(backupText()).camps.solo.dy;load(JSON.parse(memSave));return[...k,o.l.length==diary.length,Object.values(fell),JSON.stringify(gs).includes('"lost"')]}),[true,{wall:1,trap:1},1,1,.5,true,1,true,['trap'],false]);
+await yard();
 // no fuel here: wrecks give scrap, old saves swap theirs, and a store shows what it sends
 assert.deepEqual(await ev(()=>{const n={k:'fuel',x:C+9,z:C+9,n:30,rich:1},bag=emptyBag();dig(n,bag,20);res.fuel=7;const s=res.scrap;save();load(JSON.parse(memSave));return[bag.fuel,bag.scrap>0,sum(bag)==bag.scrap,rks().includes('fuel'),res.fuel,res.scrap-s,'fuel' in gearCost(5),AGES.length>0&&Object.values(PART).some(l=>Object.values(l).some(q=>q.c.fuel))]}),[0,true,true,false,0,7,false,false]);
 // wind: a mill runs three machines, and no more

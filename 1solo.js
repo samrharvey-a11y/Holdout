@@ -6,8 +6,8 @@ const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
  lead:12,gap:[80,160],hp:1.2,dmg:1.2,
  /* once danger passes late, every zombie gets this much tougher for each step, and hordes grow by an extra swell */
  late:7,tough:.04,swell:2,
- /* age = how much danger each new age adds. again = the first night with a second attack before morning. friend = how much bigger attacks get for each extra player. few = attacks from day 9 on are this share of the size */
- age:1,again:8,friend:.3,few:1,
+ /* age = how much danger each new age adds. again = the first night with a second attack before morning. friend = how much bigger attacks get for each extra player. */
+ age:1,again:8,friend:.3,
  /* food = what each player eats a morning, larder = what you start with, heal = health from 1 food by the fire, reap = how fast a harvester works a plot next to you doing it */
  food:6,larder:12,heal:12,reap:.08};
 /* what only this world has, on top of the usual resources */
