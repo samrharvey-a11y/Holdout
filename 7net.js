@@ -38,7 +38,7 @@ const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v
 
 /* ---- host: send only what changed since last time ---- */
 const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','kp','fed','on','idle','use','fire','off','grid','held','hl'],
- /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','it','from','cn'],
+ /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','two','it','from','cn'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save','tir','no','mu','one','ld'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde','save'],
  a:['k','x','z','r','hp','seen','dead','hit'],l:['x','z','s']},REFS=['op','by','bed','mount'];
@@ -77,7 +77,7 @@ function fromHost(m){net.last=performance.now();
  if('ev'in g)g.ev?newEvent(g.ev):clearEvent();if('et'in g&&event)event.t=g.et;
  for(const k in LIST){for(const id of m[k+'x']||[]){const o=ids.get(id),l=LIST[k]();ids.delete(id);if(!o)continue;if(k=='b')rmB(o);else{S.remove(o.g);l.splice(l.indexOf(o),1)}}
   for(const[id,d]of m[k]||[]){let o=ids.get(id);const isNew=!o;if(isNew){o=MAKE[k]({...d});o.nid=id;ids.set(id,o);if(id==net.me){P=o;inp=o.inp}}
-   if(o.t=='belt'&&('cn'in d||d.it))o.p=0;if('dir'in d)beltV++;const was=[o.w,o.lv,o.vert]+'',jump=isNew||o!==P||'tp'in d;for(const f in d){if(REFS.includes(f))continue;if((f=='x'||f=='z')&&k!='b'&&k!='a'&&k!='l'){if(o===P?jump:isNew)o[f]=d[f];o['n'+f]=d[f]}else if(!(o===P&&(f=='mv'||f=='ry'&&P.mv)))o[f]=d[f]}
+   if(o.t=='belt'&&('cn'in d||d.it))o.p=0;if('dir'in d||'two'in d)beltV++;const was=[o.w,o.lv,o.vert]+'',jump=isNew||o!==P||'tp'in d;for(const f in d){if(REFS.includes(f))continue;if((f=='x'||f=='z')&&k!='b'&&k!='a'&&k!='l'){if(o===P?jump:isNew)o[f]=d[f];o['n'+f]=d[f]}else if(!(o===P&&(f=='mv'||f=='ry'&&P.mv)))o[f]=d[f]}
    if(o===P&&'tp'in d){P.x=P.nx;P.z=P.nz}
    if(k=='b'&&(isNew||was!=[o.w,o.lv,o.vert]+''))bmesh(o);
    if(k=='p'&&'clv'in d){if(o.cm)o.g.remove(o.cm);o.cm=d.clv?cartMesh(o.g,d.clv):null}

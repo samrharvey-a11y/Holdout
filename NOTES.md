@@ -83,7 +83,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - A Choker (`choke`) slows everyone within `CLOUD.r` to `CLOUD.k` of their speed, work, shooting and damage. `lungs()` is that share: use it for anything new that people do at a speed. Stands shoot them first. With them added, 13 of 16 simulated evening camps were won, against 15 before.
 - Things tipped out of a bag are a pile with `bg` set. They go back in a bag, never straight to the stores, or tipping would be a free delivery.
 - Anything that takes time gets a bar from `workAt()`, all the same size.
-- `opts.keys` is which key starts each building, by its name in `B`, or `plan:` and its name in `PLAN`. `TAKEN` lists letters the game uses.
+- `opts.keys` is which key starts each building, by its name in `B`, or `plan:` and its name in `PLAN`. `TAKEN` lists letters the game uses. `bindKey()` sets one, from the Build keys page or with Ctrl over the build panel. Browsers keep Ctrl+N, T and W for themselves, so N has to be set on the page.
 - Economy has two tabs, `view.ec`: the jobs, and `sources1()` for every place that never runs out, which sets `b.post` through `CMD.post`. `gs.pre` holds the player's three presets as numbers for each job, never names, so they still work after someone dies. `node economytest.js` checks it, and also carts, spikes, power, belts, map sizes and moving the fire.
 - Medium and large maps only add places past 38 squares, and seams there hold more (150, then 240). There are no extra nests, as those decide how big attacks are.
 - `node asktest.js` checks all of these, the guide, and that no page scrolls sideways.
@@ -174,6 +174,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
 - Nothing damages belts or crossings (`flatT`, in `hurtB`). Zombies step over them, spitters don't aim at them, and a gap in a wall for a belt is still a gap.
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
+- A belt with `two` set splits: it takes turns between straight on, left and right (`handOn()` says where it may go). Its sides feed machines, stores and belts that lead away, never a line that's only passing.
+- `rideOf()` is how belts carry people: the nearest belt going their way within `RIDE` squares, at a slant where the line turns.
 - The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`: half price for the first move, full price for the second, then 2, 3, 4 times that.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.
 - A store's `kp` is how much it holds back for building instead of sending it out. Prices take exactly what they say: planks standing in for wood was tried and taken out, as it hid the shortage and ate the planks that gears need.
