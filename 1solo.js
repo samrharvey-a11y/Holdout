@@ -121,7 +121,7 @@ l:{
 x:{
  '':{n:'Nothing',c:{},s:''},
  nails:{n:'Nails',a:'spiked',d:1.25,c:{scrap:12},s:'<path stroke="#dfe3e6" stroke-width="2.500" d="M68 12l-4-9M62 13l-6-8M68 28l-4 9M62 27l-6 8"/>'},
- rag:{n:'Burning rag',a:'burning',burn:9,c:{fuel:6},s:'<path fill="#f08a3c" d="M60 24c-4-9 4-12 4-21 9 7 10 14 4 21z"/><path fill="#ffe08a" d="M63 24c-2-5 2-6 2-10 4 4 4 7 1 10z"/>'},
+ rag:{n:'Burning rag',a:'burning',burn:9,c:{wood:10,scrap:6},s:'<path fill="#f08a3c" d="M60 24c-4-9 4-12 4-21 9 7 10 14 4 21z"/><path fill="#ffe08a" d="M63 24c-2-5 2-6 2-10 4 4 4 7 1 10z"/>'},
  tar:{n:'Flaming tar',a:'flaming',burn:24,c:{oil:12},s:'<path fill="#d9482b" d="M56 26c-6-12 5-15 4-25 12 8 14 18 6 25z"/><path fill="#ffb347" d="M60 26c-4-7 3-9 2-15 7 6 7 11 2 15z"/><ellipse fill="#1d1a22" cx="62" cy="26" rx="7" ry="3"/>'},
  cell:{n:'Power cell',a:'charged',d:1.45,c:{circuit:6,copper:8},s:'<rect fill="#d08a4a" x="54" y="11" width="12" height="18" rx="2"/><path fill="#7fe0ff" d="M61 13l-4 8h3l-1 6 5-8h-3z"/>'},
  vial:{n:'Healing vial',a:'healing',leech:4,c:{serum:8},s:'<rect fill="#e4eef0" x="54" y="11" width="12" height="18" rx="3"/><rect fill="#4fd0a0" x="56" y="17" width="8" height="10" rx="2"/><path fill="#fff" d="M59 18h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>'},

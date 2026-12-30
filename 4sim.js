@@ -16,7 +16,7 @@ function growth(){if(solo())return(has('lamps')?1.6:winter()&&!has('green')?.5:1
 const penN=()=>has('stock')?7:4,crewOf=b=>SHED[b.lv].crew+(has('convoy')?2:0);
 /* what a still may use: never tomorrow's breakfast */
 const brewF=()=>T.still[0]/(has('alloy')?2:1),brewOK=()=>res.food>=brewF()+eat()*1.5,/* is there work for a crafter here */work1=b=>b.t=='hut'?rs.length>0:b.t=='still'?brewOK():res.ore>1&&res.wood>0;
-const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0)+(o.sample||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)*(has('trails')?1.5:1)|0;
+const depCap=()=>has('stores')?300:has('crates')?140:60,sum=o=>o.wood+o.stone+o.ore+o.fuel+(o.oil||0)+(o.copper||0)+(o.sample||0)+(o.scrap||0),bagCap=()=>GEAR.bag.v[gear.bag]*(P.role=='gatherer'?1.25:1)*(has('trails')?1.5:1)|0;
 const wildDepots=()=>blds.filter(b=>b.t=='depot'&&ready(b)&&isWild(b)),drops=()=>[HQ,...blds.filter(b=>(b.t=='depot'||b.t=='store')&&ready(b))];
 const nearDepot=(x,z)=>wildDepots().filter(b=>hyp(b.x-x,b.z-z)<=T.wildRange).sort((a,b)=>sum(b.store)-sum(a.store))[0];
 /* spend drop-off stock first when building in the wild */
@@ -229,7 +229,7 @@ function revive(p){if(p.down<3&&(night||raiders))p.lucky=1;p.down=0;p.save=0;p.h
 const digAct=k=>k=='wood'?['chop','axe','chop']:k=='fuel'||k=='oil'?['siphon','jerry','tend']:['mine','pick','mine'];
 /* dug out until dawn. Friends aren't sent how much is left, only when this changes */
 const dugOut=n=>seamMin(n)>0&&n.n<=1,tellN=n=>{for(const l of net.links)l.nat.push([n.x,n.z,n.k,n.n,n.rich])};
-function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n-seamMin(n),cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(digAct(n.k)[2]);pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((n.k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n);else if(dugOut(n)){tellN(n);pop('Dug out for today',n.x+.5,n.z+.5)}}
+function dig(n,bag,cap){let q=n.rich?has('drill')?3:2:1;q=Math.min(q,n.n-seamMin(n),cap-sum(bag));n.n-=q;n.sh=.15;const k=yld(n);bag[k]=(bag[k]||0)+q;snd(digAct(n.k)[2]);pop('+'+q+' '+k,n.x+.5,n.z+.5,1);if((k=='fuel'||n.k=='ruin')&&Math.random()<.35)gain('scrap',1,n.x+.5,n.z);if(n.n<=0)rmNat(n);else if(dugOut(n)){tellN(n);pop('Dug out for today',n.x+.5,n.z+.5)}}
 /* dig ore from a mine. Everyone in it shares the work */
 function shaft(b,bag,dt){b.m2=(b.m2||0)+dt/WELL[b.t][2];if(b.m2<1)return;b.m2--;const g=WELL[b.t][1],n=g=='ore'&&has('deep')?2:1;bag[g]+=n;snd(g=='wood'?'chop':'mine');pop('+'+n+' '+g,b.x+.5,b.z+.5,1);return true}
 /* what a hut is working on. A spare hut helps with the first */

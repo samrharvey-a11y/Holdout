@@ -64,7 +64,7 @@ const GEAR={weapon:{n:'Weapon',l:['Club','Hatchet','Spear','Sword','Forged blade
  bow:{n:'Ranged',l:['None','Short bow','Hunting bow','Crossbow','Repeating crossbow','Steel crossbow','Master crossbow'],d:'Shot damage',v:[0,11,17,26,40,54,70]},
  bag:{n:'Bag',l:['Satchel','Backpack','Big backpack','Frame pack','Pack and sled','Big sled','Master pack'],d:'Carries',v:[30,45,65,90,130,170,220]},
  boots:{n:'Boots',l:['Old trainers','Walking boots','Light boots','Runner boots','Swift boots','Sprung boots','Master boots'],d:'Speed',v:[4.2,4.55,4.9,5.25,5.7,6,6.3]}};
-const gearCost=l=>[{wood:20,scrap:6},{wood:30,stone:20,scrap:14},{scrap:20,iron:10},{scrap:30,iron:25},{scrap:110,iron:35},{scrap:220,iron:50,fuel:8}][l];
+const gearCost=l=>[{wood:20,scrap:6},{wood:30,stone:20,scrap:14},{scrap:20,iron:10},{scrap:30,iron:25},{scrap:110,iron:35},{scrap:220,iron:50,[solo()?'oil':'fuel']:8}][l];
 /* the trader: what one of each is worth, and how much you hand over at a time. They keep a fifth */
 const VAL={wood:.75,stone:.8,food:1,scrap:2.6,ore:2.5,iron:8,fuel:7},LOT={wood:25,stone:25,food:20,scrap:14,ore:10,iron:5,fuel:5};
 

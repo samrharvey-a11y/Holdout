@@ -9,7 +9,7 @@ assert.deepEqual([r.N,r.C,r.gm,r.die,r.ppl,r.dog,r.ore,r.people],[240,120,'solo'
 // walking swaps what's drawn
 assert.deepEqual(await ev(()=>{const old=[...shown];P.x=C+80;P.z=C;P.vx=P.x;P.vz=P.z;cx.x=P.x;natNear();const bad=nat.filter(n=>n&&!!n.g!=nearCam(n.x,n.z)).length;const back=old.filter(n=>n.g&&!nearCam(n.x,n.z)).length;P.x=C;P.z=C+2;cx.x=C;natNear();return[bad,back]}),[0,0]);
 // a clear, well-stocked test yard, far enough from trouble
-const yard=()=>ev(()=>{zs.forEach(z=>S.remove(z.g));zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<18)rmNat(n);for(const b of[...blds])rmB(b);reveal(C,C,20);Object.assign(res,{wood:900,stone:900,food:200,scrap:200,ore:200,iron:200,fuel:50,plank:200,gear:50});tech.clear();gs.w.rt=1e9;gs.w.hn=99;gs.w.h=0;day=2;night=false;time=5;P.x=C;P.z=C+2;P.cd=0;
+const yard=()=>ev(()=>{zs.forEach(z=>S.remove(z.g));zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<18)rmNat(n);for(const b of[...blds])rmB(b);reveal(C,C,20);Object.assign(res,{wood:900,stone:900,food:200,scrap:200,ore:200,iron:200,plank:200,gear:50});tech.clear();gs.w.rt=1e9;gs.w.hn=99;gs.w.h=0;day=2;night=false;time=5;P.x=C;P.z=C+2;P.cd=0;
  window.go=(s,f)=>{for(let i=0;i<s*20;i++){step(.05);if(f&&f())return i/20}return s};window.mk1=(t,x,z)=>{const q=addB(t,C+x,C+z);return q}});
 await yard();
 // what can be built here, and nothing from camps
@@ -25,6 +25,8 @@ assert.deepEqual(r,[[0,0,1,1,1],[0,0,1,1,1],2]);
 assert.deepEqual(await ev(()=>{go(1);const w=res.stone,s=G[idx(C+4,C+4)];let n=0;for(let i=0;i<200;i++){if(n<8&&!s.it&&!s.con){s.it='stone';s.p=0;n++}step(.05)}go(6);return[n,res.stone-w,blds.filter(b=>b.it).length]}),[8,8,0]);
 // a full line waits
 assert.equal(await ev(()=>{const e=G[idx(C+6,C+6)];e.dir=0;const s=G[idx(C+4,C+4)];for(let i=0;i<400;i++){if(!s.it){s.it='ore';s.p=0}step(.05)}return[...'01234'].every((_,i)=>G[idx(...[[C+4,C+4],[C+5,C+4],[C+6,C+4],[C+6,C+5],[C+6,C+6]][i])].it=='ore')}),true);
+// no fuel here: wrecks give scrap, old saves swap theirs, and a store shows what it sends
+assert.deepEqual(await ev(()=>{const n={k:'fuel',x:C+9,z:C+9,n:30,rich:1},bag=emptyBag();dig(n,bag,20);res.fuel=7;const s=res.scrap;save();load(JSON.parse(memSave));return[bag.fuel,bag.scrap>0,sum(bag)==bag.scrap,rks().includes('fuel'),res.fuel,res.scrap-s,'fuel' in gearCost(5),AGES.length>0&&Object.values(PART).some(l=>Object.values(l).some(q=>q.c.fuel))]}),[0,true,true,false,0,7,false,false]);
 // wind: a mill runs three machines, and no more
 await yard();
 assert.deepEqual(await ev(()=>{for(let i=0;i<4;i++)mk1('sawmill',5+i,8);go(.6);const a=blds.map(b=>b.pw);mk1('windmill',6,10);go(.6);const c=blds.filter(b=>b.pw).length;tech.add('sails');go(.6);return[a,c,blds.filter(b=>b.pw).length]}),[[0,0,0,0],3,4]);

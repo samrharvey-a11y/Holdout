@@ -2,7 +2,7 @@
    gs.w holds this world's own facts: die = how you can lose, lives, a and b = where the hills run, rt = when the next random attack comes,
    hn = the night of the next big horde, q = zombies still to arrive, h = noise so far out of 100 */
 const solo=()=>!!gs&&gs.gm=='solo',age=()=>has('cure')?5:has('lab')?4:has('electric')?3:has('steam')?2:has('wind')?1:0,now=()=>(day-1)*(T.day+T.night)+(night?T.day:0)+time;
-const rks=()=>solo()?[...RK,...RKS]:RK;
+/* fuel is only for camps: here wreck yards give scrap */const rks=()=>solo()?[...RK.filter(k=>k!='fuel'),...RKS]:RK;
 const newW=()=>({die:opts.die,lives:3,a:(rnd(0,628)|0)/100,b:(rnd(0,628)|0)/100,rt:T.day+T.night+rnd(20,45),hn:SW.horde[0],hz:0,q:[],h:0,fl:{}});
 /* attacks grow with the days, and jump with each age */
 const hardS=()=>1+Math.max(0,day-1-(gs.w.back||0))*.45+age()*2|0;
@@ -57,7 +57,7 @@ const shown=new Set();let natKey='';const VIEW1=()=>Math.ceil(30*Math.max(1,zoom
 /* shown = everything in the scene now */
 function natNear(){if(N==80)return;const X=cx.x|0,Z=cx.z|0,r=VIEW1(),k=(X>>2)+','+(Z>>2)+','+r;if(k==natKey)return;natKey=k;for(const n of shown)if(!nearCam(n.x,n.z)||nat[idx(n.x,n.z)]!==n){if(n.g)S.remove(n.g);n.g=null;shown.delete(n)}
  for(let z=Math.max(0,Z-r);z<=Math.min(N-1,Z+r);z++)for(let x=Math.max(0,X-r);x<=Math.min(N-1,X+r);x++){const n=nat[idx(x,z)];if(!n)continue;if(!n.g)natG(n)}}
-const zoneD=q=>solo()&&q.k=='nest'?'Clear it for scrap and iron, and attacks get smaller':ZONE[q.k][1];
+const zoneD=q=>solo()&&q.k=='nest'?'Clear it for scrap and iron, and attacks get smaller':solo()&&q.k=='wreck'?'Plenty of scrap':ZONE[q.k][1];
 
 /* ---- belts. dir = which way it carries, it = what's on it, from = the way that came in, p = how far along ---- */
 const D4=[[1,0],[0,1],[-1,0],[0,-1]],/* a finished crossing is stepped over, so a belt carries straight on to whatever is past it */ahead=(b,j=b.dir)=>{let x=b.x,z=b.z,o;do{x+=D4[j][0];z+=D4[j][1];o=inb(x,z)?G[idx(x,z)]:null}while(o&&o.t=='cross'&&!o.con);return o},faces=(b,o)=>!!b&&b.t=='belt'&&ahead(b)===o;

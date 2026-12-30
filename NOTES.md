@@ -178,6 +178,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `rideOf()` is how belts carry people: the nearest belt going their way within `RIDE` squares, at a slant where the line turns.
 - The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`: half price for the first move, full price for the second, then 2, 3, 4 times that.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.
+- A picture over each store shows its `pick` (`icImg()` in `6draw.js`), faded when there's nothing above what it keeps.
+- There's no fuel in the solo world. `yld()` turns wreck yard stashes into scrap, the last kit level takes oil instead, and `load()` turns fuel in old saves into scrap.
 - A store's `kp` is how much it holds back for building instead of sending it out. Prices take exactly what they say: planks standing in for wood was tried and taken out, as it hid the shortage and ate the planks that gears need.
 - The dog finds scrap, stone and wood in the solo world. It used to bring about as much food as one person eats, so the starting food never ran out.
 
