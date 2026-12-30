@@ -174,7 +174,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
 - Nothing damages belts or crossings (`flatT`, in `hurtB`). Zombies step over them, spitters don't aim at them, and a gap in a wall for a belt is still a gap.
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
-- The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`: half price for the first move, then 2, 3, 4 times the full one.
+- The campfire is at `HX,HZ`, not `C`. They're the same everywhere except a solo world where it's been moved (`moveFire`, kept in `gs.w.fx`). `C` is only for the land. `gs.w.back` counts the days each move takes off `hardS()`, and the price goes up with `gs.w.mv`: half price for the first move, full price for the second, then 2, 3, 4 times that.
 - `tickMach()` pools power: everything in reach adds up, and the machines with the fewest sources pick first. Before that, one windmill had to run a machine alone.
 - A store's `kp` is how much it holds back for building instead of sending it out. Prices take exactly what they say: planks standing in for wood was tried and taken out, as it hid the shortage and ate the planks that gears need.
 - The dog finds scrap, stone and wood in the solo world. It used to bring about as much food as one person eats, so the starting food never ran out.

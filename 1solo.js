@@ -48,7 +48,7 @@ const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},
  dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};
 for(const t of[...Object.keys(MACH),'belt','cross','fire'])B[t].solo=1;
 /* moving the campfire costs more each time */
-/* the first move is half price */Object.defineProperty(B.fire,'c',{get(){const m=gs&&gs.w&&gs.w.mv||0,n=m?1+m:.5;return{wood:200*n,stone:200*n,iron:Math.ceil(25*n)}}});
+/* half price, then full price, then 2, 3, 4 times that */Object.defineProperty(B.fire,'c',{get(){const n=gs&&gs.w&&gs.w.mv||.5;return{wood:200*n,stone:200*n,iron:Math.ceil(25*n)}}});
 {const d=B.trap.d;Object.defineProperty(B.trap,'d',{get:()=>solo()?'Stops zombies, and hurts them while they break through. The spikes drop to let you walk over.':d})}
 const BUILD_S=['wall','gate','trap','farm'];/* the ordinary buildings that fit here */
 /* the ages. Each list is [key, name, what it does, cost, picture]. The last thing in an age opens the next. A sixth entry is what you have to do first */
