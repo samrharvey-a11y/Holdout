@@ -33,6 +33,9 @@ const wRings=[];for(let i=0;i<8;i++){const r=ring.clone();r.scale.setScalar(T.wi
 /* a bright ring round everything a machine you're placing would gather from. Drawn over the top, so trees don't hide it */
 const pickM=new THREE.InstancedMesh(new THREE.RingGeometry(.42,.56,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.95,depthTest:false,fog:false}),90);pickM.count=0;pickM.renderOrder=3;pickM.frustumCulled=false;S.add(pickM);
 function lightUp(l){pickM.count=Math.min(l.length,90);const m=new THREE.Matrix4();for(let i=0;i<pickM.count;i++)pickM.setMatrixAt(i,m.makeTranslation(l[i].x+.5,.12,l[i].z+.5));pickM.instanceMatrix.needsUpdate=true}
+/* a soft glow over whatever the generator you've tapped is powering */
+const fedM=new THREE.InstancedMesh(uBox,new THREE.MeshBasicMaterial({color:0xffe98a,transparent:true,opacity:.32,depthWrite:false}),120);fedM.count=0;fedM.frustumCulled=false;S.add(fedM);
+function showFed(){const b=ringOn&&ringOn.b,l=b&&b.fed&&!b.gone?b.fed.split(','):[],m=new THREE.Matrix4();fedM.count=0;for(const i of l.slice(0,120)){const q=G[+i];if(!q||q.gone)continue;m.makeScale(1.06,.95,1.06).setPosition(q.x+.5,.49,q.z+.5);fedM.setMatrixAt(fedM.count++,m)}fedM.instanceMatrix.needsUpdate=true}
 const rRing=new THREE.Mesh(new THREE.RingGeometry(.985,1,64),bm(0xffffff,.5));rRing.rotation.x=-Math.PI/2;rRing.visible=false;S.add(rRing);
 ghost.visible=ghostR.visible=ring.visible=false;
 
