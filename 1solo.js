@@ -6,6 +6,8 @@ const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
  lead:12,gap:[80,160],hp:1.2,dmg:1.2,
  /* once danger passes late, every zombie gets this much tougher for each step, and hordes grow by an extra swell */
  late:7,tough:.04,swell:2,
+ /* age = how much danger each new age adds. again = the first night with a second attack before morning. friend = how much bigger attacks get for each extra player. few = attacks from day 9 on are this share of the size */
+ age:1,again:8,friend:.3,few:1,
  /* food = what each player eats a morning, larder = what you start with, heal = health from 1 food by the fire, reap = how fast a harvester works a plot next to you doing it */
  food:6,larder:12,heal:12,reap:.08};
 /* what only this world has, on top of the usual resources */
@@ -42,7 +44,7 @@ Object.assign(B,{
  darter:{n:'Dart tower',tab:'Defence',c:{steel:18,circuit:12,serum:6},hp:240,t:8,room:0,need:'darter',d:'One dart turns any ordinary zombie back into a person, however tough it is. It only hurts big ones. Uses 1 serum a shot.'},
  thrower:{n:'Stone thrower',tab:'Defence',c:{plank:25,iron:8,gear:4},hp:160,t:7,room:0,need:'thrower',d:'Throws stones at anything within 8 squares, all by itself. Feed it stone by belt or by hand.'}});
 /* p = needs power. burn = what it burns, and for how many seconds each. range = it shoots, and splash = how wide the hit is. i = what one go uses, o = what it makes, s = seconds a go. near = what has to be around it. z = noise */
-const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:1.3,z:3},
+const MACH={bench:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:.8,z:3},
  sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:6,hold:4,grab:1.9,z:2},fisher:{p:1,o:['food',1],s:5,z:1},/* cap = how much it can be loaded with. The rest is in 4solocure.js */cure:{p:1,load:6,i:{serum:1},cap:40},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
  boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
  dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};

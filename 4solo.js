@@ -5,7 +5,7 @@ const solo=()=>!!gs&&gs.gm=='solo',age=()=>has('cure')?5:has('lab')?4:has('elect
 /* fuel is only for camps: here wreck yards give scrap */const rks=()=>solo()?[...RK.filter(k=>k!='fuel'),...RKS]:RK;
 const newW=()=>({die:opts.die,lives:3,a:(rnd(0,628)|0)/100,b:(rnd(0,628)|0)/100,rt:T.day+T.night+rnd(20,45),hn:SW.horde[0],hz:0,q:[],h:0,fl:{}});
 /* attacks grow with the days, and jump with each age */
-const hardS=()=>1+Math.max(0,day-1-(gs.w.back||0))*.45+age()*2|0;
+const hardS=()=>1+Math.max(0,day-1-(gs.w.back||0))*.45+age()*SW.age|0;
 
 /* ---- the land. 1 = hills, 2 = marsh, 3 = dead city, 4 = snow, up past the hills, 5 = coast. Worked out from gs.w, so friends get the same map without sending it ---- */
 let hillA=new Uint8Array(0),landG=null;
@@ -162,23 +162,23 @@ function moveFire(x,z){const w=gs.w;w.fx=x;w.fz=z;w.mv=(w.mv||0)+1;w.back=(w.bac
 
 /* ---- danger: noise builds up, some attacks just happen, and now and then there's a horde ---- */
 const DIRS=['east','south-east','south','south-west','west','north-west','north','north-east'],dirN=a=>DIRS[(Math.round(a/.7854)%8+8)%8];
-const sizeS=(n,most=SW.most)=>Math.min(most,Math.max(2,Math.round(n*(1+T.friend*(bodies().length-1))*DIFF[lev].z*(nests()?1:.7)))),/* after a while they swell faster than you'd think */hordeB=()=>5+hardS()*1.8+gs.w.hz*2+Math.max(0,hardS()-SW.late)*SW.swell,hordeN=()=>sizeS(hordeB());
+const sizeS=(n,most=SW.most)=>Math.min(most,Math.max(2,Math.round(n*(1+SW.friend*(bodies().length-1))*DIFF[lev].z*(day>8?SW.few:1)*(nests()?1:.7)))),/* after a while they swell faster than you'd think */hordeB=()=>5+hardS()*1.8+gs.w.hz*2+Math.max(0,hardS()-SW.late)*SW.swell,hordeN=()=>sizeS(hordeB());
 function wave(n,why){const big=why=='horde'||why=='cure';if(!big&&has('scent'))n*=.65;/* once the cure's out there are fewer left to come */if(gs.w.done)n*=.5;const h=hardS(),loud=blds.filter(b=>b.on),any=blds.filter(b=>MACH[b.t]&&b.t!='bench'),o=why=='noise'&&loud.length?pickR(loud):why=='random'&&any.length&&rand()<.6?pickR(any):HQ,c=cen(o),/* from the far side of what they're after, or they'd meet the fire first */a=(hyp(c.x-HX,c.z-HZ)>4?Math.atan2(c.z-HZ,c.x-HX)+rnd(-1.2,1.2):rnd(0,6.28)),sides=why=='cure'?4:big?1+Math.min(3,gs.w.hz):1;n=sizeS(n,why=='cure'?CURE.most:SW.most);
  for(let i=0;i<n;i++){const b=a+(i%sides)*6.283/sides+rnd(-.3,.3),at=b=>dry(clamp(c.x+Math.cos(b)*27,2,N-3),clamp(c.z+Math.sin(b)*27,2,N-3));let[x,z]=at(b);/* nobody walks in from the open sea */if(hard(idx(x|0,z|0)))[x,z]=at(Math.atan2(HZ-c.z,HX-c.x)+rnd(-.5,.5));gs.w.q.push([h>9&&i%5==2?'plate':h>8&&i%14==9?'choke':h>7&&i%7==6?'bloat':h>5&&i%8==7?'brute':h>5&&i%6==5?'spit':h>2&&i%4==3?'run':'walk',x,z])}
  if(big)for(let i=0;i<Math.min(4,Math.ceil(gs.w.hz/3));i++)gs.w.q.splice((i+1)*n/5|0,0,[BOSS[(gs.w.hz-1+i)%4],...gs.w.q[i].slice(1)]);if(big){gs.w.fight=n;gs.w.rush=why=='cure'?1:0}flowDirty=true;dirtyT=0;snd(big?'howl':'groan');arrT=big?SW.lead*1.4:SW.lead;
  say(why=='cure'?'They can smell the cure! They\'re coming from every side. Keep the machine running.':big?`The horde is coming, from ${sides>1?'every side':'the '+dirN(a)}! Get back to your defences.`:`You hear groaning. ${n} zombies are coming from the ${dirN(a)}`+(o.hq?'.':`, ${why=='noise'?'drawn by the noise':'heading'}${why=='noise'?' of':' for'} your ${B[o.t].n.toLowerCase()}.`),7)}
-let tickT=0,arrT=0;
+let tickT=0,arrT=0;/* lh = the day of the last horde */const restN=()=>night&&day==gs.w.lh+1;
 function stepSolo(dt){const w=gs.w,was=time-dt;moveBelts(dt);runMach(dt);
  if((tickT-=dt)<=0){tickT=.5;coldS();coastS();cureTick();const z=tickMach();w.h=clamp(w.h+(z?z*.5*SW.heat*(night?1.3:1):-.1),0,100);
   if(gs.at&&seen[idx(gs.at.x|0,gs.at.z|0)])gs.at=null;for(const q of zs)if(q.burn>0&&!q.dead){q.burn-=.5;hurtZ(q,q.bd*.5);if(rand()<.7)puff(q.x,q.z,.35)}
-  if(gs.ease&&day>1){if(w.h>=100){w.h=0;w.nw=0;wave(2+hardS()*.9,'noise')}else if(now()>w.rt&&!raiders&&!(day==w.hn&&!night)){w.rt=now()+rnd(...SW.gap);wave(1+hardS()*.6,'random')}}
+  /* the night after a horde is quiet, so there's time to rebuild */if(gs.ease&&day>1&&!restN()){if(w.h>=100){w.h=0;w.nw=0;wave(2+hardS()*.9,'noise')}else if(now()>w.rt&&!raiders&&!(day==w.hn&&!night)){w.rt=now()+rnd(...SW.gap);wave(1+hardS()*.6,'random')}}
   const nw=w.h>=85?2:w.h>=55?1:0;if(nw>(w.nw||0)){w.nw=nw;say(nw>1?'Your machines are very loud now. An attack is close.':'The noise of your machines is carrying. Zombies will come for it before long.',7)}else if(w.h<40)w.nw=0;
   /* beating a horde pays, in whatever this age runs on */if(w.fight&&!w.q.length&&!zs.some(z=>!z.dead&&z.goal=='fire')){const k=['iron','gear','steel','circuit','sample','serum'][age()],n=6+w.hz*3;res[k]+=n;res.scrap+=w.fight;pop('+'+n+' '+k,HX,HZ);snd('up');say(`You beat the horde! All ${w.fight} of them. You found ${n} ${k} and ${w.fight} scrap on them.`,9);w.fight=0}}
  volShoot(dt);if(w.wt>0&&(w.wt-=dt)<=0){w.wt=0;return cureEnd()}
  if(w.q.length&&(arrT-=dt)<=0){/* the ones after the cure all come within one night */arrT=w.rush&&w.fight?Math.min(.45,CURE.rush/w.fight):.45;const[k,x,z]=w.q.shift();addZ(k,x,z,{goal:'fire'})}
- /* a few come every night, and again before morning once you've had time to settle in */if(night&&day!=w.hn&&(was<8&&time>=8||day>3&&was<32&&time>=32))wave(was<8?1.5+hardS()*.5:1+hardS()*.35,'night');
+ /* a few come every night, and again before morning once you've had time to settle in */if(night&&day!=w.hn&&!restN()&&(was<8&&time>=8||day>=SW.again&&was<32&&time>=32))wave(was<8?1.5+hardS()*.5:1+hardS()*.35,'night');
  if(!night&&was<T.day-T.dusk&&time>=T.day-T.dusk)say(day==w.hn?'The horde comes tonight. Get ready!':'It\'s getting dark. Zombies come at night, so get back to the fire.',6);
- if(!night&&time>=T.day){night=true;time=0;snd('dusk');say('Night '+day+'.',4);if(day==w.hn){wave(hordeB(),'horde');w.hz++;w.hn=day+rnd(SW.horde[1],SW.horde[2]+1)|0}}
+ if(!night&&time>=T.day){night=true;time=0;snd('dusk');say('Night '+day+'.',4);if(day==w.hn){wave(hordeB(),'horde');w.lh=day;w.hz++;w.hn=day+rnd(SW.horde[1],SW.horde[2]+1)|0}}
  else if(night&&time>=T.night)dawnS()}
 function dawnS(){tally();tideOut();night=false;time=0;day++;const w=gs.w,sWas=season(),need=eat();let t='Day '+day+'. ';if(res.food>=need){res.food-=need;hungry=0;t+=`You ate ${need} food. `}else{res.food=0;hungry++;t+=`There wasn't enough to eat. You're slower and weaker${hungry>1?', and it\'s getting worse':''}. `}
  for(const b of blds)b.deals=4;for(const p of pls)if(!hungry)p.hp=Math.min(pmax(p),p.hp+30);HQ.hp=Math.min(HQ.max,HQ.hp+HQ.max*.15);wx=nwx;nwx=pickWx(day+1);chill=0;if(wx=='storm')t+='A storm has rolled in. ';if(season()!=sWas)t+=SEASON[season()]+' has come. ';
