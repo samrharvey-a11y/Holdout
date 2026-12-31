@@ -28,6 +28,8 @@ const hard=i=>wat[i]==1||wat[i]==3||!!nat[i]&&(nat[i].k=='ruin'||nat[i].k=='towe
 /* the nearest square to x,z that you can stand on */
 /* dry ground near here for something to turn up on, and never in among buildings */
 function dry(x,z){for(const gap of[4,0])for(let r=0;r<16;r+=.7)for(let a=0;a<6.28;a+=r?.5:7){const X=clamp(x+Math.cos(a)*r,1,N-2),Z=clamp(z+Math.sin(a)*r,1,N-2),i=idx(X|0,Z|0);if(!hard(i)&&(flow[i]<1e8||N>80)&&!(gap&&blds.some(b=>Math.abs(b.x+.5-X)<gap&&Math.abs(b.z+.5-Z)<gap)))return[X,Z]}return[x,z]}
+/* where zombies set out from: r squares from x,z at angle a, or further, until it's well clear of everything built and everyone alive */
+function farOff(x,z,a,r){let X,Z;do{X=clamp(x+Math.cos(a)*r,2,N-3);Z=clamp(z+Math.sin(a)*r,2,N-3);r+=3}while(r<120&&[...blds,...bodies()].some(o=>hyp(o.x-X,o.z-Z)<14));return dry(X,Z)}
 const cen=o=>o.hq?{x:HX,z:HZ}:{x:o.x+.5,z:o.z+.5};
 const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
 function maxHp(b){return b.hq?b.max:B[b.t].hp*((b.t=='wall'||b.t=='gate')&&has('stone')?has('steelw')?4.4:2.2:b.t=='cure'&&has('casing')?2:1)*(1+.4*((b.tr&&b.tr.hp)||0))*(gs.rule=='glass'?.5:1)}
@@ -57,7 +59,7 @@ function field(F,src,max=1e9){F.fill(1e9);F.sc=F.sc||new Float32Array(N*N);hN=0;
  while(hN){const i=heapI[0],v=heapV[0];pop1();
   if(v>max)break;if(v>F[i]+.001)continue;const x=i%N,z=i/N|0,st=v?stepCost(i):0;F.sc[i]=st;
   for(let a=-1;a<2;a++)for(let c=-1;c<2;c++){if(!a&&!c)continue;const X=x+a,Z=z+c;if(!inb(X,Z))continue;const j=idx(X,Z);if(hard(j)||a&&c&&(blk(X,z)||blk(x,Z)||hard(idx(X,z))||hard(idx(x,Z))))continue;const w=v+st+(a&&c?1.42:1);if(w<F[j]-.001&&hN<59000){F[j]=w;push1(j,w)}}}}
-const stepCost=i=>{const b=G[i];return b&&!b.hq&&solidT(b.t)?4+b.hp/16:nat[i]?7:0};
+const stepCost=i=>{const b=G[i];return b&&!b.hq&&solidT(b.t)?b.t=='cage'?500:4+b.hp/16:nat[i]?7:0};
 /* the camp is overrun: far more of them inside than there are people standing. They stop picking at things and go for the fire */
 let rout=false;
 function routF(){const R=CAMP[camp].r,n=zs.filter(z=>!z.dead&&(z.goal=='fire'||z.goal=='farm')&&hyp(z.x-HX,z.z-HZ)<R*.8).length,d=bodies().filter(p=>!(p.out>0)&&hyp(p.x-HX,p.z-HZ)<R+3).length+ppl.filter(p=>!p.down&&!p.patient&&(p.mount||p.want=='spear')).length,was=rout;rout=rout?n>d:n>4&&n>d*2;if(rout&&!was)say('They\'re going for the fire.',4)}
@@ -65,7 +67,7 @@ const needF=()=>night||zs.some(z=>z.goal=='farm');
 /* raiders look for buildings that nobody is covering */
 const guarded=b=>{const c=cen(b);return blds.some(o=>armed(o)&&ready(o)&&(o.op||has('auto')&&res.fuel>0)&&dist(cen(o),c)<gRange(o)*.7)||ppl.some(p=>p.want=='spear'&&!p.down&&dist(p,c)<5)||bodies().some(p=>!(p.out>0)&&dist(p,c)<4)};
 const softF=()=>field(flowU,blds.filter(b=>!isWild(b)&&b.t!='wall'&&b.t!='gate'&&b.t!='trap'&&!guarded(b)).map(b=>idx(b.x,b.z)));
-function calcFlow(){flowDirty=false;if(solo())return field(flow,[...hq4.map(([x,z])=>idx(x,z)),...blds.filter(b=>MACH[b.t]).map(b=>idx(b.x,b.z))],75);zs.some(z=>z.soft)&&softF();field(flow,hq4.map(([x,z])=>idx(x,z)));needF()&&field(flowF,blds.filter(b=>b.t=='farm'||b.t=='pen').map(b=>idx(b.x,b.z)));(night||zs.some(z=>z.goal=='wild'))&&field(flowW,wilds().map(b=>idx(b.x,b.z)))}
+function calcFlow(){flowDirty=false;if(solo())return field(flow,[...hq4.map(([x,z])=>idx(x,z)),...blds.filter(b=>MACH[b.t]&&(b.t!='cage'||/* an empty one draws them in */!b.held&&!b.con&&!b.off&&total(b.out)<20)).map(b=>idx(b.x,b.z))],75);zs.some(z=>z.soft)&&softF();field(flow,hq4.map(([x,z])=>idx(x,z)));needF()&&field(flowF,blds.filter(b=>b.t=='farm'||b.t=='pen').map(b=>idx(b.x,b.z)));(night||zs.some(z=>z.goal=='wild'))&&field(flowW,wilds().map(b=>idx(b.x,b.z)))}
 const wilds=()=>blds.filter(b=>isWild(b)&&b.t!='wall'&&b.t!='gate'&&b.t!='trap');
 
 /* ================= routes for your people (A*) ================= */
@@ -110,10 +112,10 @@ function blank(gm=opts.gm,size=80){natKey='';zkWas=null;while(scars.length)scarO
  res={wood:18,stone:10,food:22,scrap:0,ore:0,iron:0,fuel:0};day=1;time=0;night=false;camp=1;toSpawn=[];over=endless=won=false;kills=0;event=null;squads=SQUAD.map(()=>({o:'patrol',x:0,z:0,q:null,pl:null}));bell=rung=weary=0;raiders=false;glut={};dog=null;rage=0;pings.length=0;lev=opts.diff;land=opts.land;wat=new Uint8Array(N*N);nwx='clear';chill=0;quest=null;hungry=0;wx='clear';mates={};setGame();pickSides();
  HQ={hq:1,nid:1,x:C-1,z:C-1,hp:CAMP[1].hp,max:CAMP[1].hp};fireAt(C,C);
  P=newPl(PCOL[0],C);P.name=net.name||'Player 1';pls=[P];gear=P.gear;inp=P.inp}
-function reset(sv){sv?blank((sv.gs||{}).gm||'camp',(sv.gs||{}).size):blank(opts.gm,SIZED.includes(opts.gm)?opts.size:80);
+function reset(sv){planned=false;sv?blank((sv.gs||{}).gm||'camp',(sv.gs||{}).size):blank(opts.gm,SIZED.includes(opts.gm)?opts.size:80);
  if(sv){load(sv);if(solo())newer()}else fixed('map',solo()?genSolo:genWorld);paintLand();waterMesh(wat);campMesh();calcFlow();seenDirty=1;richMap();say('');if(!sv){headStart();fixed('event',()=>newEvent())}for(const l of net.links)seat(l)}
 /* the riches in a quarry, wreck yard or grove */
-function seams(q){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood'],tar:['oil','oil','oil','oil','oil'],city:['copper','copper','copper','copper','copper'],icelab:['sample','sample','sample','sample']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)]&&!G[idx(x,z)])addNat(x,z,k,k=='sample'?16:/* on the bigger maps, the further out the richer */!solo()&&hyp(q.x-C,q.z-C)>38?hyp(q.x-C,q.z-C)>50?240:150:0,1)})}
+function seams(q){const kinds={quarry:['ore','stone','ore','stone','ore','stone','ore'],wreck:['fuel','fuel','fuel','fuel','fuel'],grove:['wood','wood','wood','wood','wood','wood'],tar:['oil','oil','oil','oil','oil'],city:['copper','copper','copper','copper','copper'],icelab:['sample','sample','sample','sample']}[q.k]||[];kinds.forEach((k,i)=>{const a=i*6.283/kinds.length+.3,x=Math.floor(q.x+Math.cos(a)*3.2),z=Math.floor(q.z+Math.sin(a)*3.2);if(!nat[idx(x,z)]&&!G[idx(x,z)])addNat(x,z,k,k=='sample'?8:/* on the bigger maps, the further out the richer */!solo()&&hyp(q.x-C,q.z-C)>38?hyp(q.x-C,q.z-C)>50?240:150:0,1)})}
 function genWorld(){const a0=rnd(0,6.28),L=[['quarry',25],['den',25],['nest',35],['wreck',27],['grove',25],['nest',35],['quarry',33],['den',28],['wreck',33],['nest',35]];
  if(land=='town')L[4][0]=L[9][0]='wreck',L.push(['nest',36]);
  if(gs.gm=='rival')L[4]=['rival',29];const O=[[42,'quarry'],[42,'grove'],[42,'wreck'],[44,'den'],[47,'quarry'],[53,'quarry'],[54,'wreck'],[53,'grove'],[54,'den'],[57,'quarry'],[57,'wreck']].filter(o=>o[0]<N/2-4),put1=([k,d],i,l)=>{if(land=='island')d=Math.max(d,30);const a=a0+i*6.283/l.length+rnd(-.12,.12);const x=clamp(Math.round(C+Math.cos(a)*d),6,N-7),z=clamp(Math.round(C+Math.sin(a)*d),6,N-7);addZone({k,x,z,r:k=='den'?2.6:k=='nest'?3.6:k=='rival'?5:4.6,hp:k=='nest'?nestHp():k=='den'?160:0})};L.forEach(put1);O.map(o=>[o[1],o[0]]).forEach(put1);
@@ -132,7 +134,7 @@ function buildTown(){for(let g=0,n=0;g<900&&n<34;g++){const w=4+(rand()*4|0),h=4
   const dx=1+(rand()*(w-2)|0),dz=1+(rand()*(h-2)|0);for(let a=0;a<w;a++)for(let c=0;c<h;c++){const edge=!a||!c||a==w-1||c==h-1;if(edge&&!(a==dx||c==dz)&&rand()<.85)addNat(x+a,z+c,'ruin',10)}}}
 function addZone(q){zones.push(q);zoneMesh(q);q.g.visible=!!q.seen}
 function guards(q){const have=zs.filter(z=>z.hz1===q).length,add=(k,n)=>{if(q.k=='nest')n*=nestK()<1?.6:1;for(let i=have;i<n;i++){const a=rnd(0,6.28),r=rnd(1.8,q.r+1),[x,z]=dry(q.x+Math.cos(a)*r,q.z+Math.sin(a)*r);addZ(k,x,z,{goal:k=='wolf'?'roam':'guard',hz1:q,hx:x,hz:z})}};
- if(q.dead||q.k=='rival')return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest'){add('brute',3);add('run',5);add('walk',10)}else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(q.k=='hosp'){add('drown',7);add('brute',2);add('walk',4)}else if(q.k=='ship'){add('drown',4);add('walk',2)}else if(q.k=='icelab'){add('ice',5);add('brute',1);add('walk',6)}else if(q.k=='city'){add('plate',2);add('run',5);add('walk',8)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
+ if(q.dead||q.k=='rival'||solo()&&q.k!='nest'&&q.k!='den'&&blds.some(b=>MACH[b.t]&&!b.con&&hyp(b.x-q.x,b.z-q.z)<q.r+5))return;if(q.k=='den')add('wolf',(winter()?4:3)+(day>8?1:0));else if(q.k=='nest'){add('brute',3);add('run',5);add('walk',10)}else if(q.k=='tar'){add('spit',2);add('walk',5)}else if(q.k=='hosp'){add('drown',7);add('brute',2);add('walk',4)}else if(q.k=='ship'){add('drown',4);add('walk',2)}else if(q.k=='icelab'){add('ice',5);add('brute',1);add('walk',6)}else if(q.k=='city'){add('plate',2);add('run',5);add('walk',8)}else if(!blds.some(b=>b.t=='depot'&&hyp(b.x-q.x,b.z-q.z)<8))add('walk',hyp(q.x-C,q.z-C)>25?6:3)}
 function pickSides(){fixed('sides'+day,()=>{const a=SIDES.map(s=>[rand(),s]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),d=hard1();sides=a.slice(0,lastNight()||late()?4:d<4?1:d<8?2:d<13?3:4)})}
 /* things to find each day */
 function clearEvent(){if(event)S.remove(event.g);event=null}

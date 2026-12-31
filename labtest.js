@@ -13,17 +13,19 @@ const yard=()=>ev(()=>{closeRing();for(const z of zs)z.dead=2;sweep();for(const 
  window.go=s=>{for(let i=0;i<s*20;i++)step(.05)};window.mk1=(t,x,z,d)=>{const q=addB(t,C+x,C+z);if(d!=null)q.dir=d;return q};window.zed=(k,x,z)=>{const q=addZ(k,C+x,C+z);q.hp=q.max=9000;return q}});
 // a cage grabs one ordinary zombie at a time, however tough, and never a big one. Samples go down the belt to the lab, and serum to the store
 await yard();r=await ev(()=>{const c=mk1('cage',10,5);go(1);const e=[c.idle,wrongsS().some(w=>w.i=='cage')];const br=zed('brute',11.2,5.5);br.goal='guard';const a=zed('walk',9,5.5),d=zed('run',9,6);go(.1);const one=[a,d].filter(z=>z.dead).length,held=c.held;br.dead=a.dead=d.dead=2;go(7);const after=c.held;go(20);return{e,one,held,after,out:c.out.sample,end:c.held}});
-assert.deepEqual(r,{e:['Empty. Waiting for a zombie',false],one:1,held:4,after:3,out:4,end:0});
+assert.deepEqual(r,{e:['Empty. Waiting for a zombie',false],one:1,held:6,after:5,out:6,end:0});
 await yard();r=await ev(()=>{const d=mk1('dynamo',5,8);d.inq.oil=9;const c=mk1('cage',4,5);c.held=4;mk1('belt',5,5,0);const l=mk1('lab',6,5);l.inq.food=10;mk1('belt',7,5,0);mk1('store',8,5);const s=res.serum;go(45);return[res.serum-s,l.inq.food,c.held]});assert.deepEqual(r,[4,2,0]);
 // notes speed labs up, once for each frozen lab, and only when nobody's guarding it
 r=await ev(()=>{const l=blds.find(b=>b.t=='lab'),a=rateOf(l),q=zones.find(q=>q.k=='icelab');for(const z of zs)z.dead=2;sweep();const g=addZ('ice',q.x+2,q.z,{goal:'guard',hx:q.x+2,hz:q.z});P.x=q.x;P.z=q.z;coldS();const no=gs.w.nt.length;g.dead=2;sweep();coldS();coldS();return[no,gs.w.nt.length,+(rateOf(l)/a).toFixed(2)]});assert.deepEqual(r,[0,1,1.2]);
 // the cold hurts, unless you've a coat or stand by something hot
 r=await ev(()=>{const q=zones.find(q=>q.k=='icelab'),t=()=>{P.hp=80;for(let i=0;i<20;i++)coldS();return Math.round(P.hp)};P.x=q.x;P.z=q.z;const cold=t();const f=addB('furnace',q.x+1,q.z+2);f.on=1;const warm=t();rmB(f);tech.add('coat');const coat=t();tech.delete('coat');P.x=C;P.z=C+3;return[cold,warm,coat,t()]});assert.deepEqual(r,[72,80,80,80]);
+// zombies can't break a cage, its samples come back if you remove it, and samples in the ice don't grow back
+r=await ev(()=>{const c=blds.find(b=>b.t=='cage'),h=c.hp;hurtB(c,1e5);c.held=3;const s=res.sample;place('remove',c.x,c.z);const q=nat.find(n=>n&&n.k=='sample'),v=q.n;q.n=Math.min(v,1);const n0=q.n;q.rich=1;dawnS();return[c.hp==h,res.sample-s,q.n==n0]});assert.deepEqual(r,[true,3,true]);
 // a dart cures ordinary zombies outright, and only hurts big ones
 await yard();r=await ev(()=>{const d=mk1('dynamo',5,8);d.inq.oil=9;const t=mk1('darter',5,5);t.inq.serum=5;const z=zed('plate',11,5);go(1.2);const c=[z.dead,gs.w.cured,FREED.length,t.inq.serum];const y=zed('brute',11,5);go(2.6);return[...c,y.dead||0,9000-y.hp>0,gs.w.cured]});assert.deepEqual(r,[2,1,1,4,0,true,1]);
 // medicine, lamps, the scent mask and the two weapon parts
 await yard();r=await ev(()=>{const h=pmax(),f=crop();tech.add('vaccine');tech.add('lamps');const o=[pmax()/h,+(crop()/f).toFixed(1)];day=20;wave(20,'night');const a=gs.w.q.length;gs.w.q=[];tech.add('scent');wave(20,'night');const b=gs.w.q.length;gs.w.q=[];wave(20,'horde');o.push(+(b/a).toFixed(1),gs.w.q.length>=a);gs.w.q=[];gs.w.fight=0;
- mk1('bench',-8,-6);o.push(craft('needle','stick','vial'));const z=zed('plate',-7,-8);P.hp=50;hitS(z);o.push(Math.round(9000-z.hp));z.hp=1;hitS(z);o.push(P.hp);return o});assert.deepEqual(r,[1.5,1.6,.7,true,true,42,54]);
+ mk1('bench',-8,-6);o.push(craft('needle','stick','vial'));const z=zed('plate',-7,-8);P.hp=50;hitS(z);o.push(Math.round(9000-z.hp));z.hp=1;const c=gs.w.cured;hitS(z);o.push(P.hp,z.dead,gs.w.cured-c);const g=zed('brute',-7,-8);g.hp=1;hitS(g);o.push(g.dead,gs.w.cured-c);return o});assert.deepEqual(r,[1.5,1.6,.7,true,true,42,56,2,1,1,1]);
 // the age opens from the electric one, and points you at the snow
 r=await ev(()=>{for(const k of['lab','electric'])tech.delete(k);const l=[age()];learnS('electric');l.push(age(),gs.at&&gs.at.l);learnS('lab');l.push(age(),lessons().some(t=>t[0]=='vaccine'));return l});assert.deepEqual(r,[2,3,'Frozen lab ',4,true]);
 // screens and drawing, with one in the cage

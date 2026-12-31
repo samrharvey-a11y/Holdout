@@ -60,3 +60,4 @@ Every sound here except `down1.mp3` and `rise1.mp3` is CC0 (free to use, no cred
 | cure1.mp3 | opengameart/chime-1.mp3 | an author on OpenGameArt |
 | down1.mp3 | made for this game | nobody else's |
 | rise1.mp3 | made for this game | nobody else's |
+| scream1.mp3 | made for this game | nobody else's |

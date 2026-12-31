@@ -23,8 +23,25 @@ r=await ev(()=>{const k=1,path=[[4,4],[5,4],[6,4],[6,5],[6,6]];mk1('store',6,7);
 assert.deepEqual(r,[[0,0,1,1,1],[0,0,1,1,1],2]);
 // things ride along and end up in the store. Nothing is lost or made
 assert.deepEqual(await ev(()=>{go(1);const w=res.stone,s=G[idx(C+4,C+4)];let n=0;for(let i=0;i<200;i++){if(n<8&&!s.it&&!s.con){s.it='stone';s.p=0;n++}step(.05)}go(6);return[n,res.stone-w,blds.filter(b=>b.it).length]}),[8,8,0]);
+// what's on a belt comes back when you remove it
+assert.equal(await ev(()=>{const b=G[idx(C+4,C+4)],w=res.stone;b.it='stone';place('remove',b.x,b.z);const n=res.stone-w;mk1('belt',4,4).dir=0;return n}),1);
 // a full line waits
 assert.equal(await ev(()=>{const e=G[idx(C+6,C+6)];e.dir=0;const s=G[idx(C+4,C+4)];for(let i=0;i<400;i++){if(!s.it){s.it='ore';s.p=0}step(.05)}return[...'01234'].every((_,i)=>G[idx(...[[C+4,C+4],[C+5,C+4],[C+6,C+4],[C+6,C+5],[C+6,C+6]][i])].it=='ore')}),true);
+// nothing is knocked through a wall, or left standing in one, and zombies set out from well clear of the base
+await yard();assert.deepEqual(await ev(()=>{for(let i=-3;i<4;i++)mk1('wall',9,i);const z=addZ('walk',C+8.6,C+.5);shoveZ(z,3,0);const a=z.x<C+9,k=z.kb>0;z.dead=2;const b=mk1('wall',0,6);P.x=b.x+.5;P.z=b.z+.5;unstick(P);const o=openAt(P.x|0,P.z|0);for(let i=0;i<30;i++)mk1('wall',12+i,-8);wave(40,'horde');const d=Math.min(...gs.w.q.flatMap(q=>blds.map(b=>hyp(b.x-q[1],b.z-q[2]))));gs.w.q=[];gs.w.fight=0;return[a,k,o,d>7]}),[true,true,true,true]);
+// a Bloater goes off beside any building, even with nobody about
+await yard();assert.equal(await ev(()=>{const b=mk1('store',8,0);const z=addZ('bloat',C+9.8,C+.5,{goal:'fire'});P.x=C-12;P.z=C;const h=b.hp;go(4);return b.gone||b.hp<h}),true);
+// a Screamer calls what's wandering nearby and a few more, and stunning it stops the scream
+await yard();assert.deepEqual(await ev(()=>{P.x=C-12;P.z=C;mk1('store',8,0);const n=addZ('walk',C+30,C,{goal:'guard',hx:C+30,hz:C}),z=addZ('scream',C+13,C+.5,{goal:'fire'});z.hp=z.max=999;go(.4);const t=z.tell;z.stun=1;go(.6);const no=n.goal;go(3.2);const l=[t,no,n.goal,zs.filter(q=>q.goal=='fire'&&!q.dead).length];for(const q of zs)q.dead=2;sweep();return l}),[5,'guard','fire',4]);
+// beside the fire you mend it, once it's quiet
+await yard();assert.deepEqual(await ev(()=>{HQ.hp=HQ.max-60;const w=res.wood;P.x=HX;P.z=HZ+2;go(6);const l=[HQ.hp>HQ.max-60,res.wood<w];HQ.hp=HQ.max;return l}),[true,true]);
+// a power cell's lightning jumps on, and fire burns through armour
+await yard();assert.deepEqual(await ev(()=>{P.x=C-8;P.z=C-8;const a=addZ('walk',C-7,C-8),b=addZ('walk',C-6,C-8),c=addZ('plate',C-7,C-3);for(const z of[a,b,c]){z.hp=z.max=9000}const w=P.gear.w;P.gear.w={...w,x:'cell'};hitS(a);const j=b.hp<9000;c.burn=2;c.bd=10;P.gear.w=w;go(1);const l=[j,wepStat({...w,x:'cell'}).zap>0,c.hp<=9000-5];for(const z of zs)z.dead=2;sweep();return l}),[true,true,true]);
+// iron walls cost iron, and wind goes with power
+assert.deepEqual(await ev(()=>{const a=B.wall.c.iron;tech.add('stone');tech.add('steelw');const b=B.wall.c.iron;tech.delete('steelw');tech.delete('stone');return[a,b,B.windmill.tab,B.boiler.tab]}),[undefined,1,'Power','Power']);
+// stopping the clock: nothing moves, you can still build, and never with friends
+assert.deepEqual(await ev(()=>{halt();const t=time,n=blds.length;for(let i=0;i<20;i++)if(!halted())step(.05);CMD.build('wall',C+5,C+9);const l=[halted(),time==t,blds.length-n];halt();l.push(halted());return l}),[true,true,1,false]);
+await yard();
 // the diary: what came, what fell and what was put back, in the save and the backup, and never sent to friends as part of gs
 assert.deepEqual(await ev(()=>{const d0=diary.length;wave(5,'night');const n=gs.w.q.length;gs.w.q=[];const a=addB('wall',C-9,C+9,{con:0}),b=addB('trap',C-9,C+11,{con:0});hurtB(a,1e6);hurtB(b,1e6);addB('wall',C-9,C+9,{con:0});const w=res.stone;res.stone=0;dyTick();res.stone=w;dawnS();const l=diary[d0],k=[l.in.night==n,l.lost.night,l.back,l.down,l.short.stone,l.day==day-1,l.players];save();const o=JSON.parse(backupText()).camps.solo.dy;load(JSON.parse(memSave));return[...k,o.l.length==diary.length,Object.values(fell),JSON.stringify(gs).includes('"lost"')]}),[true,{wall:1,trap:1},1,1,.5,true,1,true,['trap'],false]);
 await yard();
@@ -35,7 +52,7 @@ await yard();
 assert.deepEqual(await ev(()=>{for(let i=0;i<4;i++)mk1('sawmill',5+i,8);go(.6);const a=blds.map(b=>b.pw);mk1('windmill',6,10);go(.6);const c=blds.filter(b=>b.pw).length;tech.add('sails');go(.6);return[a,c,blds.filter(b=>b.pw).length]}),[[0,0,0,0],3,4]);
 // the whole chain: trees to feller to belt to sawmill to belt to store
 await yard();
-r=await ev(()=>{tech.add('belts');for(const[x,z]of[[4,9],[5,9],[6,9],[4,11]])addNat(C+x,C+z,'wood');mk1('windmill',8,12);mk1('feller',5,10);mk1('sawmill',8,10);mk1('store',11,10);for(const x of[6,7,9,10])mk1('belt',x,10);const s=[res.wood,res.plank];P.x=C-8;const loud=[];go(40);return{pl:res.plank-s[1],w:res.wood-s[0],h:gs.w.h,trees:nat.filter(n=>n&&hyp(n.x-C-5,n.z-C-10)<3).length,on:blds.filter(b=>b.on).map(b=>b.t).sort()}});
+r=await ev(()=>{tech.add('belts');for(const[x,z]of[[4,9],[5,9],[6,9],[4,11]])addNat(C+x,C+z,'wood');mk1('windmill',8,12);mk1('feller',5,10);mk1('sawmill',8,10);mk1('store',11,10);for(const x of[6,7,9,10])mk1('belt',x,10);const s=[res.wood,res.plank];P.x=C-8;const loud=[];go(40);const on=new Set();go(6,()=>{for(const b of blds)if(b.on)on.add(b.t)});return{pl:res.plank-s[1],w:res.wood-s[0],h:gs.w.h,trees:nat.filter(n=>n&&hyp(n.x-C-5,n.z-C-10)<3).length,on:[...on].sort()}});
 assert(r.pl>10&&r.pl<19,'planks '+r.pl);assert.equal(r.w,0);assert.equal(r.trees,4);assert(r.h>2,'noise '+r.h);assert.deepEqual(r.on,['feller','sawmill','windmill']);
 // a store sends out what you pick, and a harvester farms
 await yard();

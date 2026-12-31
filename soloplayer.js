@@ -31,7 +31,7 @@ const mod=(t,num,where)=>{const M=MACH[t],me={k:'build '+t+(num>1?' '+num:''),do
  src:()=>M.p&&srcs.find(s=>s.w==(where||'')&&!s.full&&used(s)+(M.load||1)<=capS(s.t)),
  go:()=>{const q=me.at();if(where&&hyp(P.x-q.x,P.z-q.z)>7){job={x:q.x+.5,z:q.z+.5,s:5,l:'walk'};return}let s=me.src();
   if(M.p&&!s){const t2=me.st(),l=find(q.x,q.z,where?3:6,where?11:17,(x,z)=>srcAt(t2,x,z));if(!l){me.no=(me.no||0)+9;return}l.forEach(e=>{BP.push(e);put1(e)});s={t:t2,w:where||'',x:l[0].x,z:l[0].z};srcs.push(s);if(!all(t2).some(b=>b!==G[idx(s.x,s.z)]))mark('first '+t2,'b')}
-  const l=find(M.p&&!where?s.x:q.x,M.p&&!where?s.z:q.z,where?2:2,where?9:M.p?11:18,(x,z)=>(where||hyp(x-C,z-C)>4&&hyp(x-C,z-C)<17)&&(!M.p||hyp(x-s.x,z-s.z)<=rngS(s.t)-.3)&&(!M.near||natN(t,x,z)>=3)&&shape(t,x,z));
+  /* cages go outside the walls, where they're walked past */const o=t=='cage',l=find(M.p&&!where?s.x:q.x,M.p&&!where?s.z:q.z,o?RING+3:2,o?RING+8:where?9:M.p?11:18,(x,z)=>(where||o||hyp(x-C,z-C)>4&&hyp(x-C,z-C)<17)&&(!M.p||hyp(x-s.x,z-s.z)<=rngS(s.t)-.3)&&(!M.near||natN(t,x,z)>=3)&&shape(t,x,z));
   if(!l){me.fail=(me.fail||0)+1;if(s){me.no=(me.no||0)+1;s.full=me.no%3==0}return}if(t=='reaper'){const f=[];for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)if(f.length<6&&okAt('farm',l[0].x+a,l[0].z+b)&&!l.some(e=>e.x==l[0].x+a&&e.z==l[0].z+b))f.push({t:'farm',x:l[0].x+a,z:l[0].z+b});l.push(...f)}
   if(!mods.some(m=>m.t==t))mark('first '+t,'b');l.forEach(e=>{BP.push(e);put1(e)});mods.push({t,x:l[0].x,z:l[0].z,src:s,l})}};return me};
 /* the cure machine has to be close to the fire, which is built over by then: knock down whatever's in the way and give it a generator of its own */

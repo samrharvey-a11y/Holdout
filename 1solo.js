@@ -3,7 +3,7 @@
 /* size = squares across. grid = how far a windmill reaches. heat = how fast noise builds up. horde = first big one, then the fewest and most nights between them */
 const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
  /* lead = seconds of warning before zombies set off. gap = seconds between daytime attacks, fewest and most. hp and dmg = how much tougher they are than in a camp */
- lead:12,gap:[80,160],hp:1.2,dmg:1.2,
+ lead:12,/* and with a lookout */look:30,gap:[80,160],hp:1.2,dmg:1.2,
  /* once danger passes late, every zombie gets this much tougher for each step, and hordes grow by an extra swell */
  late:7,tough:.04,swell:2,
  /* age = how much danger each new age adds. again = the first night with a second attack before morning. friend = how much bigger attacks get for each extra player. */
@@ -16,22 +16,22 @@ const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
 const RKS=['plank','gear','oil','steel','copper','circuit','sample','serum'];
 Object.assign(B,{
  bench:{n:'Workbench',tab:'Basics',c:{wood:20,stone:8},hp:140,t:5,room:0,d:'Learn new machines here, and build weapons from parts.'},
- lookout:{n:'Lookout',tab:'Basics',c:{wood:15},hp:80,t:3,room:0,d:'Orange arrows on the ground show which way tonight\'s zombies will come from. One is enough.'},
+ lookout:{n:'Lookout',tab:'Basics',c:{wood:15},hp:80,t:3,room:0,d:'Spots attacks half a minute before they set off. Orange arrows on the ground then show which way they\'re coming from. One is enough.'},
  fire:{n:'Move the campfire',tab:'Basics',hp:1,t:0,room:1,d:'Moves your campfire here. The zombies lose your trail, so the next horde comes a day later and is a day weaker. The first move is half price, and each one after costs more.'},
  store:{n:'Store',tab:'Basics',c:{wood:20,stone:5},hp:140,t:3,room:0,d:'Takes whatever the machines touching it make, and anything a belt brings. You can unload here too. Tap it to send something back out on a belt.'},
- belt:{n:'Belt',tab:'Basics',c:{wood:1},hp:30,t:.2,room:0,need:'belts',d:'Drag from one machine to the next. It carries things the way you drag.'},
- furnace:{n:'Furnace',tab:'Make',c:{stone:40,wood:10},hp:170,t:6,room:0,need:'kiln',d:'Turns 1 ore and 1 wood into 1 iron. Needs no wind.'},
- windmill:{n:'Windmill',tab:'Basics',c:{wood:50,stone:20,iron:4},hp:150,t:7,room:0,need:'wind',d:'Powers 3 machines within 8 squares. Where windmills overlap, they share the work.'},
+ belt:{n:'Belt',tab:'Basics',c:{wood:1},hp:30,t:.2,room:0,need:'belts',d:'Drag from one machine to the next. It carries things the way you drag. Tap one to turn or split it.'},
+ furnace:{n:'Furnace',tab:'Make',c:{stone:40,wood:10},hp:170,t:6,room:0,need:'kiln',d:'Turns 1 ore and 1 wood into 1 iron. Load it by hand or by belt. It needs no power.'},
+ windmill:{n:'Windmill',tab:'Power',c:{wood:50,stone:20,iron:4},hp:150,t:7,room:0,need:'wind',d:'Powers 3 machines within 8 squares, for free. Where windmills overlap, they share the work. The lamp on a machine is green when it has power.'},
  feller:{n:'Tree feller',tab:'Gather',c:{wood:40,iron:6},hp:130,t:6,room:0,need:'wind',d:'Cuts wood from trees within 4 squares and replants as it goes, so they never run out. Faster with 4 trees or more.'},
  breaker:{n:'Rock breaker',tab:'Gather',c:{wood:30,stone:20,iron:8},hp:150,t:6,room:0,need:'breaker',d:'Chips stone and ore from rocks within 4 squares, and never runs out. Faster with 4 rocks or more.'},
  sawmill:{n:'Sawmill',tab:'Make',c:{wood:50,iron:6},hp:140,t:6,room:0,need:'sawmill',d:'Cuts 2 wood into 1 plank.'},
- toolmaker:{n:'Toolmaker',tab:'Make',c:{plank:20,stone:20,iron:8},hp:140,t:7,room:0,need:'toolmaker',d:'Turns 1 plank and 1 iron into 1 gear.'},
+ toolmaker:{n:'Toolmaker',tab:'Make',c:{plank:20,stone:20,iron:8},hp:140,t:7,room:0,need:'toolmaker',d:'Turns 1 plank and 1 iron into 1 gear. Later machines need a lot of these, so build two.'},
  reaper:{n:'Harvester',tab:'Food',c:{wood:20,plank:15,iron:4},hp:120,t:6,room:0,need:'reaper',d:'Works up to 6 farm plots within 2 squares, day and night.'},
  cross:{n:'Belt crossing',tab:'Basics',c:{plank:4,gear:1},hp:60,t:1,room:0,need:'cross',d:'Belts carry straight on through it, both ways at once. Build it where two belts meet, or tap a belt to turn it into one.'},
- boiler:{n:'Boiler',tab:'Basics',c:{stone:60,iron:25,gear:8},hp:220,t:8,room:0,need:'steam',d:'Burns wood or oil to power 9 machines within 12 squares. Oil lasts five times longer. It only burns while something is using it, and it is very loud.'},
+ boiler:{n:'Boiler',tab:'Power',c:{stone:60,iron:25,gear:8},hp:220,t:8,room:0,need:'steam',d:'Burns wood or oil to power 9 machines within 12 squares. Oil lasts five times longer. It only burns while something is using it, and it is very loud.'},
  pump:{n:'Oil pump',tab:'Gather',c:{plank:20,iron:15,gear:6},hp:150,t:7,room:0,need:'steam',d:'Draws oil from tar pits within 4 squares, and never runs out. Faster with 4 pits or more.'},
  bore:{n:'Steam drill',tab:'Gather',c:{steel:12,gear:8,stone:30},hp:200,t:8,room:0,need:'bore',d:'Digs iron ore out of the ground, twice as fast as a rock breaker. It works anywhere in the hills or the snow, with no rocks needed.'},
- steelworks:{n:'Steelworks',tab:'Make',c:{stone:60,iron:30,gear:10},hp:200,t:8,room:0,need:'steelworks',d:'Turns 2 iron and 1 oil into 1 steel.'},
+ steelworks:{n:'Steelworks',tab:'Make',c:{stone:60,iron:20,gear:8},hp:200,t:8,room:0,need:'steelworks',d:'Turns 2 iron and 1 oil into 1 steel. Keep an oil pump and two furnaces feeding it.'},
  steamgun:{n:'Steam cannon',tab:'Defence',c:{steel:15,gear:10,stone:20},hp:260,t:8,room:0,need:'steamgun',d:'Fires iron at groups within 11 squares, and hits everything near where it lands. Feed it iron by belt or by hand.'},
  dynamo:{n:'Generator',tab:'Power',c:{steel:20,gear:15,copper:10},hp:240,t:8,room:0,need:'electric',d:'Burns oil to power 18 machines. It feeds anything within 8 squares, and any pylon within 12. Loud.'},
  pylon:{n:'Pylon',tab:'Power',c:{steel:2,copper:2},hp:90,t:2,room:0,need:'electric',d:'Carries power up to 12 squares to the next pylon, and gives it to machines within 8.'},
@@ -40,16 +40,16 @@ Object.assign(B,{
  assembler:{n:'Assembler',tab:'Make',c:{steel:20,gear:15,copper:10},hp:180,t:8,room:0,need:'assembler',d:'Turns 2 copper and 1 gear into 1 circuit.'},
  tesla:{n:'Shock tower',tab:'Defence',c:{steel:15,copper:10,circuit:10},hp:240,t:8,room:0,need:'tesla',d:'Lightning that jumps between 4 zombies and goes straight through armour. Needs no ammo, but uses as much power as 3 machines.'},
  drone:{n:'Drone pad',tab:'Defence',c:{steel:12,circuit:14},hp:150,t:8,room:0,need:'drone',d:'Mends buildings and reloads guns within 14 squares, from your stores. Uses as much power as 2 machines.'},
- lab:{n:'Laboratory',tab:'Make',c:{steel:25,circuit:15,copper:15},hp:200,t:9,room:0,need:'lab',d:'Turns 1 sample and 2 food into 1 serum. Uses as much power as 2 machines. It eats the same food you do, so grow plenty.'},
+ lab:{n:'Laboratory',tab:'Make',c:{steel:25,circuit:15,copper:15},hp:200,t:9,room:0,need:'lab',d:'Turns 1 sample and 2 food into 1 serum. Uses as much power as 2 machines. It eats the same food you do, so grow plenty. Samples come from the frozen labs in the snow, and from cages.'},
  fisher:{n:'Fishing hut',tab:'Food',c:{plank:30,steel:12,gear:10},hp:150,t:8,room:0,need:'fishing',d:'Hauls in fish day and night, in any weather, with no farm. Build it on the coast, right by the sea. Best with open water all along one side.'},
- cure:{n:'Cure machine',tab:'Make',c:{steel:80,circuit:50,gear:40,copper:40,plank:40,serum:20},hp:900,t:20,room:0,need:'cure',d:'Turns serum into a cure for everyone. It only works in the dark, and it has to work for five nights. Every one of those nights a horde comes for it from all sides. It needs as much power as 6 machines and about 23 serum a night, so fill it before dusk.'},
- cage:{n:'Cage',tab:'Defence',c:{steel:12,gear:8,circuit:2},hp:300,t:7,room:0,need:'cage',d:'Grabs any ordinary zombie that comes close and takes 4 samples from it. Put it where they walk. Needs no power, but the groaning is noisy.'},
+ cure:{n:'Cure machine',tab:'Make',c:{steel:100,circuit:80,gear:50,copper:60,plank:40,serum:20},hp:900,t:20,room:0,need:'cure',d:'Turns serum into a cure for everyone. It only works in the dark, and it has to work for five nights. Every one of those nights a horde comes for it from all sides. It needs as much power as 6 machines and about 23 serum a night, so fill it before dusk.'},
+ cage:{n:'Cage',tab:'Defence',c:{steel:12,gear:8,circuit:2},hp:300,t:7,room:0,need:'cage',d:'Draws in ordinary zombies, grabs one at a time and takes 6 samples from each. They can\'t break it, so put it outside your walls where they walk, with a belt to a store or a laboratory. Needs no power.'},
  darter:{n:'Dart tower',tab:'Defence',c:{steel:18,circuit:12,serum:6},hp:240,t:8,room:0,need:'darter',d:'One dart turns any ordinary zombie back into a person, however tough it is. It only hurts big ones. Uses 1 serum a shot.'},
  thrower:{n:'Stone thrower',tab:'Defence',c:{plank:25,iron:8,gear:4},hp:160,t:7,room:0,need:'thrower',d:'Throws stones at anything within 8 squares, all by itself. Feed it stone by belt or by hand.'}});
 /* p = needs power. burn = what it burns, and for how many seconds each. range = it shoots, and splash = how wide the hit is. i = what one go uses, o = what it makes, s = seconds a go. near = what has to be around it. z = noise */
 const MACH={bench:{},lookout:{},store:{},furnace:{i:{ore:1,wood:1},o:['iron',1],s:3.5,z:1},windmill:{z:1},feller:{p:1,near:['wood'],o:['wood',1],s:1.1,z:2},breaker:{p:1,near:['stone','ore','ruin'],o:['stone',1],s:.8,z:3},
- sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:6,hold:4,grab:1.9,z:2},fisher:{p:1,o:['food',1],s:5,z:1},/* cap = how much it can be loaded with. The rest is in 4solocure.js */cure:{p:1,load:6,i:{serum:1},cap:40},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
- boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:4,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
+ sawmill:{p:1,i:{wood:2},o:['plank',1],s:1.4,z:3},toolmaker:{p:1,i:{plank:1,iron:1},o:['gear',1],s:4,z:2},reaper:{p:1,z:1,o:['food',1]},/* hold = samples from one zombie, grab = how close it has to be */lab:{p:1,load:2,i:{sample:1,food:2},o:['serum',1],s:5,z:1},cage:{o:['sample',1],s:4,hold:6,grab:1.9,z:2},fisher:{p:1,o:['food',1],s:5,z:1},/* cap = how much it can be loaded with. The rest is in 4solocure.js */cure:{p:1,load:6,i:{serum:1},cap:40},darter:{p:1,i:{serum:1},range:10,dmg:150,cure:1,rate:2.2},thrower:{p:1,i:{stone:1},range:8,dmg:17,rate:1.1},
+ boiler:{burn:{wood:5,oil:25},z:5},pump:{p:1,near:['oil'],o:['oil',1],s:2.5,z:2},bore:{p:1,o:['ore',1],s:.8,z:5},steelworks:{p:1,i:{iron:2,oil:1},o:['steel',1],s:3,z:4},steamgun:{p:1,i:{iron:1},range:11,dmg:42,splash:1.8,rate:1.7,z:0},
  dynamo:{burn:{oil:18},z:4},pylon:{},solar:{},salvager:{p:1,near:['copper'],o:['copper',1],s:1.6,z:3},assembler:{p:1,i:{copper:2,gear:1},o:['circuit',1],s:4,z:2},/* load = how many machines' worth of power it takes */tesla:{p:1,load:3,range:9,dmg:32,chain:4,rate:1.2},drone:{p:1,load:2,z:1,mend:14}};
 for(const t of[...Object.keys(MACH),'belt','cross','fire'])B[t].solo=1;
 /* moving the campfire costs more each time */
@@ -75,25 +75,25 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['sails','Bigger sails','Every windmill powers 5 machines, up from 3',{plank:50,gear:12},'windmill'],
  ['steam','The age of steam','Unlocks boilers and the oil pump, and opens the next age. The oil is in the marsh',{plank:60,gear:20,iron:40,oil:10},'boiler']]},
  {n:'Steam',i:'boiler',key:'steam',l:[
- ['steelworks','Steelworks','Unlocks a machine that makes steel from iron and oil',{iron:40,gear:15,oil:15},'steelworks'],
+ ['steelworks','Steelworks','Unlocks a machine that makes steel from iron and oil',{iron:30,gear:10,oil:10},'steelworks'],
  ['bore','Steam drill','Unlocks a drill that digs ore anywhere in the hills',{steel:12,gear:15},'bore'],
  ['steamgun','Steam cannon','Unlocks a cannon that hits whole groups by itself',{steel:20,gear:15},'steamgun'],
- ['steelw','Steel plating','Walls and gates have twice the health again',{steel:30,stone:80},'wall'],
+ ['steelw','Steel plating','Walls and gates have twice the health again, and need some iron as well as stone',{steel:20,stone:80},'wall'],
  ['oiled','Oiled gears','Machines that use power work 40% faster',{oil:50,gear:25},'oil'],
- ['pressure','High pressure','Every boiler powers 14 machines, up from 9',{steel:35,gear:25},'boiler'],
- ['electric','The age of electricity','Unlocks generators, pylons and the salvager, and opens the next age. The copper is in the dead city',{steel:40,gear:30,copper:20},'dynamo']]},
+ ['pressure','High pressure','Every boiler powers 14 machines, up from 9',{steel:25,gear:20},'boiler'],
+ ['electric','The age of electricity','Unlocks generators, pylons and the salvager, and opens the next age. The copper is in the dead city',{steel:30,gear:25,copper:20},'dynamo']]},
  {n:'Electric',i:'tesla',key:'electric',l:[
  ['assembler','Assembler','Unlocks a machine that makes circuits',{steel:20,copper:25},'assembler'],
  ['solar','Solar panels','Unlocks silent power that needs no fuel',{circuit:10,steel:15},'solar'],
- ['tesla','Shock tower','Unlocks a tower that throws lightning, and needs no ammo',{circuit:15,steel:20},'tesla'],
+ ['tesla','Shock tower','Unlocks a tower that throws lightning, and needs no ammo',{circuit:20,steel:25},'tesla'],
  ['drone','Drones','Unlocks a pad whose drone mends and reloads for you',{circuit:20,gear:20},'drone'],
  ['quiet','Silencers','Every machine makes 40% less noise',{circuit:12,oil:40},'noise'],
- ['motors','Electric motors','Machines that use power work 40% faster again',{circuit:20,copper:40},'speed'],
- ['hvolt','High voltage','Every generator powers 30 machines, up from 18',{circuit:15,copper:30},'pylon'],
+ ['motors','Electric motors','Machines that use power work 40% faster again',{circuit:30,copper:50},'speed'],
+ ['hvolt','High voltage','Every generator powers 30 machines, up from 18',{circuit:25,copper:40},'pylon'],
  ['coat','Heated coats','The cold of the snow can\'t hurt you',{circuit:8,copper:15},'coat'],
- ['lab','The age of the lab','Unlocks the laboratory, and opens the next age. The samples are in the snow, high up past the hills',{circuit:25,steel:40,sample:15},'lab']]},
+ ['lab','The age of the lab','Unlocks the laboratory, and opens the next age. The samples are in the snow, high up past the hills',{circuit:60,steel:60,sample:15},'lab']]},
  {n:'Lab',i:'lab',key:'lab',l:[
- ['cage','Cages','Unlocks a cage that catches zombies alive, for samples',{steel:20,circuit:10,sample:5},'cage'],
+ ['cage','Cages','Unlocks a cage that catches zombies alive, for samples. The labs in the snow run out, and this doesn\'t',{steel:20,circuit:10,sample:5},'cage'],
  ['lamps','Grow lamps','Crops grow 60% faster, and winter doesn\'t slow them',{circuit:20,copper:30},'lamps'],
  ['fishing','Fishing huts','Unlocks a machine that brings in food from the sea',{gear:20,steel:20,plank:40},'fisher'],
  ['vaccine','Vaccine','You and your friends have 50% more health',{serum:15,food:40},'vaccine'],
@@ -103,8 +103,8 @@ const AGES=[{n:'Hand',i:'tools',l:[
  {n:'The cure',i:'cure',key:'cure',l:[
  ['battery','Backup battery','The cure machine runs for 30 seconds without power',{circuit:30,copper:40},'battery'],
  ['casing','Armoured casing','The cure machine has twice the health',{steel:60},'casing'],
- ['volun','Call for help','People you\'ve cured come back to fight beside you on the nights the machine runs',{serum:10,food:60},'volun']]}];
-/* weapon parts. d = damage, r = time between hits, far = extra reach, all = hits a whole group, chop and mine = how much faster it gathers, burn = damage a second, shove = how far it knocks them, pierce = goes through armour, leech = health back from each kill.
+ ['volun','Call for help','Two people come to fight beside you on the nights the machine runs, and one more for every three you\'ve cured, up to ten',{serum:10,food:60},'volun']]}];
+/* weapon parts. d = damage, r = time between hits, far = extra reach, all = hits a whole group, chop and mine = how much faster it gathers, burn = damage a second, shove = how far it knocks them, pierce = goes through armour, leech = health back from each kill, and it cures what it kills. zap = the share of a hit that jumps on to two more.
    s draws the part, for a picture 100 wide and 40 high with the handle running left to right */
 const PART={h:{
  rock:{n:'Rock',d:17,c:{stone:6},s:'<path fill="#8d8e88" d="M72 8l14 2 8 9-5 12-15 2-8-10z"/><path fill="#a9aaa3" d="M72 8l14 2-6 8-12 2z"/>'},
@@ -128,8 +128,8 @@ x:{
  nails:{n:'Nails',a:'spiked',d:1.25,c:{scrap:12},s:'<path stroke="#dfe3e6" stroke-width="2.500" d="M68 12l-4-9M62 13l-6-8M68 28l-4 9M62 27l-6 8"/>'},
  rag:{n:'Burning rag',a:'burning',burn:9,c:{wood:10,scrap:6},s:'<path fill="#f08a3c" d="M60 24c-4-9 4-12 4-21 9 7 10 14 4 21z"/><path fill="#ffe08a" d="M63 24c-2-5 2-6 2-10 4 4 4 7 1 10z"/>'},
  tar:{n:'Flaming tar',a:'flaming',burn:24,c:{oil:12},s:'<path fill="#d9482b" d="M56 26c-6-12 5-15 4-25 12 8 14 18 6 25z"/><path fill="#ffb347" d="M60 26c-4-7 3-9 2-15 7 6 7 11 2 15z"/><ellipse fill="#1d1a22" cx="62" cy="26" rx="7" ry="3"/>'},
- cell:{n:'Power cell',a:'charged',d:1.45,c:{circuit:6,copper:8},s:'<rect fill="#d08a4a" x="54" y="11" width="12" height="18" rx="2"/><path fill="#7fe0ff" d="M61 13l-4 8h3l-1 6 5-8h-3z"/>'},
- vial:{n:'Healing vial',a:'healing',leech:4,c:{serum:8},s:'<rect fill="#e4eef0" x="54" y="11" width="12" height="18" rx="3"/><rect fill="#4fd0a0" x="56" y="17" width="8" height="10" rx="2"/><path fill="#fff" d="M59 18h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>'},
+ cell:{n:'Power cell',a:'charged',d:1.2,zap:.5,c:{circuit:6,copper:8},s:'<rect fill="#d08a4a" x="54" y="11" width="12" height="18" rx="2"/><path fill="#7fe0ff" d="M61 13l-4 8h3l-1 6 5-8h-3z"/>'},
+ vial:{n:'Healing vial',a:'healing',leech:6,c:{serum:8},s:'<rect fill="#e4eef0" x="54" y="11" width="12" height="18" rx="3"/><rect fill="#4fd0a0" x="56" y="17" width="8" height="10" rx="2"/><path fill="#fff" d="M59 18h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>'},
  weight:{n:'Lead weight',a:'heavy',d:1.12,shove:.9,c:{iron:6},s:'<rect fill="#40484e" x="58" y="12" width="9" height="16" rx="2"/>'}}};
 /* ways to lose */
 const DIE={bed:['Wake by the fire','You drop what you carried and wake up. The world never ends','rest'],few:['Three lives','You wake weaker each time, and the third is the last','hp'],one:['One life','See how many days you can last','grave']};

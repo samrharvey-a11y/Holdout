@@ -35,8 +35,8 @@ const B={
  pit:{n:'Stone pit',tab:'Work',c:{wood:70,stone:20,scrap:30},hp:200,t:10,room:1,wild:1,need:'pit',d:'Stone that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
  still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 6 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
  lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
-/* once walls are stone, they cost stone */
-for(const[k,w,s]of[['wall',{wood:3},{stone:3}],['gate',{wood:8},{wood:3,stone:6}]])Object.defineProperty(B[k],'c',{get:()=>has('stone')?s:w});
+/* walls cost whatever they're made of: wood, then stone, then iron on top */
+for(const[k,w,s,m]of[['wall',{wood:3},{stone:3},{stone:3,iron:1}],['gate',{wood:8},{wood:3,stone:6},{wood:3,stone:6,iron:2}]])Object.defineProperty(B[k],'c',{get:()=>has('steelw')?m:has('stone')?s:w});
 /* the job each building gives people. You can post them to it, up to how many fit */
 const JOBAT={still:'crafter',pit:'gatherer',turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','still','mine','pit','lodge','clinic'].includes(b.t)?3:1;
 /* the buildings that never run dry: where each one goes, what it gives, and the seconds of work for each piece */
@@ -189,14 +189,14 @@ const LAND={forest:['Forest','Open ground on every side'],river:['River','A rive
 /* crowd = how much more of its health each extra player nearby has to get through */const NEST={crowd:1.1,/* from this day its guards hit this much harder than usual, instead of `d` */late:[20,1.05],hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
 /* a Bloater's blast: r = how far walls are destroyed, far = how far they crack, near = how far other buildings are hit, crack and hit = the share of full health lost */
 /* fuse = seconds it hisses before going off. hunt = how far off it goes for people, light = how close it gets before it stops, calm = how far they have to get for it to give up */
-const BURST={fuse:1.5,hunt:7,light:1.9,calm:3.6,/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
+const BURST={fuse:1.5,hunt:7,light:1.9,/* and to a building: right up against it, or the blast takes fewer walls */wall:1.3,calm:3.6,/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
 /* an empty den fills again: days = the soonest, p = the chance each morning after that */
 const DEN={days:5,p:.25};
 /* where the infirmary's beds stand round it */
 const BEDS=[[-1.3,1.15],[0,1.45],[1.3,1.15],[-1.3,-.35],[1.3,-.35]];
 /* a campaign chapter that asks for nests has smaller ones */
 const nestK=()=>gs.gm=='story'&&chap().nest||1,nestHp=()=>NEST.hp*nestK();
-const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.65,d:10,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.6,d:9,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1.15,d:26,g:4},plate:{n:'Armoured',c:0x7f8a86,s:1.1,h:1.7,sp:1.25,d:13,g:4},drown:{n:'Drowned',c:0x5b9488,s:1.05,h:1.5,sp:1.2,d:12,g:3},ice:{n:'Frozen',c:0x9cc4d6,s:1.05,h:2.2,sp:1.05,d:14,g:3},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},choke:{n:'Choker',c:0x7d9440,s:1.15,h:2.4,sp:1.2,d:9,g:3},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25,b:'It hits very hard'},
+const ZK={walk:{n:'Walker',c:0x6f9160,s:1,h:1,sp:1.65,d:10,g:1},run:{n:'Sprinter',c:0xb6c15a,s:.85,h:.55,sp:3.6,d:9,g:1},brute:{n:'Brute',c:0x59704f,s:1.55,h:4.5,sp:1.15,d:26,g:4},plate:{n:'Armoured',c:0x7f8a86,s:1.1,h:1.7,sp:1.25,d:13,g:4},drown:{n:'Drowned',c:0x5b9488,s:1.05,h:1.5,sp:1.2,d:12,g:3},ice:{n:'Frozen',c:0x9cc4d6,s:1.05,h:2.2,sp:1.05,d:14,g:3},spit:{n:'Spitter',c:0xa35fa8,s:1,h:1,sp:1.3,d:10,g:2},bloat:{n:'Bloater',c:0xc79a3f,s:1.35,h:1.8,sp:1.05,d:10,g:2},choke:{n:'Choker',c:0x7d9440,s:1.15,h:2.4,sp:1.2,d:9,g:3},scream:{n:'Screamer',c:0xd9cfc4,s:1.05,h:1.3,sp:2,d:8,g:3},grub:{n:'Crop eater',c:0xd07f7a,s:.8,h:.9,sp:2.1,d:9,g:2},boss:{n:'Giant',c:0x8c3b34,s:2.7,h:11,sp:.85,d:42,g:25,b:'It hits very hard'},
  /* bosses take turns, one every five days */
  ram:{n:'Wallbreaker',c:0x7a6a58,s:2.3,h:9,sp:1,d:20,g:25,b:'It smashes walls and gates four times faster'},caller:{n:'Howler',c:0x8f5f9c,s:2.1,h:7,sp:.9,d:16,g:25,b:'It keeps calling more zombies until it falls'},douse:{n:'Drencher',c:0x4f86a0,s:2.2,h:7.5,sp:1.15,d:34,g:25,b:'It heads for your campfire and drenches it from a distance'},
  /* someone you lost, back in their own clothes */
@@ -211,7 +211,7 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound =================
    chop1.mp3 and chop2.mp3 in the sounds folder take turns as snd('chop'). Ones that start with bg- loop in the background */
-let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,rise:.5,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,hiss:.5,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
+let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,rise:.5,spit:.25,howl:.5,scream:.45,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,hiss:.5,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
 /* here = only on this screen */
 function snd(k,here){if(!here)relay('snd',k);if(!AC||!opts.sfx||!Object.hasOwn(BUF,k))return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=pickR(BUF[k]);o.playbackRate.value=rnd(.93,1.07);g.gain.value=(VOL[k]||.3)*opts.sfx;o.connect(g).connect(AC.destination);o.start()}
 function loadSounds(){for(const f in SFX){const k=f.replace(/\d+$/,''),d=AC.decodeAudioData(Uint8Array.from(atob(SFX[f]),c=>c.charCodeAt(0)).buffer,b=>{if(!f.startsWith('bg-'))return void(BUF[k]=BUF[k]||[]).push(b);const o=AC.createBufferSource(),g=LOOP[k.slice(3)]=AC.createGain();g.gain.value=0;o.buffer=b;o.loop=true;o.connect(g).connect(AC.destination);o.start()},()=>{});if(d)d.catch(()=>{})}}
