@@ -60,6 +60,8 @@ r=await ev(()=>{const no=craft('axe','stick','');mk1('bench',0,4);P.z=C+3;const 
 assert.deepEqual(r,{no:false,a:true,paid:14,again:0,n:'Axe',own:6,bad:false});
 r=await ev(()=>{craft('saw','stick','rag');draw(.02);P.x=C+8;P.z=C+8;const a=addZ('walk',C+9,C+8,{goal:'guard',hx:C+9,hz:C+8}),b=addZ('walk',C+9.3,C+8.4,{goal:'guard',hx:C+9,hz:C+8});a.hp=b.hp=200;P.cd=0;step(.02);const h=[200-a.hp,200-b.hp];go(.7);return{h,burn:a.burn>0,tool:P.tl,pole:wepStat({h:'spike',l:'pole',x:''}).far>1}});
 assert.equal(Math.round(r.h[0]),30);assert.equal(Math.round(r.h[1]),18);assert(r.burn&&r.pole);assert.equal(r.tool,'wsawstickrag');
+// tapping a part twice makes the weapon
+r=await ev(()=>{P.x=C;P.z=C+3;sheet({k:'craft'});view.w={...wepOf(P)};XTRA.part('h','axe');const one=wepOf(P).h;XTRA.part('h','axe');const two=wepOf(P).h;open_(null);return[one,two]});assert.deepEqual(r,['saw','axe']);
 // a stone thrower shoots by itself, and uses stone
 await yard();
 assert(await ev(()=>{mk1('windmill',7,9);const t=mk1('thrower',7,7);t.inq.stone=20;P.x=C-10;const z=addZ('walk',C+12,C+7,{goal:'fire'});go(12);return z.dead&&t.inq.stone<20}));

@@ -109,7 +109,7 @@ function draw(dt){const p2=panel&&!net.on?0:dt;dark+=((night?1:clamp((time-(T.da
  /* camAt = somewhere you asked to be shown. Walking brings you back */
  if(camAt&&(camAt.t<performance.now()||inp.x||inp.z))camAt=null;const to=camAt||{x:P.vx,z:P.vz};cx.x+=(to.x-cx.x)*Math.min(1,dt*6);cx.z+=(to.z-cx.z)*Math.min(1,dt*6);const q=zoom*(cam.aspect<1?1.2:1);cam.position.set(cx.x,15*q,cx.z+11*q);cam.lookAt(cx.x,0,cx.z);if(jolt&&hyp(jolt.x-P.x,jolt.z-P.z)<jolt.r){cam.position.x+=rnd(-1,1)*jolt.t*.7;cam.position.z+=rnd(-1,1)*jolt.t*.7}cam.updateMatrixWorld();
  const sh=17*Math.max(1,Math.min(1.6,q));if(sun.shadow.camera.right!=sh){Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh});sun.shadow.camera.updateProjectionMatrix()}
- sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();if(!ghost.visible)lightUp([]);showFed();drawBelts();drawFreed(p2);drawCure(p2);richDraw(p2);R.render(S,cam);overlay(dt);ringAt()}
+ sun.position.set(cx.x-9,20,cx.z+7);sun.target.position.set(cx.x,0,cx.z);if(seenDirty)paintFog();if(!ghost.visible)lightUp([]);showFed();drawBelts();drawFreed(p2);drawCure(p2);drawLook();richDraw(p2);R.render(S,cam);overlay(dt);ringAt()}
 function size(){R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);OP=Math.min(devicePixelRatio,2);oc.width=innerWidth*OP;oc.height=innerHeight*OP;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
 const mctx=$('mini').getContext('2d');let lt=0,ut=0,mt=0,slow=0,fr=0,mg=-1,hqSlow=0;
 function loop(t){const raw=(t-lt)/1000||0,dt=Math.min(.05,raw);lt=t;if(panel=='pStart'){home(dt);netTick();return requestAnimationFrame(loop)}/* menus pause the game, unless a friend is playing too */

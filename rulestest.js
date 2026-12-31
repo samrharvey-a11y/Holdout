@@ -51,6 +51,9 @@ await is('stone walls cost stone',()=>{setup();const a=JSON.stringify(B.wall.c);
 await is('day attack',()=>{setup();spawn('walk',0);const z=zs.at(-1);z.goal='guard';z.x=C+CAMP[camp].r+3;z.z=C;z.hx=z.x;z.hz=z.z;P.x=C-15;P.z=C;run(.5);return z.goal},'fire');
 await is('they go for the fire',()=>{setup();addB('shelter',C+4,C);P.x=C-20;P.z=C;for(let i=0;i<14;i++){spawn('walk',0);const z=zs.at(-1);z.x=C+3+i%3*.6;z.z=C-2+(i/3|0)*.6}const h=HQ.hp;run(8,()=>{night=true;time=5});return[rout,HQ.hp<h]},[true,true]);
 // it all survives a save, and camps from before squads still load
+await is('killed by hand, a bloater stays quiet',()=>{setup();const w=addB('wall',C+7,C+3),z=()=>addZ('bloat',C+7.5,C+2.2,{goal:'guard'});hurtZ(z(),1e9,P);const safe=!w.gone&&w.hp==maxHp(w);hurtZ(z(),1e9);return[safe,!!w.gone]},[true,true]);
+await is('a bell when the camp is hit',()=>{setup();const o=snd,l=[];snd=k=>l.push(k);const w=addB('wall',C+4,C+3);almT=-99;hurtB(w,1);hurtB(w,1);tt+=9;hurtB(w,1);snd=o;return l.filter(k=>k=='bell').length},2);
+await is('each nest cleared makes attacks smaller',()=>{setup();day=12;const l=[raidPlan().length];for(const q of zones.filter(q=>q.k=='nest')){q.dead=1;l.push(raidPlan().length)}return l.every((n,i)=>!i||n<l[i-1])},true);
 await is('saved',()=>{setup();const n=zones.find(q=>q.k=='nest'),q=hire('patrol');q.sq=2;CMD.squad(1,'attack',n);CMD.squad(0,'guard',50,51);glut.food=3;weary=1;save();reset(getSave());return[squads.map(s=>s.o).join(),squads[1].q===zones.find(q=>q.k=='nest'),squads[0].x,ppl[0].sq,glut.food,weary]},['guard,attack,patrol',true,50,2,3,1]);
 await is('old save',()=>{const d=getSave();for(const k of['squads','glut','weary','rung'])delete d[k];d.glut=[0,0,3];reset(d);run(1);return[squads.length,JSON.stringify(glut),weary]},[3,'{}',0]);
 assert.deepEqual(errs,[]);console.log('ok')}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})

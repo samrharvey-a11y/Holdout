@@ -104,7 +104,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Clearing all three nests wins, then endless.
 - Hidden crates (`hid`) hold double, because crates are a big share of a camp's income: hiding them without that cost most camps the game. Simulated evening camps are the measure: about half won before zombies were made more dangerous.
 - Nests are meant to be a fight for your life early on. Their numbers are `NEST` in `1data.js`: guards are never weaker than night `NEST.lv`, hit less hard from day 20 (`late`), hurting one at the nest wakes them all, it keeps calling more, sends a wave at each quarter of health (a Giant at half), and heals once you've left. The campaign chapter that asks for two has smaller ones (`nest:` in `CH`, read by `nestK()`). `crowd` makes a nest tougher for each extra player beside it. `node nestbot.js [camp|solo] [tries] [file] [players]` sends skilled players at one on eight different days. Run it after changing `NEST` or the weapons.
-- Bloaters burst when they reach a building, or when killed (`BURST`, `burst()`): near walls go, further walls lose half, other buildings lose 70%. The fire, the bridge and the cure machine only lose 100 health.
+- Bloaters burst when they reach a building, or when killed (`BURST`, `burst()`), but not when a player kills one by hand, with a bow, or by setting it alight. That's a reward for skill, so pass the player as `by` to `hurtZ()` for any new player attack. Stands, machines and soldiers still set them off. When one bursts: near walls go, further walls lose half, other buildings lose 70%. The fire, the bridge and the cure machine only lose 100 health.
 - A gate faces along whatever is beside it (`faceG()`), whichever was built first. Fallen ones keep their facing in `ruins`, and builders put gates back before walls. Tapping a wall offers a gate (`toGate()`).
 - Wolves bite once, dash off (`z.away`, set in `winding()`), then come round again. A cleared den fills again from `DEN.days` later (`denBack()`), unless something is built beside it.
 - Under the Gatherer slider, `gathers()` sets how many stick to each resource (`CMD.gather`). The rest are balanced, which is `focus` 'auto'.
@@ -165,6 +165,14 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - `node solotest.js` checks the solo world, `node steamtest.js` its marsh and steam age, `node electrictest.js` its city, electric age, late hordes and build panel, and `node labtest.js` its snow, cold, lab age and cures. `node curetest.js` checks the cure machine and the ending, and `node coasttest.js` the coast. `npm i peer`, then `node sololink.js` checks a friend joining one.
 - Buttons with `data-a="x:..."` are all handled by `xDo()`.
 
+### Solo world, attacks
+
+- Each stretch between hordes goes: small attacks that grow a little each day, the horde, one quiet night (`restN()`), then small attacks again. Hordes are 4 to 7 nights apart and each is bigger than the last.
+- Attacks are kept apart by `busyS()`: at least `SW.apart` seconds from one setting out to the next, up to twice that while the last is still being fought, and longer after a horde. Noise waits at 100 until then. Nothing comes on a horde day before dusk, or on any day so close to dusk that it would hold up the first night attack (`duskS()`): without that, two nights in three were empty. The second attack of a night sets out just before dawn, and is dropped if the first is still going. Before, two could come 24 seconds apart, with a noise attack on top.
+- Each nest cleared takes 12% off every attack (`SW.nest`), and it adds up. It used to be 30% off, and only once all were cleared. In a camp each nest is 15 points off, and clearing the last one no longer puts attacks back up.
+- `aimN()` settles each morning where tonight's attacks come from (`gs.w.an`, and `as` sides), and `drawLook()` shows it as arrows once there's a Lookout. Attacks on a loud machine come from their own direction. Camps have scouts for this, so the Lookout is only in solo.
+- A bell rings when a building in camp is hit, in every mode, at most every 8 seconds (`almT` in `hurtB()`).
+
 ### Solo world, belts and power
 
 - Nothing is labelled in the solo world, places or zombies, so that exploring means something. `gs.at` is still kept there, and only the prompts use it, to say which way to go. The Search tag on a ship stays, as it says what you can do, not where.
@@ -208,6 +216,8 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Difficulty numbers are in `T` at the top of `1data.js`.
 
 - Medium and Large maps, and Extra hard, are tested for working, not for being fair.
+- Keeping solo attacks apart (`SW.apart`) made it easier: `soloplayer.js` over eight worlds each way to day 32 (habits `wgb`) met 22 zombies a day instead of 34, and lost 10 buildings a day instead of 14. All eight reached the lab, usually by day 21, where seven did before, usually around day 29. Every ordinary night still had an attack, but a second one was rare. Neither side ever lost its fire. The test player doesn't clear nests or use a Lookout, so neither is measured.
+- With Bloaters safe to kill by hand, 16 evening camps each way: 10 won, against 13 before. Too close to call, as nothing in it makes camps harder.
 - Unbreakable belts make solo a little easier. How much hasn't been measured.
 
 ## Waiting on the owner
