@@ -220,7 +220,7 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  /* stand still and your bow finds the nearest enemy */
  const far=gear.bow&&!P.mv&&nearest(zs,P,7,q=>!q.dead);if(far){face(far,'bow');if(P.cd<=0){P.cd=gear.bow>3?.55:.95;P.sw=.2;snd('arrow');const k=pDmg('bow');fire(P.x,.9,P.z,()=>[far.x,far.z],Math.max(.06,dist(far,P)*.022),mA,0,()=>hurtZ(far,k))}return}
  const f=nearest(blds,P,1.35,b=>(b.t=='farm'||b.t=='pen'&&(b.care<1||b.give))&&ready(b)&&!b.by&&!minded(b));if(f&&!P.mv){face(cen(f),'hoe');f.by=P;tend(f,dt*1.2);return}
- const r=nearest(blds,P,1.8,b=>b.hp<maxHp(b)-1);if(r&&!foes(P.x,P.z,7)){if(mend(r,26*(P.role=='builder'?2:1)*dt)){face(cen(r),'hammer');return}if(!(P.nag>tt)){P.nag=tt+5;tell(P,'Repairing this '+B[r.t].n.toLowerCase()+' takes '+cost(fixCost(r))+'. You\'re short of '+r.lack+'.',4)}}
+ const r=nearest(blds,P,1.8,b=>b.hp<maxHp(b)-1);if(r&&!foes(P.x,P.z,7)){if(mend(r,mendR(r)*(P.role=='builder'?2:1)*dt)){face(cen(r),'hammer');return}if(!(P.nag>tt)){P.nag=tt+5;tell(P,'Repairing this '+B[r.t].n.toLowerCase()+' takes '+cost(fixCost(r))+'. You\'re short of '+r.lack+'.',4)}}
  if(solo()&&!P.mv&&workMach(dt))return;
  const n=nearN(P,1.45);if(n)return work(n);
  const w=nearest(blds,P,1.7,b=>(b.t=='hut'&&rs.length||(b.t=='smelter'||b.t=='still')&&work1(b)||WELL[b.t]&&sum(P.bag)<bagCap())&&ready(b));if(w){if(w.t=='hut'){face(cen(w),'read');rsAt(w).t+=dt*.9*study()}else if(WELL[w.t]){face(cen(w),w.t!='lodge'?'mine':'chop');shaft(w,P.bag,dt*(P.role=='gatherer'?1.4:1)*(has('tools')?1.4:1))}else{face(cen(w),'hammer');smelt(w,dt)}}}
@@ -241,6 +241,8 @@ const rsAt=b=>rs[blds.filter(o=>o.t=='hut'&&ready(o)).indexOf(b)]||rs[0];
 function tend(b,dt){if(b.t=='pen'){if(b.give){gain('food',b.give,b.x+.5,b.z+.5);b.give=0;snd('tend')}b.care+=dt/6;return}const w=T.cropWork*(has('compost')?.85:1);b.gr=(b.gr||0)+dt/w*growth();if(b.gr>=1){b.gr=0;gain('food',T.cropFood+(has('irrigate')?2:0)+(has('bumper')?3:0),b.x+.5,b.z+.5);snd('tend');return true}}
 /* put dt seconds of work into an unfinished building */
 function raise(b,dt){const u=Math.min(b.con,dt);b.con-=u;b.hp=Math.min(maxHp(b),b.hp+maxHp(b)*.75*u/B[b.t].t);if(b.con<1e-6){b.con=0;snd('build');gridV++}}
+/* health a second. It follows how long the building takes to put up, so tougher walls don't take longer to mend */
+const mendR=b=>b.hq?26:Math.max(26,maxHp(b)*1.2/B[b.t].t);
 /* repairs use up what the building was made from. False if something has run out */
 function mend(b,n){const m=maxHp(b),c=madeOf(b),d=isWild(b)?nearDepot(b.x,b.z):null;n=Math.min(n,m-b.hp);b.lack=Object.keys(c).find(k=>!canAt({[k]:1},d));if(b.lack){b.short=tt+5;return false}
  /* pay a whole unit up front, then use it up */
@@ -325,7 +327,7 @@ function stepPeople(dt){claimed=new Set();budget=6;const sh=shift();for(const p 
      gap=o=>free(o)&&!(o.bad>tt)&&canAt(B[o.t].c,isWild(o)?nearDepot(o.x,o.z):null)&&!foes(o.x+.5,o.z+.5,eng?1.2:8)&&near(o)&&(!isWild(o)||o.t=='depot'||nearDepot(o.x,o.z)),
      redo=r=>{done=true;take(r);if(goTo(p,r.x+.5,r.z+.5,1.4,dt,sp*(eng?1.2:1))){if(place(r.t,r.x,r.z,{w:r.w,tr:r.tr,lv:r.lv,vert:r.vert})!==1)r.bad=tt+3}else if(p.noway>1){r.bad=tt+20;p.noway=0}},
      /* drop-offs and gates first, before the walls use up the wood */lost=t=>nearest(ruins,p,99,o=>o.t==t&&gap(o)),hole=eng&&(lost('gate')||lost('wall'));if(hole){redo(hole);break}
-     const ok=o=>free(o)&&(eng||!foes(o.x+.5,o.z+.5,6))&&near(o),fire1=HQ.hp<HQ.max-1&&!(HQ.short>tt)&&!foes(HX,HZ,8)&&near(HQ)&&free(HQ);let b=fire1?HQ:nearest(blds,p,99,o=>(o.con>0||eng&&o.hp<maxHp(o)-1&&!(o.short>tt))&&ok(o))||nearest(blds,p,99,o=>o.hp<maxHp(o)-1&&!(o.short>tt)&&ok(o));if(b){done=true;p.job2=take(b);const c=cen(b);if(goTo(p,c.x,c.z,b.hq?1.9:1.35,dt,sp*(eng?1.2:1))){p.ry=Math.atan2(c.x-p.x,c.z-p.z);act(p,'hammer','hammer');if(b.con>0)raise(b,dt*2*k*(foes(b.x,b.z,8)&&!eng?.5:1));else mend(b,(eng?34:20)*k*dt);xp(p,j,dt*.09)}else if(p.noway>2)p.job2=null}
+     const ok=o=>free(o)&&(eng||!foes(o.x+.5,o.z+.5,6))&&near(o),fire1=HQ.hp<HQ.max-1&&!(HQ.short>tt)&&!foes(HX,HZ,8)&&near(HQ)&&free(HQ);let b=fire1?HQ:nearest(blds,p,99,o=>(o.con>0||eng&&o.hp<maxHp(o)-1&&!(o.short>tt))&&ok(o))||nearest(blds,p,99,o=>o.hp<maxHp(o)-1&&!(o.short>tt)&&ok(o));if(b){done=true;p.job2=take(b);const c=cen(b);if(goTo(p,c.x,c.z,b.hq?1.9:1.35,dt,sp*(eng?1.2:1))){p.ry=Math.atan2(c.x-p.x,c.z-p.z);act(p,'hammer','hammer');if(b.con>0)raise(b,dt*2*k*(foes(b.x,b.z,8)&&!eng?.5:1));else mend(b,mendR(b)*(eng?1.3:.77)*k*dt);xp(p,j,dt*.09)}else if(p.noway>2)p.job2=null}
    else{const r=lost('depot')||lost('gate')||nearest(ruins,p,99,gap);if(r)redo(r)}
    /* nothing to mend, so wait at the outpost */if(!done&&base){done=true;goTo(p,base.x+.5,base.z+.5,1.6,dt,sp)}break}
   case'gunner':{let b=at||(old&&!old.gone&&armed(old)&&ready(old)&&free(old)&&!isWild(old)&&spare(old,p)?old:null);

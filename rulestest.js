@@ -17,6 +17,7 @@ await is('building',()=>{const go=help=>{setup();P.x=help?C+5:C-9;P.z=C+4.6;plac
 await is('frail',()=>{setup();place('hut',C+5,C+3);const b=blds[0],h=b.hp;hurtB(b,5);const d=h-b.hp;b.con=0;b.hp=100;hurtB(b,5);return[d,100-b.hp]},[15,5]);
 // repairs cost a share of what it was made from, and stop when that runs out
 await is('repair',()=>{setup();const b=addB('turret',C+5,C+3,{w:'cannon'});b.hp=maxHp(b)*.5;const quote=fixCost(b),w={...res};while(b.hp<maxHp(b)-.01)if(!mend(b,1))return'stuck';const paid=Object.keys(quote).every(k=>w[k]-res[k]<=quote[k]&&w[k]-res[k]>=quote[k]-1);b.hp=50;res.iron=0;return[Object.keys(quote).sort().join(),paid,mend(b,1),b.hp,b.lack]},['fuel,iron,stone,wood',true,false,50,'iron']);
+await is('walls mend quickly and cheaply, however tough',()=>{setup();return[[],['stone'],['stone','steelw']].map(l=>{for(const k of l)tech.add(k);const b=addB('wall',C+5,C+3+l.length),k=Object.keys(B.wall.c)[0];b.hp=1;res[k]=50;let t=0;while(b.hp<maxHp(b)-.01&&t<9){mend(b,mendR(b)*.05);t+=.05}return[t<1.2,50-res[k]]})},[[true,1],[true,1],[true,1]]);
 await is('builder repairs',()=>{setup();const b=addB('wall',C+5,C+3);b.hp=20;const q=hire('builder');res.wood=0;run(4);const none=b.hp;res.wood=50;run(14);return[none,b.hp>85,res.wood<50]},[20,true,true]);
 // medics and infirmaries heal you, day or night
 await is('healing',()=>{const go=f=>{setup();P.x=C+4;P.z=C+4;f();P.hp=20;run(4);return P.hp-20},no=go(()=>{}),med=go(()=>{const q=hire('medic','medic');q.x=C+5;q.z=C+4}),cl=go(()=>addB('clinic',C+4,C+6));return[no<6,med>15,cl>12]},[true,true,true]);
