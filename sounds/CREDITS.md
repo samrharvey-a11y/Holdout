@@ -48,6 +48,7 @@ Every sound here except `down1.mp3` and `rise1.mp3` is CC0 (free to use, no cred
 | saw1.mp3 | opengameart/sawing-1.mp3 | an author on OpenGameArt |
 | saw2.mp3 | opengameart/sawing-2.mp3 | an author on OpenGameArt |
 | steam1.mp3 | opengameart/hiss-1.mp3 | an author on OpenGameArt |
+| hiss1.mp3 | the same as steam1.mp3 | an author on OpenGameArt |
 | steam2.mp3 | opengameart/hiss-3.mp3 | an author on OpenGameArt |
 | drill1.mp3 | opengameart/drill-1.mp3 | an author on OpenGameArt |
 | whistle1.mp3 | opengameart/steam_whistle-1.mp3 | an author on OpenGameArt |

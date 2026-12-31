@@ -9,7 +9,7 @@ const SW={size:240,grid:8,heat:.02,horde:[5,4,7],most:130,
  /* age = how much danger each new age adds. again = the first night with a second attack before morning. friend = how much bigger attacks get for each extra player. */
  age:1,again:8,friend:.3,
  /* apart = the fewest seconds between one attack setting out and the next. Twice that if the last one is still being fought. nest = what each nest you clear leaves of every attack */
- apart:45,nest:.88,
+ /* ramp = the size of small attacks just after a horde, and just before the next */ramp:[.4,1.7],apart:45,nest:.88,
  /* food = what each player eats a morning, larder = what you start with, heal = health from 1 food by the fire, reap = how fast a harvester works a plot next to you doing it */
  food:6,larder:12,heal:12,reap:.08};
 /* what only this world has, on top of the usual resources */

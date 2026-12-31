@@ -5,7 +5,7 @@ const FT={roll:.28,rollV:10,safe:.4,rollCD:.9,chg:.7,swingCD:1,/* a full swing: 
 const bigZ=z=>z.k=='brute'||!!ZK[z.k].b,slamR=z=>1.5+ZK[z.k].s*.35,windOf=z=>bigZ(z)?FT.big:FT.wind[z.k]||.6;
 /* ---- zombies: tell = 1 rearing back, 2 about to slam, 3 stunned. The time spent rearing back comes off the wait after, so they hit as often as ever ---- */
 /* any zombie that reaches someone hurts them at once, before it has even reared back. Not while it's stunned, or they're dodging. Wolves bite and run instead */
-function touch(z,vict,r){if(z.k=='wolf'||z.st>0||tt<(z.tc||0))return;const p=nearest(vict,z,r);if(!p||tt<(p.safe||0))return;z.tc=tt+FT.every;hurtP(p,z.dmg*FT.touch*(p.pl?FT.hurt:1))}
+function touch(z,vict,r){if(z.k=='wolf'||z.k=='bloat'||z.st>0||tt<(z.tc||0))return;const p=nearest(vict,z,r);if(!p||tt<(p.safe||0))return;z.tc=tt+FT.every;hurtP(p,z.dmg*FT.touch*(p.pl?FT.hurt:1))}
 function rear(z,v){z.tell=bigZ(z)?2:1;z.wu=windOf(z)+Math.max(-.05,z.cd);z.vt=v}
 /* true while it's busy, so it does nothing else */
 function winding(z,vict,dt){if(z.st>0){z.st-=dt;z.tell=z.st>0?3:0;return true}if(!(z.wu>0))return false;if((z.wu-=dt)>0)return true;
@@ -20,7 +20,7 @@ function dodgeDo(){if(P.out>0||P.horde||P.mount||tt<(P.dcd||0))return;P.dcd=tt+F
 function swingDo(on){if(on){if(P.out>0||P.horde||P.mount||tt<(P.hcd||0))return;P.ch=tt;return 1}if(P.ch==null)return;const k=tt<(P.open||0)?1:Math.min(1,(tt-P.ch)/FT.chg);P.ch=null;if(k<.35)return;P.open=0;P.hcd=tt+FT.swingCD;P.cd=.35;
  const w=solo()?wepStat(wepOf(P)):{far:0,shove:.35,cd:.45},R=2.3+w.far+.3*k,/* worth less than the small hits you give up against one enemy, so it's for groups, armour and breathing space */d=pDmg('weapon')*.45/w.cd*(1+(FT.swing-1)*k),t=nearest(zs,P,R+.4,q=>!q.dead);if(t)P.ry=Math.atan2(t.x-P.x,t.z-P.z);const ry=P.ry||0;P.sw=.25;snd('swing');sweep1(P.x,P.z,ry,R,k);let n=0;
  for(const z of[...zs].sort((a,b)=>dist(a,P)-dist(b,P))){const l=dist(z,P);if(z.dead||l>R+ZK[z.k].s*.2)continue;let a=Math.atan2(z.x-P.x,z.z-P.z)-ry;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.95&&l>.6)continue;n++;
-  if(!ZK[z.k].b&&(z.k!='brute'||k==1)){z.st=FT.stun*k;z.wu=0;z.tell=3;if(z.k!='brute'){const s=(w.shove+.7)*k/(l||1);z.x+=(z.x-P.x)*s;z.z+=(z.z-P.z)*s;solid(z,.25)}}if(w.burn){z.burn=3;z.bd=w.burn}hurtZ(z,n>FT.most?d/2:d,P,1);leech(z,w)}
+  if(!ZK[z.k].b&&(z.k!='brute'||k==1)){z.st=FT.stun*k;z.wu=0;z.tell=3;if(z.k!='brute'){const s=(w.shove+.7)*k/(l||1);z.x+=(z.x-P.x)*s;z.z+=(z.z-P.z)*s;solid(z,.25)}}if(w.burn){z.burn=3;z.bd=w.burn}hurtZ(z,n>FT.most?d/2:d,null,1);leech(z,w)}
  for(const q of zones)if((q.k=='nest'||q.k=='den')&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<3){n++;hurtSite(q,d)}if(n)snd('hit');if(n>2)pop(n+' hit!',P.x,P.z);return n}
 /* ---- taps and keys on this screen. A friend's screen moves them at once, and the host decides what it hits ---- */
 let fightOn=false;

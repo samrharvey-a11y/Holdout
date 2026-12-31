@@ -188,7 +188,8 @@ const LAND={forest:['Forest','Open ground on every side'],river:['River','A rive
    seconds between calls for help, and what climbs out at each quarter of its health. Most of this stays the same all game, so your gear is what makes it easier */
 /* crowd = how much more of its health each extra player nearby has to get through */const NEST={crowd:1.1,/* from this day its guards hit this much harder than usual, instead of `d` */late:[20,1.05],hp:3000,lv:18,d:1.35,rest:6,heal:.04,call:3.2,most:14,wave:[['run',5],['boss',1],['brute',3]]};
 /* a Bloater's blast: r = how far walls are destroyed, far = how far they crack, near = how far other buildings are hit, crack and hit = the share of full health lost */
-const BURST={/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
+/* fuse = seconds it hisses before going off. hunt = how far off it goes for people, light = how close it gets before it stops, calm = how far they have to get for it to give up */
+const BURST={fuse:1.5,hunt:7,light:1.9,calm:3.6,/* what it does to people beside it */you:34,r:1.9,near:3.4,far:4,crack:.5,hit:.7,fire:100};
 /* an empty den fills again: days = the soonest, p = the chance each morning after that */
 const DEN={days:5,p:.25};
 /* where the infirmary's beds stand round it */
@@ -210,7 +211,7 @@ const NAMES='Ash,Bea,Cal,Dot,Eli,Fern,Gus,Hal,Ivy,Jude,Kit,Lou,Mae,Ned,Opal,Pip,
 
 /* ================= sound =================
    chop1.mp3 and chop2.mp3 in the sounds folder take turns as snd('chop'). Ones that start with bg- loop in the background */
-let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,rise:.5,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
+let AC=null;const BUF={},LOOP={},sT={},VOL={chop:.2,mine:.15,tend:.2,arrow:.2,shot:.14,hit:.28,wall:.2,build:.28,up:.35,boom:.5,dusk:.7,bell:.6,dawn:.3,bad:.4,down:.6,rise:.5,spit:.25,howl:.5,forge:.18,groan:.18,thunder:.6,click:.25,saw:.13,steam:.16,hiss:.5,drill:.13,whistle:.3,zap:.12,cage:.3,cure:.25,swing:.22};
 /* here = only on this screen */
 function snd(k,here){if(!here)relay('snd',k);if(!AC||!opts.sfx||!Object.hasOwn(BUF,k))return;const t=AC.currentTime;if(t-(sT[k]||-1)<.08)return;sT[k]=t;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=pickR(BUF[k]);o.playbackRate.value=rnd(.93,1.07);g.gain.value=(VOL[k]||.3)*opts.sfx;o.connect(g).connect(AC.destination);o.start()}
 function loadSounds(){for(const f in SFX){const k=f.replace(/\d+$/,''),d=AC.decodeAudioData(Uint8Array.from(atob(SFX[f]),c=>c.charCodeAt(0)).buffer,b=>{if(!f.startsWith('bg-'))return void(BUF[k]=BUF[k]||[]).push(b);const o=AC.createBufferSource(),g=LOOP[k.slice(3)]=AC.createGain();g.gain.value=0;o.buffer=b;o.loop=true;o.connect(g).connect(AC.destination);o.start()},()=>{});if(d)d.catch(()=>{})}}
