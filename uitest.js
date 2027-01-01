@@ -29,6 +29,8 @@ for(const v of[[320,568],[390,800],[740,360]]){await p.setViewportSize({width:v[
 await p.setViewportSize({width:390,height:800});await ev(()=>size());
 // refunds: all, then less with damage; half once built, less with damage; repairs count
 await setup();assert.deepEqual(await ev(()=>{const t=o=>{const x=Object.assign(addB('shelter',C+4,C,o),{});return x},r=[];let x=t({con:5});r.push(refund(x));hurtB(x,maxHp(x)*.5/T.frail);if(x.gone)r.push('gone');else r.push(refund(x));if(!x.gone)rmB(x);x=t();r.push(refund(x));hurtB(x,maxHp(x)*.5);r.push(refund(x));mend(x,999);r.push(refund(x));return r}),[{wood:18,stone:6},{wood:9,stone:3},{wood:9,stone:3},{wood:5,stone:2},{wood:9,stone:3}]);
+// every armour upgrade draws, and takes the last one's pieces off
+await setup();assert.deepEqual(await ev(()=>{const r=[];draw(.02);const n=P.body.parent.children.length,m=P.A.children.length;while(gear.armour<GEAR.armour.v.length-1){for(const k of rks())res[k]=999;gearUp('armour');draw(.02);r.push([P.body.parent.children.length-n,P.A.children.length-m])}gear.armour=0;draw(.02);r.push(P.body.parent.children.length-n);return r}),[[1,0],[1,1],[1,1],[1,1],[1,1],[1,1],0]);
 // wild builds pay back into the drop-off, so cancelling can't carry stock home
 assert.deepEqual(await ev(()=>{const d=addB('depot',C+20,C);d.store={wood:30,stone:30,ore:0,fuel:0};const w=res.wood,ok=place('turret',C+22,C+2),s={...d.store};place('remove',C+22,C+2);return[ok,s.wood,d.store.wood,res.wood-w]}),[1,18,30,0]);
 // god mode: plenty, no harm, no saving, and the real camp comes back

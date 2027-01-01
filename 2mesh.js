@@ -58,7 +58,7 @@ function recol(o,c,j='',v=0){const k=SKIN[v%5],h=HAIR[(v*3+(v/5|0))%5],l=v%3==1;
  o.A.geometry=o.A2.geometry=bake('arm'+c+v%5,[['b',c,0,-.13,0,.14,.3,.16],['b',k,0,-.34,0,.13,.14,.14]])}
 /* what each level of armour looks like: a padded coat, leather, scrap, iron, steel, then gold trim */
 const ARM=[0,0xb09a6a,0x7a4a2c,0x7d6a5c,0xa7b0b6,0x5f7f9a,0x3d4a58];
-function armOn(o,l){if(o.al===l)return;o.al=l;if(o.arm)o.arm.removeFromParent();for(const s of o.shl||[])s.removeFromParent();o.arm=o.shl=null;const c=ARM[l];if(!c)return;const t=l>5?0xe3b341:l>3?0xdfe6ea:0x4a3521,p=[['b',c,0,.26,0,.56,.4,.36],['b',t,0,.08,0,.57,.06,.37]];
+function armOn(o,l){if(o.al===l)return;o.al=l;for(const s of[o.arm,...o.shl||[]])if(s)s.parent.remove(s);o.arm=o.shl=null;const c=ARM[l];if(!c)return;const t=l>5?0xe3b341:l>3?0xdfe6ea:0x4a3521,p=[['b',c,0,.26,0,.56,.4,.36],['b',t,0,.08,0,.57,.06,.37]];
  if(l>2)p.push(['b',t,0,.3,.185,.1,.3,.02]);if(l>3)p.push(['b',c,0,.84,-.01,.4,.17,.4],['b',t,0,.77,-.01,.41,.04,.41]);if(l>4)p.push(['b',t,0,.97,-.01,.07,.12,.42]);if(l>5)p.push(['b',0xb3392a,0,1.06,-.08,.07,.14,.36]);o.arm=mk(o.body.parent,'arm3'+l,p);if(l>1)o.shl=[o.A,o.A2].map(a=>mk(a,'shl'+l,[['b',c,0,0,0,.24,.18,.26],['b',t,0,-.09,0,.25,.04,.27]]))}
 function setTool(o,t){if(o.tl==t)return;o.tl=t;if(!t||t=='none'){o.tool.visible=false;return}o.tool.geometry=bake('tl'+t,TOOL[t]);o.tool.visible=true}
 /* the camp dog: floppy ears, a patch over one eye and a wagging tail */
