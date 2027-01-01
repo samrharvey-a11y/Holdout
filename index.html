@@ -1881,8 +1881,10 @@ function hush(off){if(!solo())return;for(const b of blds)if(MACH[b.t]&&MACH[b.t]
 function makeCross(b){if(b.t!='belt'||!has('cross')||!can(B.cross.c))return;const{x,z}=b;place('remove',x,z);place('cross',x,z);beltV++}
 /* does this machine want one of these? */
 function accept(b,k){if(b.con)return false;if(b.t=='store'){res[k]=(res[k]||0)+1;return true}const m=MACH[b.t],e=m&&(m.i||m.burn);if(!e||!e[k]||(b.inq[k]||0)>=holds(m))return false;b.inq[k]=(b.inq[k]||0)+1;return true}
+/* would k get stuck if b put it on belt c? It would if the line ends at a machine that doesn't want it, or back at b. Nothing at the end yet is fine */
+function jams(c,k,b,was=new Set()){if(was.has(c))return false;was.add(c);let no=false,ok=false;for(const i of c.two?[0,1,3]:[0]){const j=(c.dir+i)%4,n=ahead(c,j);if(!n)continue;if(n.t=='belt'){if(faces(n,c)||i&&n.dir!=j&&!beltIn(n).every(q=>q==j))continue;if(jams(n,k,b,was))return true;ok=true}else if(MACH[n.t]){const m=MACH[n.t];if(n!==b&&(n.t=='store'||(m.i||m.burn||{})[k]))ok=true;else no=true}}return no&&!ok}
 /* put one on a belt that leads away from b */
-function outTo(b,k){for(let i=0;i<4;i++){const j=(i+(b.oi||0))%4,x=b.x+D4[j][0],z=b.z+D4[j][1],c=inb(x,z)&&G[idx(x,z)];if(c&&c.t=='belt'&&!c.con&&!c.it&&!faces(c,b)){c.it=k;c.p=0;c.from=j;c.cn=(c.cn|0)+1&63;b.oi=j+1;return true}}return false}
+function outTo(b,k){for(let i=0;i<4;i++){const j=(i+(b.oi||0))%4,x=b.x+D4[j][0],z=b.z+D4[j][1],c=inb(x,z)&&G[idx(x,z)];if(c&&c.t=='belt'&&!c.con&&!c.it&&!faces(c,b)&&!jams(c,k,b)){c.it=k;c.p=0;c.from=j;c.cn=(c.cn|0)+1&63;b.oi=j+1;return true}}return false}
 /* a store touching a machine takes whatever a belt doesn't */
 const intoStore=(b,k)=>D4.some(([x,z])=>{const s=inb(b.x+x,b.z+z)&&G[idx(b.x+x,b.z+z)];return s&&s.t=='store'&&accept(s,k)}),/* a working machine is seeing to this tree, rock or plot, so you leave it alone. Never ore: a rock breaker mostly brings up stone, and you need the iron */minded=n=>solo()&&n.k!='ore'&&blds.some(b=>b.nl&&!b.con&&!b.off&&(b.pw||!MACH[b.t].p)&&b.nl.includes(n));
 function moveBelts(dt,guest){const sp=beltSp()*dt;for(const b of blds){if(b.t!='belt'||!b.it)continue;b.p=(b.p||0)+sp;if(b.p<1)continue;if(guest){b.p=1;continue}
@@ -1915,7 +1917,7 @@ function tickMach(){/* wind is free, so it's used up first */const mills=blds.fi
   if(m.near){b.nl=inReach(b.t,b.x,b.z);b.nn=b.nl.length;/* it plants its own if you've chopped them */if(b.t=='feller'&&b.pw&&b.nn<4&&rand()<.06){const x=b.x+rnd(-3,4)|0,y=b.z+rnd(-3,4)|0,i=idx(x,y);if(inb(x,y)&&Math.abs(x-b.x)+Math.abs(y-b.z)>1&&!G[i]&&!nat[i]&&!wat[i]&&hyp(x+.5-HX,y+.5-HZ)>5&&!bodies().some(p=>hyp(p.x-x-.5,p.z-y-.5)<1.5))addNat(x,y,'wood')}}
   if(b.t=='reaper'){b.nl=inReach(b.t,b.x,b.z).filter(f=>!f.con).slice(0,6);b.nn=b.nl.length}
   if(b.t=='fisher')b.nn=seaNear(b.x,b.z);
-  const k=Object.keys(b.out).find(k=>b.out[k]>0);if(k&&(outTo(b,k)||intoStore(b,k)))b.out[k]--;
+  const k=Object.keys(b.out).find(k=>b.out[k]>0&&(outTo(b,k)||intoStore(b,k)));if(k)b.out[k]--;
   if(b.t=='store'&&b.pick&&res[b.pick]>KEEPS[b.kp|0]&&outTo(b,b.pick))res[b.pick]--;
   b.idle=idle1(b);b.on=SRC(b.t)?b.use>0?1:0:m.s||m.mend||b.t=='reaper'||b.t=='cure'?b.idle?0:1:0;if(b.on){z+=m.z||0;const r=m.burn?0:rateOf(b),add=(k,n,i)=>{(sec[k]=sec[k]||[0,0])[i]+=n};if(r&&m.near)for(const n of b.nl)add(yld(n),r/b.nl.length,0);else if(r)add(m.o[0],r*m.o[1],0);for(const k in m.i||{})add(k,(b.t=='cure'?1/CURE.sip:r)*m.i[k],1);if(m.burn&&b.fk)add(b.fk,1/m.burn[b.fk],1)}}
  /* smoothed over a few seconds, as machines stop and start between loads */
@@ -3203,7 +3205,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='1589eae2';
+const BUILD='8eed2d63';
 /* everything a player can change. A guest's go to the host, which checks them */
 /* only one at a time */
 function newMayor(p){gs.mh=0;for(const q of ppl)if(q!==p&&q.dj=='mayor'){q.dj='rest';look(q)}}

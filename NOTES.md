@@ -186,6 +186,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Nothing is labelled in the solo world, places or zombies, so that exploring means something. `gs.at` is still kept there, and only the prompts use it, to say which way to go. The Search tag on a ship stays, as it says what you can do, not where.
 - `b.fed` is the squares a power source is feeding, worked out in `tickMach()`. Everything on an electric grid shares one list, as the grid is pooled.
 - `inReach()` is what a gathering machine works on. The machine and the rings you see while placing it (`pickM`) both use it, so they can't disagree.
+- `outTo()` never puts something on a belt where it could get stuck (`jams()`): one that leads back to the same machine, or to a machine that doesn't want it. Before, a furnace beside its own incoming line put iron on it and stopped everything.
 - A store on any of a machine's four sides takes what it makes (`intoStore`), but only what a belt leading away can't, so a store never robs a belt.
 - You don't gather by hand what a powered, switched-on machine is working (`minded`), harvested farm plots included. Ore is the exception: a rock breaker mostly brings up stone, so reserving the ore cut off your iron. Holding on one in a fight still does.
 - Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
