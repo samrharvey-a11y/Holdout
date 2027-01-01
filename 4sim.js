@@ -403,9 +403,9 @@ function stepZ(dt){const vict=[...bodies(),...ppl].filter(p=>!(p.out>0)&&!p.up&&
  /* they nudge apart. Lined up by x first, so each only looks at its neighbours: the big map holds hundreds */const row=[...zs].sort((a,b)=>a.x-b.x);for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){const a=row[i],b=row[j],dx=a.x-b.x;if(dx<-.6)break;const dz=a.z-b.z,d=hyp(dx,dz);if(d<.55&&d>.001){const k=(.55-d)/d*.25;for(const[q,s]of[[a,k],[b,-k]]){const x=q.x+dx*s,y=q.z+dz*s;if(!wallAt(x,y)||wallAt(q.x,q.z)){q.x=x;q.z=y}}}}
  sweep();
  for(const q of zones)if(q.k=='nest'&&!q.dead)stepNest(q,dt)}
-/* a Screamer stops when it sees people or buildings, throws its head back and screams: everything wandering nearby comes, and a few more from further off. Stun it part way and it has to start again. yl = seconds of scream left */
-const YELL={see:9,time:1.3,wait:9,most:2,hear:24,more:2};
-function screams(z,vict,dt){if(z.yl>0&&z.tell!=5)z.yl=0;if(z.yl>0){if((z.yr=(z.yr||0)-dt)<=0){z.yr=.4;yell(z.x,z.z)}if((z.yl-=dt)>0)return true;z.tell=0;z.call=YELL.wait;z.n=(z.n||0)+1;
+/* a Screamer stops when it sees people or buildings, throws its head back and screams: everything wandering nearby comes, and a few more from further off. Stun it part way and that scream is lost, so it waits before the next. time is long enough to run over from where it sees you. yl = seconds of scream left */
+const YELL={see:9,time:2.6,wait:9,most:2,hear:24,more:2};
+function screams(z,vict,dt){if(z.yl>0&&z.tell!=5){z.yl=0;z.call=YELL.wait;pop('Silenced',z.x,z.z)}if(z.yl>0){if((z.yr=(z.yr||0)-dt)<=0){z.yr=.4;yell(z.x,z.z)}if((z.yl-=dt)>0)return true;z.tell=0;z.call=YELL.wait;z.n=(z.n||0)+1;
   for(const o of zs)if((o.goal=='guard'||o.goal=='roam')&&o.k!='wolf'&&!o.dead&&dist(o,z)<YELL.hear)o.goal='fire';for(let i=0;i<YELL.more;i++)addZ(i?'walk':'run',...farOff(z.x,z.z,rnd(0,6.28),18),{goal:'fire'});return true}
  if((z.call=(z.call||0)-dt)>0||(z.n||0)>=YELL.most||!nearest(vict,z,YELL.see)&&!nearest([HQ,...blds],z,YELL.see,b=>!flatT(b.t)))return false;z.yl=YELL.time;z.yr=0;z.tell=5;snd('scream');return true}
 const yellG=new THREE.RingGeometry(.86,1,32).rotateX(-Math.PI/2);
