@@ -181,13 +181,13 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 
 ### Solo world, belts and power
 
-- `drawWires()` colours live wires and runs sparks along them, and `sparkle()` puts a lamp on everything that needs power.
+- `drawWires()` colours live wires and runs sparks along them, and `sparkle()` puts a lamp on a post beside everything that needs power.
 
 - Nothing is labelled in the solo world, places or zombies, so that exploring means something. `gs.at` is still kept there, and only the prompts use it, to say which way to go. The Search tag on a ship stays, as it says what you can do, not where.
 - `b.fed` is the squares a power source is feeding, worked out in `tickMach()`. Everything on an electric grid shares one list, as the grid is pooled.
 - `inReach()` is what a gathering machine works on. The machine and the rings you see while placing it (`pickM`) both use it, so they can't disagree.
 - A store on any of a machine's four sides takes what it makes (`intoStore`), but only what a belt leading away can't, so a store never robs a belt.
-- You don't gather by hand what a powered, switched-on machine is working (`minded`), harvested farm plots included. Holding on one in a fight still does.
+- You don't gather by hand what a powered, switched-on machine is working (`minded`), harvested farm plots included. Ore is the exception: a rock breaker mostly brings up stone, so reserving the ore cut off your iron. Holding on one in a fight still does.
 - Orange balls (`puff`) mean something blew up, and nothing else. Lightning has its own streak (`bolt1`), and only wrecked buildings smoke, never walls.
 - Nothing damages belts or crossings (`flatT`, in `hurtB`). Zombies step over them, spitters don't aim at them, and a gap in a wall for a belt is still a gap.
 - If two belts run into one square, they take turns. `bendOf()` picks the corner piece from what feeds a belt, so nothing about corners is stored.
