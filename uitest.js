@@ -33,6 +33,8 @@ await setup();assert.deepEqual(await ev(()=>{const t=o=>{const x=Object.assign(a
 await setup();assert.deepEqual(await ev(()=>{const r=[];draw(.02);const n=P.body.parent.children.length,m=P.A.children.length;while(gear.armour<GEAR.armour.v.length-1){for(const k of rks())res[k]=999;gearUp('armour');draw(.02);r.push([P.body.parent.children.length-n,P.A.children.length-m])}gear.armour=0;draw(.02);r.push(P.body.parent.children.length-n);return r}),[[1,0],[1,1],[1,1],[1,1],[1,1],[1,1],0]);
 // every bow upgrade looks different in your hands
 await setup();assert.equal(await ev(()=>{const r=new Set();for(gear.bow=1;gear.bow<GEAR.bow.v.length;gear.bow++){P.act='bow';draw(.02);r.add(P.tool.visible&&P.tool.geometry.uuid)}gear.bow=0;return r.has(false)?0:r.size}),6);
+// the bow hangs on your back, unless it's in your hands, you're carrying a bag, or you have none
+await setup();assert.deepEqual(await ev(()=>{const t=(l,act,w)=>{gear.bow=l;P.act=act;P.bag.wood=w;draw(.02);return!!(P.sling&&P.sling.visible)},r=[t(0,null,0),t(1,null,0),t(4,null,0),t(4,'bow',0),t(4,null,5),t(4,null,0),t(0,null,0)];P.act=null;return r}),[false,true,true,false,false,true,false]);
 // wild builds pay back into the drop-off, so cancelling can't carry stock home
 assert.deepEqual(await ev(()=>{const d=addB('depot',C+20,C);d.store={wood:30,stone:30,ore:0,fuel:0};const w=res.wood,ok=place('turret',C+22,C+2),s={...d.store};place('remove',C+22,C+2);return[ok,s.wood,d.store.wood,res.wood-w]}),[1,18,30,0]);
 // god mode: plenty, no harm, no saving, and the real camp comes back

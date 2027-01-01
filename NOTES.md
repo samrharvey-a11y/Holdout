@@ -25,7 +25,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 | File | What's in it |
 |---|---|
 | `1data.js` | All the numbers: costs, jobs, weapons, tech, traits, enemies. Start here for balance |
-| `2mesh.js` | 3D shapes. Each object is baked into one mesh to keep draw calls low. `ARM` and `TOOL.bow2` to `bow6` are how each level of your armour and bow looks. Survivors always carry the plain `bow` |
+| `2mesh.js` | 3D shapes. Each object is baked into one mesh to keep draw calls low. `ARM` and `TOOL.bow2` to `bow6` are how each level of your armour and bow looks. Survivors always carry the plain `bow`. `slingOn()` hangs yours on your back when you aren't shooting or carrying a bag |
 | `2rich.js` | High quality mode: textures, glow, grass, water, smoke, footprints. All made in code |
 | `3world.js` | Map, fog of war, pathfinding, zones, saving |
 | `4sim.js` | Rules: building, jobs, enemies, combat, dawn and dusk |
