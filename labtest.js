@@ -28,6 +28,8 @@ await yard();r=await ev(()=>{const h=pmax(),f=crop();tech.add('vaccine');tech.ad
  mk1('bench',-8,-6);o.push(craft('needle','stick','vial'));const z=zed('plate',-7,-8);P.hp=50;hitS(z);o.push(Math.round(9000-z.hp));z.hp=1;const c=gs.w.cured;hitS(z);o.push(P.hp,z.dead,gs.w.cured-c);const g=zed('brute',-7,-8);g.hp=1;hitS(g);o.push(g.dead,gs.w.cured-c);return o});assert.deepEqual(r,[1.5,1.6,.7,true,true,42,56,2,1,1,1]);
 // the age opens from the electric one, and points you at the snow
 r=await ev(()=>{for(const k of['lab','electric'])tech.delete(k);const l=[age()];learnS('electric');l.push(age(),gs.at&&gs.at.l);learnS('lab');l.push(age(),lessons().some(t=>t[0]=='vaccine'));return l});assert.deepEqual(r,[2,3,'Frozen lab ',4,true]);
+// a Spitter walks past a full cage to something it can break, and into an empty one
+await yard();assert.deepEqual(await ev(()=>{const run=held=>{for(const b of[...blds])rmB(b);for(const z of zs)z.dead=2;sweep();const c=mk1('cage',16,0),w=mk1('store',8,0);c.held=held;P.x=C-12;P.z=C;const z=zed('spit',20.5,.5);z.hp=z.max=999;const h=w.hp;for(let i=0;i<20*20;i++){if(held)c.held=held;step(.05);if(z.dead||w.gone||w.hp<h)break}return[!!z.dead,w.gone||w.hp<h]};return[run(6),run(0)]}),[[false,true],[true,false]]);
 // screens and drawing, with one in the cage
 await ev(()=>{for(const b of[...blds])rmB(b);['lab','cage','darter','cage'].forEach((t,i)=>mk1(t,2+i*2,4));blds[1].held=3;go(1);for(const b of blds){openRing({b});closeRing()}freed(C,C);for(let i=0;i<90;i++)draw(.05);sheet({k:'craft'});sheet({k:'ages'})});assert.match(await p.textContent('#sbody'),/Scent mask/);assert.deepEqual(await ev(()=>[FREED.length,blds[1].top.visible,blds[3].top.visible]),[0,true,false]);
 // the map draws every land once you've seen it
