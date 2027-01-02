@@ -90,6 +90,7 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['drone','Drones','Unlocks a pad whose drone mends and reloads for you',{circuit:20,gear:20},'drone'],
  ['quiet','Silencers','Every machine makes 40% less noise',{circuit:12,oil:40},'noise'],
  ['motors','Electric motors','Machines that use power work 40% faster again',{circuit:30,copper:50},'speed'],
+ ['blastf','Blast furnace','Furnaces work 40% faster again',{steel:30,circuit:15,copper:25},'furnace'],
  ['hvolt','High voltage','Every generator powers 30 machines, up from 18',{circuit:25,copper:40},'pylon'],
  ['coat','Heated coats','The cold of the snow can\'t hurt you',{circuit:8,copper:15},'coat'],
  ['lab','The age of the lab','Unlocks the laboratory, and opens the next age. The samples are in the snow, high up past the hills',{circuit:60,steel:60,sample:15},'lab']]},
