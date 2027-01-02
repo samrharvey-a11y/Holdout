@@ -35,8 +35,11 @@ const B={
  pit:{n:'Stone pit',tab:'Work',c:{wood:70,stone:20,scrap:30},hp:200,t:10,room:1,wild:1,need:'pit',d:'Stone that never runs out. Build it on a quarry, near a drop-off. Room for 3 gatherers.'},
  still:{n:'Still',tab:'Work',c:{wood:40,stone:35,scrap:15},hp:140,t:8,room:2,need:'still',d:'Crafters turn 6 spare food into 1 fuel. It never touches the next breakfast. Room for 3.'},
  lodge:{n:'Forester\'s lodge',tab:'Work',c:{wood:70,stone:30,scrap:25},hp:200,t:10,room:1,wild:1,need:'forest',d:'Wood that never runs out. Build it in an old grove, near a drop-off. Room for 3 gatherers.'}};
-/* walls cost whatever they're made of: wood, then stone, then iron on top */
-for(const[k,w,s,m]of[['wall',{wood:3},{stone:3},{stone:3,iron:1}],['gate',{wood:8},{wood:3,stone:6},{wood:3,stone:6,iron:2}]])Object.defineProperty(B[k],'c',{get:()=>has('steelw')?m:has('stone')?s:w});
+/* walls cost whatever they're made of: wood, then stone, then iron on top. b.mt is the one picked for that wall, as a place in these lists. Without one it's the best you know, and gets better when you learn more */
+const WALLS={wall:[{wood:3},{stone:3},{stone:3,iron:1}],gate:[{wood:8},{wood:3,stone:6},{wood:3,stone:6,iron:2}]},WALLN=['Wood','Stone','Steel'],wallB=()=>has('steelw')?2:has('stone')?1:0,wallL=m=>Math.min(m??9,wallB()),bCost=(t,m)=>WALLS[t]?WALLS[t][wallL(m)]:B[t].c;
+/* what this player is building walls from. null = the best */
+let wallM=null;
+for(const k in WALLS)Object.defineProperty(B[k],'c',{get:()=>bCost(k)});
 /* the job each building gives people. You can post them to it, up to how many fit */
 const JOBAT={still:'crafter',pit:'gatherer',turret:'gunner',mortar:'gunner',depot:'builder',hut:'crafter',smelter:'crafter',mine:'gatherer',lodge:'gatherer',clinic:'medic',farm:'farmer',pen:'farmer'},fitsIn=b=>['hut','smelter','still','mine','pit','lodge','clinic'].includes(b.t)?3:1;
 /* the buildings that never run dry: where each one goes, what it gives, and the seconds of work for each piece */

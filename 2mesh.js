@@ -104,7 +104,7 @@ function waterMesh(w){if(waterG){S.remove(waterG);for(const m of waterG.children
  for(const k of[1,2]){const pos=[];for(let i=0;i<N*N;i++)if(w[i]==k){const x=i%N,z=i/N|0,g=k==2?.04:0;pos.push(x+g,0,z+g,x+g,0,z+1-g,x+1-g,0,z+1-g,x+g,0,z+g,x+1-g,0,z+1-g,x+1-g,0,z+g)}if(!pos.length)continue;const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();const m=new THREE.Mesh(o,waterM[k-1]);m.position.y=.02+k*.005;m.receiveShadow=true;waterG.add(m)}}
 
 /* buildings */
-function bparts(b){const s=has('steelw')?'steel':has('stone'),w1=s=='steel'?0x6f818c:s?0x9a9a92:0x8a6239,w2=s=='steel'?0x9fb3bf:s?0xb0b0a8:0xa0754a,p=[],a=(...x)=>p.push(x),c4=(f)=>{for(const x of[-.28,0,.28])for(const z of[-.28,0,.28])f(x,z)};let k=b.t;
+function bparts(b){const s=['','stone','steel'][wallL(b.mt)],w1=s=='steel'?0x6f818c:s?0x9a9a92:0x8a6239,w2=s=='steel'?0x9fb3bf:s?0xb0b0a8:0xa0754a,p=[],a=(...x)=>p.push(x),c4=(f)=>{for(const x of[-.28,0,.28])for(const z of[-.28,0,.28])f(x,z)};let k=b.t;
  switch(b.t){
  case'wall':k+=s+'|'+has('spikes');a('b',w1,0,.5,0,1,1,1);a('b',w2,0,1.05,0,.8,.14,.8);if(has('spikes'))for(const x of[-.3,.3])for(const z of[-.3,.3])a('c',0xd8d2bf,x,1.3,z,.1,.4,.1);break;
  case'gate':{const v=b.vert;k+=s+'|'+v;for(const q of[-.42,.42])a('b',w1,v?0:q,.65,v?q:0,.2,1.3,.2);a('b',w2,0,1.25,0,v?.18:1,.16,v?1:.18);break}

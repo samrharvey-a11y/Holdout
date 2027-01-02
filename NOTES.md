@@ -62,6 +62,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - No button gives anyone two jobs by surprise: `suggest()` and the presets put up to two in five on nights. Fill tonight (`cover()`) and All hands do, for one night only: `p.one` is the night job each goes back to at dawn.
 - The mayor (`mayStep()`) makes one decision every `MAYOR.every` seconds, by day. Jobs come first, then buildings at `MAYOR.cost` times the price, unless `gs.nb` is set. If the player changes jobs, `gs.mh` makes them leave jobs alone until tomorrow. Research, upgrades, walls and drop-offs stay with the player.
 - One person to a stand, one farmer to a plot.
+- Walls and gates can be made of anything you know (`WALLS`), picked in the placing bar (`wallM`, each player's own). `b.mt` is the material, kept in saves and `ruins`, and is only set for a cheaper pick, which then never changes. Without it a wall is the best you know, so it still gets better for free when you learn more. Use `bCost()` for what one cost, never `B.wall.c`. Ready-made outposts always use the best.
 - Walls block everyone. Gates let your people through and are weaker.
 - Resources are one shared pool. Wild drop-offs are the exception: they hold their own stock until carted home, but defences within 7 squares can spend it. Removing one leaves its stock in a pile.
 - Raiders on wild buildings are extra. They never reduce the attack on the camp, and they stay until cleared.

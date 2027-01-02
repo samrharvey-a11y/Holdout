@@ -6,7 +6,7 @@ const BUILD='@BUILD@';
 /* only one at a time */
 function newMayor(p){gs.mh=0;for(const q of ppl)if(q!==p&&q.dj=='mayor'){q.dj='rest';look(q)}}
 const CMD={
- build(t,x,z){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z)},
+ build(t,x,z,mt){if(!Number.isInteger(x)||!Number.isInteger(z)||t!='remove'&&(!Object.hasOwn(B,t)||!fitsMode(t)||B[t].need&&!has(B[t].need)))return'';return place(t,x,z,WALLS[t]&&[0,1,2].includes(mt)?{mt}:undefined)},
  plan(k,x,z){return Number.isInteger(x)&&Number.isInteger(z)&&Object.hasOwn(PLAN,k)&&has('blueprint')?placePlan(k,x,z):''},
  /* tip one thing out of your bag */tip(k){const n=Object.hasOwn(P.bag,k)&&P.bag[k];if(!n||P.out>0)return;P.bag[k]=0;Object.assign(addPile(P.x,P.z,{[k]:n}),{bg:1,by:P});snd('tend')},
  job(p,s,v){if(ppl.includes(p)&&(s=='d'||s=='n')&&Object.hasOwn(JOBS,v)&&JOBS[v].s.includes(s)&&(!JOBS[v].need||has(JOBS[v].need))){if(v=='mayor')newMayor(p);else gs.mh=day;p[s+'j']=v;if(s=='n')p.one=null;look(p);twoJobs()}},
@@ -37,7 +37,7 @@ const send=m=>{if(net.conn&&net.conn.open)net.conn.send(JSON.stringify(m))};
 const parse=s=>JSON.parse(s,(k,v)=>typeof v=='string'?v.replace(/[<>"`&]/g,''):v);
 
 /* ---- host: send only what changed since last time ---- */
-const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','kp','fed','on','idle','use','fire','off','grid','held','hl'],
+const KEYS={b:['t','x','z','hp','hurt','lv','gr','w','tr','store','n','care','deals','con','vert','post','fm','nw','dry','aim','kick','m2','hot','shake','give','dir','inq','out','pick','kp','fed','on','idle','use','fire','off','grid','held','hl','mt'],
  /* there can be hundreds of belts, so they send only this */belt:['t','x','z','hp','con','dir','two','it','from','cn'],
  p:['name','trait','dj','nj','sk','hp','focus','patient','down','x','z','ry','mv','act','want','up','bx','bz','sw','bag','clv','sq','mo','nick','pal','foe','bit','eyes','vip','fol','save','tir','no','mu','one','ld'],
  z:['k','x','z','ry','hp','max','goal','mv','sw','hit','nm','col','tell','kb','burn'],q:['c','name','x','z','ry','mv','hp','act','sw','out','bag','gear','tp','role','roleDay','horde','save'],
