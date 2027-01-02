@@ -30,6 +30,8 @@ await yard();r=await ev(()=>{const d=mk1('dynamo',5,8);d.inq.oil=9;mk1('drone',5
 assert.deepEqual(await ev(()=>['drone','cage','tesla'].map(reachOf)),[14,1.9,9]);
 // silencers, and turning noisy machines off leaves the power on
 assert.deepEqual(await ev(()=>{const a=tickMach();tech.add('quiet');const q=tickMach()/a;hush(1);const o=blds.filter(b=>b.off).map(b=>b.t);hush(0);return[+q.toFixed(2),o]}),[.6,['drone']]);
+// stone throwers, steam cannons and shock towers hit a nest you're fighting. Dart towers don't
+await yard();assert.deepEqual(await ev(()=>{const q=zones.find(q=>q.k=='nest'),o=[q.x,q.z],r=['thrower','steamgun','tesla','darter'].map(t=>{for(const b of[...blds])rmB(b);const d=mk1('dynamo',5,8);d.inq.oil=9;const g=mk1(t,5,5);g.inq={stone:9,iron:9,serum:9};q.x=C+5;q.z=C;q.hp=nestHp();P.x=C;P.z=C;for(let i=0;i<80;i++){q.cd=9;P.cd=9;for(const z of zs)z.dead=2;step(.05)}return q.hp<nestHp()});[q.x,q.z]=o;q.hp=nestHp();return r}),[true,true,true,false]);
 // belts carry you along if you walk their way
 await yard();r=await ev(()=>{const run=(x,z,n)=>{P.x=C+x;P.z=C+z;inp.x=1;inp.z=0;go(1);inp.x=0;return P.x-C-x};const plain=run(0,12.5);for(let x=0;x<18;x++)mk1('belt',x,14,0);const on=run(.5,14.5);for(const b of blds)b.dir=2;const back=run(.5,14.5);return[on-plain>1.8,Math.abs(back-plain)<.1]});assert.deepEqual(r,[true,true]);
 // a staircase of belts carries you smoothly along the diagonal, both ways, with another running the opposite way right beside it. Walking just off a belt still counts, and a square away doesn't

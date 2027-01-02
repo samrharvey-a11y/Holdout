@@ -410,9 +410,11 @@ function screams(z,vict,dt){if(z.yl>0&&z.tell!=5){z.yl=0;z.call=YELL.wait;pop('S
  if((z.call=(z.call||0)-dt)>0||(z.n||0)>=YELL.most||!nearest(bodies(),z,YELL.see,p=>vict.includes(p)))return false;z.yl=YELL.time;z.yr=0;z.tell=5;snd('scream');return true}
 const yellG=new THREE.RingGeometry(.86,1,32).rotateX(-Math.PI/2);
 function yell(x,z){relay('yell',x,z);const o=new THREE.Mesh(yellG,bm(0xf3d0e8,.9));o.position.set(x,.5,z);S.add(o);boom.push({o,l:.3,r:6})}
+/* guns only turn on a nest with nothing else in range, and while someone is there fighting it (q.on), or you could clear one from home */
+const nestIn=(c,r)=>zones.find(q=>q.k=='nest'&&!q.dead&&q.on&&dist(q,c)<r),hitNest=(q,d)=>hurtSite(q,d*NEST.gun);
 /* a nest calls for help while anyone is near, sends out something worse each time it loses a quarter of its health, and heals once it's left alone */
 function stepNest(q,dt){const n=bodies().filter(p=>dist(p,q)<8).length,out=(k,mad)=>{const a=rnd(0,6.28),x=q.x+Math.cos(a)*2,z=q.z+Math.sin(a)*2;addZ(k,...dry(x,z),{goal:'guard',hz1:q,hx:x,hz:z,mad})};
- if(!n&&!(squads.some(s=>s.q===q)&&ppl.some(p=>p.want=='spear'&&dist(p,q)<8))){if(q.hp<nestHp()&&!(tt-q.t<NEST.rest))q.hp=Math.min(nestHp(),q.hp+nestHp()*NEST.heal*dt);if(q.hp>=nestHp())q.w=0;return}
+ q.on=!!n||squads.some(s=>s.q===q)&&ppl.some(p=>p.want=='spear'&&dist(p,q)<8);if(!q.on){if(q.hp<nestHp()&&!(tt-q.t<NEST.rest))q.hp=Math.min(nestHp(),q.hp+nestHp()*NEST.heal*dt);if(q.hp>=nestHp())q.w=0;return}
  const more=Math.max(1,n),w=Math.min(3,Math.floor((1-q.hp/nestHp())*4));q.cd=(q.cd||0)-dt;
  if(q.cd<=0&&zs.filter(z=>z.hz1===q).length<NEST.most*nestK()*more){q.cd=NEST.call/nestK()/more;out(Math.random()<.35?'run':'walk',6)}
  if(w>(q.w||0)){const[k,c]=NEST.wave[w-1];q.w=w;for(let i=0;i<Math.round(c*more);i++)out(k,12);snd('howl');jolt=noShake?null:{x:q.x,z:q.z,r:14,t:.35};say(k=='boss'?'A Giant climbs out of the nest!':'The nest screams, and more climb out.',4)}}
@@ -426,13 +428,13 @@ const gDmg=b=>wOf(b).dmg*(1+.2*(b.tr.dmg||0))*(has('barb')?1.25:1)*(has('guns')?
 function stepB(dt){for(const b of [...blds]){if(has('mending')&&isWild(b)&&ready(b)&&b.hp<maxHp(b)&&tt-(b.hurtT??-9)>6)b.hp=Math.min(maxHp(b),b.hp+maxHp(b)*.02*dt);if(fitsIn(b)>1)b.nw=ppl.filter(p=>p.job2===b).length;
   if(b.con){raise(b,dt*(foes(b.x+.5,b.z+.5,8)?.5:1));continue}
   if(b.doc>0)b.doc-=dt;if(b.hot>0)b.hot-=dt;if(!armed(b))continue;b.cd-=dt;const g=b.op,q=g&&!g.pl?g:null;if(!g&&!(has('auto')&&res.fuel>0))continue;
-  const c=cen(b),w=wOf(b),mo=b.t=='mortar',ok=q=>!q.dead&&(!mo||dist(q,c)>3.5),/* Bloaters and Chokers first, before they reach the wall */z=nearest(zs,c,gRange(b),q=>(q.k=='bloat'||q.k=='choke')&&ok(q))||nearest(zs,c,gRange(b),ok);if(!z)continue;b.aim=Math.atan2(z.x-c.x,z.z-c.z);if(b.cd>0)continue;
+  const c=cen(b),w=wOf(b),mo=b.t=='mortar',ok=q=>!q.dead&&(!mo||dist(q,c)>3.5),/* Bloaters and Chokers first, before they reach the wall */z=nearest(zs,c,gRange(b),q=>(q.k=='bloat'||q.k=='choke')&&ok(q))||nearest(zs,c,gRange(b),ok)||nestIn(c,gRange(b));if(!z)continue;b.aim=Math.atan2(z.x-c.x,z.z-c.z);if(b.cd>0)continue;
   const k=gDmg(b)*(g&&g.role=='fighter'?1.25:1)*(q?(1+.15*lvl(q,'gunner'))*(q.trait=='sharp'?1.25:1)*(hungry?.7:1)*zest(q):1)*(g?lungs(g):1);b.cd=gRate(b)/(g?1:.4);b.kick=.12;if(q){q.sw=.2;xp(q,'gunner',b.cd*.13)}if(!g){b.fu=(b.fu||0)+1;if(b.fu>=T.auto){b.fu=0;res.fuel--}}
   /* big weapons use scrap, and jam without it */
   b.dry=0;if(w.ammo&&(b.am=(b.am||0)+1)>=w.ammo){if(res.scrap>0){res.scrap--;b.am=0}else b.dry=1}
   if(w.burn&&(b.fb=(b.fb||0)+1)>=w.burn){if(res.fuel>0){res.fuel--;b.fb=0}else b.dry=2}if(b.dry)b.cd*=2;
-  if(mo||w.splash){snd('boom');const x=z.x,y=z.z;fire(c.x,1.2,c.z,()=>[x,y],mo?.8:.25,shellM,mo?4:.6,()=>blast(x,y,w.splash,k,0))}
-  else{snd(b.w=='gatling'?'shot':'arrow');fire(c.x,1.15,c.z,()=>[z.x,z.z],Math.max(.06,dist(z,c)*.022),b.w=='gatling'?shotM:mA,0,()=>{hurtZ(z,k,q);if(w.pierce){let n=w.pierce;for(const o of zs)if(n&&o!==z&&!o.dead&&dist(o,z)<1.4){hurtZ(o,k*.6);n--}}},b.w=='ballista'?1:.5)}}
+  if(mo||w.splash){snd('boom');const x=z.x,y=z.z;fire(c.x,1.2,c.z,()=>[x,y],mo?.8:.25,shellM,mo?4:.6,()=>{blast(x,y,w.splash,k,0);if(z.k=='nest')hitNest(z,k)})}
+  else{snd(b.w=='gatling'?'shot':'arrow');fire(c.x,1.15,c.z,()=>[z.x,z.z],Math.max(.06,dist(z,c)*.022),b.w=='gatling'?shotM:mA,0,()=>{if(z.k=='nest')return hitNest(z,k);hurtZ(z,k,q);if(w.pierce){let n=w.pierce;for(const o of zs)if(n&&o!==z&&!o.dead&&dist(o,z)<1.4){hurtZ(o,k*.6);n--}}},b.w=='ballista'?1:.5)}}
  stepShots(dt)}
 function stepShots(dt){
  for(let i=shots.length;i--;){const s=shots[i],[x,z]=s.aim(),k=Math.min(1,dt/s.l);s.o.position.x+=(x-s.o.position.x)*k;s.o.position.z+=(z-s.o.position.z)*k;s.l-=dt;if(s.arc)s.o.position.y=s.y+Math.sin(Math.max(0,s.l/s.L)*Math.PI)*s.arc;else s.o.lookAt(x,.9,z);if(s.l<=0){S.remove(s.o);shots.splice(i,1);s.fn()}}
