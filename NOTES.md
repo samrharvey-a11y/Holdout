@@ -230,6 +230,7 @@ Survival, tower defence and farming with zombies. One HTML file, no installs to 
 - Slower, silenceable Screamers: eight solo worlds each way to day 32 (habits `wgb`). From day 8 they met 43 zombies a day, against 41 before, and had 16 things broken at the end of a day instead of 22, but worlds varied from 9 to 44, so that may be chance. The fire never went out either way. The test player doesn't run at Screamers to silence them, so it mostly measures the guns.
 - `scene2` failed once in ten runs, when the fire went out while its nests were being cleared. If only that one fails, run it again.
 - `steamtest`'s 'a world from before the marsh' fails by chance, about one try in 200: a tree or rock somewhere already seen is lost when an old world gets its marsh. The cause isn't known. If only that one fails, run it again.
+- `modetest`'s 'posted builder' fails by chance, about one time in ten: the fallen wall isn't back up in time. If only that one fails, run it again.
 - `camptest`'s 'soldiers keep close' fails by chance about one time in eight. If only that one fails, run it again.
 - Quicker, cheaper repairs made no clear difference: eight solo worlds lost 13 buildings a day both before and after, and 12 of 16 evening camps were won both times.
 - Before Bloaters had a fuse, but with them safe to kill by hand, 16 evening camps each way: 10 won, against 13 before. Too close to call, as nothing in it makes camps harder.
