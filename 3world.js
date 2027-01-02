@@ -67,8 +67,8 @@ const needF=()=>night||zs.some(z=>z.goal=='farm');
 /* raiders look for buildings that nobody is covering */
 const guarded=b=>{const c=cen(b);return blds.some(o=>armed(o)&&ready(o)&&(o.op||has('auto')&&res.fuel>0)&&dist(cen(o),c)<gRange(o)*.7)||ppl.some(p=>p.want=='spear'&&!p.down&&dist(p,c)<5)||bodies().some(p=>!(p.out>0)&&dist(p,c)<4)};
 const softF=()=>field(flowU,blds.filter(b=>!isWild(b)&&b.t!='wall'&&b.t!='gate'&&b.t!='trap'&&!guarded(b)).map(b=>idx(b.x,b.z)));
-/* in solo, an empty cage draws in whatever it can catch. With one waiting (cageN), the rest follow flowW, which leaves cages out */let cageN=0;
-function calcFlow(){flowDirty=false;if(solo()){const at=b=>idx(b.x,b.z),l=[...hq4.map(([x,z])=>idx(x,z)),...blds.filter(b=>MACH[b.t]&&b.t!='cage').map(at)],c=blds.filter(b=>b.t=='cage'&&!b.held&&!b.con&&!b.off&&total(b.out)<20).map(at);cageN=c.length;if(cageN)field(flowW,l,75);return field(flow,[...l,...c],75)}zs.some(z=>z.soft)&&softF();field(flow,hq4.map(([x,z])=>idx(x,z)));needF()&&field(flowF,blds.filter(b=>b.t=='farm'||b.t=='pen').map(b=>idx(b.x,b.z)));(night||zs.some(z=>z.goal=='wild'))&&field(flowW,wilds().map(b=>idx(b.x,b.z)))}
+/* in solo, flow leaves cages out. flowW leads to the empty ones, but only from `pull` squares' walk away */
+function calcFlow(){flowDirty=false;if(solo()){const at=b=>idx(b.x,b.z),l=[...hq4.map(([x,z])=>idx(x,z)),...blds.filter(b=>MACH[b.t]&&b.t!='cage').map(at)],c=blds.filter(b=>b.t=='cage'&&!b.held&&!b.con&&!b.off&&total(b.out)<20).map(at);field(flowW,c,MACH.cage.pull);return field(flow,l,75)}zs.some(z=>z.soft)&&softF();field(flow,hq4.map(([x,z])=>idx(x,z)));needF()&&field(flowF,blds.filter(b=>b.t=='farm'||b.t=='pen').map(b=>idx(b.x,b.z)));(night||zs.some(z=>z.goal=='wild'))&&field(flowW,wilds().map(b=>idx(b.x,b.z)))}
 const wilds=()=>blds.filter(b=>isWild(b)&&b.t!='wall'&&b.t!='gate'&&b.t!='trap');
 
 /* ================= routes for your people (A*) ================= */

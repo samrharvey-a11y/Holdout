@@ -78,7 +78,7 @@ const TUTS=[
  ['The age of electricity','Learn it, then build a generator and feed it oil. Pylons carry its power as far as you like, so machines can go anywhere.',()=>blds.some(b=>b.on&&b.t=='dynamo')],
  ['Find the snow','It\'s {way}, up past the hills. The labs there still have samples in the ice, and whoever guarded them. The cold hurts, so be quick or learn Heated coats first.',()=>res.sample>=8||has('lab')],
  ['The age of the lab','Learn it, then build a laboratory. It turns samples and food into serum, so you and the lab eat from the same store.',()=>res.serum>0||blds.some(b=>b.on&&b.t=='lab')],
- ['Catch one alive','The ice won\'t give you enough samples. Learn Cages and put one outside your walls, where zombies walk. Every one it grabs is worth 6, and they can\'t break it.',()=>blds.some(b=>b.held>0)],
+ ['Catch one alive','The ice won\'t give you enough samples. Learn Cages and put one outside your walls, on the way zombies come. A Lookout shows you where. Every one it grabs is worth 6, and they can\'t break it.',()=>blds.some(b=>b.held>0)],
  ['Find the hospital ship','It\'s on the coast, {way}. The plans for a cure are on board. Go by day, because the drowned come ashore at night.',()=>!!gs.w.log||has('cure')],
  ['The cure','Turn some back with a dart tower, if you like: everyone you cure can come to help at the end. When you have the serum, learn The cure at the end of the lab age.',()=>has('cure')],
  ['Build the cure machine','Put it by the fire, inside your best defences. It needs a lot of power, and it goes through about 23 serum a night.',()=>!!cureB()||!!gs.w.done],
