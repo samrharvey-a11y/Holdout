@@ -80,6 +80,7 @@ const AGES=[{n:'Hand',i:'tools',l:[
  ['steamgun','Steam cannon','Unlocks a cannon that hits whole groups by itself',{steel:20,gear:15},'steamgun'],
  ['steelw','Steel plating','Walls and gates have twice the health again, and need some iron as well as stone',{steel:20,stone:80},'wall'],
  ['oiled','Oiled gears','Machines that use power work 40% faster',{oil:50,gear:25},'oil'],
+ ['blast','Hot blast','Furnaces work 40% faster',{steel:15,stone:60,gear:10},'furnace'],
  ['pressure','High pressure','Every boiler powers 14 machines, up from 9',{steel:25,gear:20},'boiler'],
  ['electric','The age of electricity','Unlocks generators, pylons and the salvager, and opens the next age. The copper is in the dead city',{steel:30,gear:25,copper:20},'dynamo']]},
  {n:'Electric',i:'tesla',key:'electric',l:[

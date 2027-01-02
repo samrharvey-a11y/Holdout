@@ -31,8 +31,8 @@ assert.equal(await ev(()=>{const e=G[idx(C+6,C+6)];e.dir=0;const s=G[idx(C+4,C+4
 await yard();assert.deepEqual(await ev(()=>{for(let i=-3;i<4;i++)mk1('wall',9,i);const z=addZ('walk',C+8.6,C+.5);shoveZ(z,3,0);const a=z.x<C+9,k=z.kb>0;z.dead=2;const b=mk1('wall',0,6);P.x=b.x+.5;P.z=b.z+.5;unstick(P);const o=openAt(P.x|0,P.z|0);for(let i=0;i<30;i++)mk1('wall',12+i,-8);wave(40,'horde');const d=Math.min(...gs.w.q.flatMap(q=>blds.map(b=>hyp(b.x-q[1],b.z-q[2]))));gs.w.q=[];gs.w.fight=0;return[a,k,o,d>7]}),[true,true,true,true]);
 // a Bloater goes off beside any building, even with nobody about
 await yard();assert.equal(await ev(()=>{const b=mk1('store',8,0);const z=addZ('bloat',C+9.8,C+.5,{goal:'fire'});P.x=C-12;P.z=C;const h=b.hp;go(4);return b.gone||b.hp<h}),true);
-// a Screamer calls what's wandering nearby and a few more, and stunning it stops the scream
-await yard();assert.deepEqual(await ev(()=>{P.x=C-12;P.z=C;mk1('store',8,0);const n=addZ('walk',C+30,C,{goal:'guard',hx:C+30,hz:C}),z=addZ('scream',C+13,C+.5,{goal:'fire'});z.hp=z.max=999;go(.4);const t=z.tell;z.st=.4;z.tell=3;go(4);const no=n.goal;z.call=0;go(3.2);const l=[t,no,n.goal,zs.filter(q=>q.goal=='fire'&&!q.dead).length];for(const q of zs)q.dead=2;sweep();return l}),[5,'guard','fire',4]);
+// a Screamer only screams with a player within 10 squares, not at buildings. It calls what's wandering nearby and a few more, and stunning it stops the scream
+await yard();assert.deepEqual(await ev(()=>{P.x=C-12;P.z=C;mk1('store',8,0);const n=addZ('walk',C+30,C,{goal:'guard',hx:C+30,hz:C}),z=addZ('scream',C+13,C+.5,{goal:'fire'});z.hp=z.max=999;go(.4);const far=z.yl||0;P.x=C+5;go(.4);const t=z.tell;z.st=.4;z.tell=3;go(4);const no=n.goal;z.call=0;go(3.2);const l=[far,t,no,n.goal,zs.filter(q=>q.goal=='fire'&&!q.dead).length];for(const q of zs)q.dead=2;sweep();return l}),[0,5,'guard','fire',4]);
 // beside the fire you mend it, once it's quiet
 await yard();assert.deepEqual(await ev(()=>{HQ.hp=HQ.max-60;const w=res.wood;P.x=HX;P.z=HZ+2;go(6);const l=[HQ.hp>HQ.max-60,res.wood<w];HQ.hp=HQ.max;return l}),[true,true]);
 // a power cell's lightning jumps on, and fire burns through armour

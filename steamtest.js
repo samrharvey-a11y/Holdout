@@ -13,7 +13,7 @@ assert(await ev(()=>{const n=zones.length,w=wat.join('');save();reset(getSave('s
 const yard=()=>ev(()=>{zs.forEach(z=>S.remove(z.g));zs.length=0;for(const n of nat)if(n&&hyp(n.x-C,n.z-C)<18)rmNat(n);for(const b of[...blds])rmB(b);reveal(C,C,20);Object.assign(res,{wood:900,stone:900,food:200,scrap:200,ore:200,iron:200,fuel:50,plank:200,gear:150,oil:200,steel:200});tech.clear();if(dog)dog.fnd=-1e9;for(const k of['belts','wind'])tech.add(k);gs.w.rt=1e9;gs.w.hn=99;gs.w.h=0;day=2;night=false;time=5;P.x=C-8;P.z=C-8;P.cd=0;P.out=0;P.hp=100;
  window.go=s=>{for(let i=0;i<s*20;i++)step(.05)};window.mk1=(t,x,z,d)=>{const q=addB(t,C+x,C+z);if(d!=null)q.dir=d;return q}});
 // learning it
-await yard();assert.deepEqual(await ev(()=>{mk1('bench',0,5);const a=learnS('steelworks'),o=res.oil;return[a,age(),learnS('steam'),age(),o-res.oil,learnS('steelworks'),lessons().length]}),[false,1,true,2,10,true,22]);
+await yard();assert.deepEqual(await ev(()=>{mk1('bench',0,5);const a=learnS('steelworks'),o=res.oil;return[a,age(),learnS('steam'),age(),o-res.oil,learnS('steelworks'),lessons().length]}),[false,1,true,2,10,true,23]);
 // oil comes out of tar by hand, and by pump
 await yard();assert(await ev(()=>{const o=res.oil;addNat(C+5,C+5,'oil',20,1);P.x=C+5.5;P.z=C+6.6;go(5);const got=P.bag.oil;P.x=C+.5;P.z=C+2;go(2);return got>3&&res.oil>=o+got}));
 // a boiler burns only while it's needed, powers more and further than wind, and stops without fuel
@@ -29,8 +29,9 @@ await yard();r=await ev(()=>{tech.add('cross');for(let x=4;x<9;x++)mk1('belt',x,
 assert.deepEqual(r,['cross',4,6,6,0,6]);
 // a belt drawn straight over a crossing keeps going
 assert.deepEqual(await ev(()=>{for(const b of[...blds])rmB(b);mk1('cross',6,6);let l=[-9,-9];for(let x=4;x<9;x++){layBelt(C+x,C+6,...l,7);l=[C+x,C+6]}go(2);return[4,5,6,7,8].map(x=>{const b=G[idx(C+x,C+6)];return b.t=='cross'?'x':b.dir})}),[0,0,'x',0,0]);
-// oiled gears, steel walls, and the cannon
+// oiled gears, hot blast, steel walls, and the cannon
 await yard();assert.deepEqual(await ev(()=>{const t=()=>{for(const b of[...blds])rmB(b);mk1('windmill',5,9);const s=mk1('sawmill',5,5);s.inq.wood=10;go(6.6);return s.out.plank};const a=t();tech.add('oiled');const c=t();const w=mk1('wall',9,9);tech.add('stone');const h=maxHp(w);tech.add('steelw');return[a,c,maxHp(w)/h]}),[4,5,2]);
+assert.deepEqual(await ev(()=>{for(const b of[...blds])rmB(b);tech.clear();const f=mk1('furnace',5,5),s=mk1('sawmill',8,8),n=()=>[rateOf(f),rateOf(s)],a=n();tech.add('oiled');const o=rateOf(f)/a[0];tech.delete('oiled');tech.add('blast');const c=n();return[o,+(c[0]/a[0]).toFixed(3),c[1]/a[1]]}),[1,1.4,1]);
 r=await ev(()=>{for(const b of[...blds])rmB(b);tech.clear();mk1('windmill',5,9);const g=mk1('steamgun',5,5);g.inq.iron=20;const l=[0,.6,1.2].map(i=>{const z=addZ('walk',C+14+i,C+5,{goal:'guard',hx:C+14,hz:C+5});z.hp=500;return z});go(2);return{hurt:l.every(z=>z.hp<500),used:g.inq.iron<20,k:l.map(z=>z.hp)}});assert(r.hurt&&r.used,JSON.stringify(r));
 // steel weapon parts
 await yard();r=await ev(()=>{mk1('bench',5,5);P.x=C+5;P.z=C+4;const s=res.steel,a=craft('chain','piston','tar'),q=wepStat(P.gear.w);draw(.02);return[a,s-res.steel,wepName(P.gear.w),q.d,q.burn,q.all,q.chop>2,P.tl]});assert.deepEqual(r,[true,20,'Flaming steam chainsaw',35,24,1,true,'wchainpistontar']);
