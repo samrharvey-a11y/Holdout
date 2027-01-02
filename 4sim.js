@@ -221,7 +221,7 @@ function stepPlayer(dt){P.mv=0;P.act=null;if(P.horde){P.mount=null;if(!P.remote)
  P.cd-=dt;/* held down on purpose, so it comes before any enemy */const hn=P.dg!=null&&nat[P.dg];if(hn&&hn.n>seamMin(hn)){const d=hyp(hn.x+.5-P.x,hn.z+.5-P.z);if(d<1.6)return work(hn);if(d<8)return}const z=nearest(zs,P,1.85+(solo()?wepStat(wepOf(P)).far:0),q=>!q.dead);if(z){face(z);if(P.cd<=0){snd('hit');P.sw=.25;if(solo())return hitS(z);hurtZ(z,pDmg('weapon'));const d=dist(z,P)||1;if(z.k!='brute'&&!ZK[z.k].b)shoveZ(z,(z.x-P.x)/d*.35,(z.z-P.z)/d*.35);P.cd=.45}return}
  if(event&&event.hid&&dist(P,event)<7)found();
  if(event&&hyp(event.x+.5-P.x,event.z+.5-P.z)<1.6){face({x:event.x+.5,z:event.z+.5},'heal');event.t+=dt;if(event.t>1.2)loot();return}
- const q=zones.find(q=>(q.k=='nest'||q.k=='den')&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<2.6);if(q){face(q);if(P.cd<=0){hurtSite(q,pDmg('weapon'));snd('hit');P.cd=.45}return}
+ const q=zones.find(q=>(q.k=='nest'||q.k=='den')&&!q.dead&&hyp(q.x-P.x,q.z-P.z)<2.6);if(q){face(q);if(P.cd<=0){P.sw=.25;hurtSite(q,pDmg('weapon'));snd('hit');P.cd=.45}return}
  const t=nearest(blds,P,1.3,b=>armed(b)&&ready(b)&&!b.op);if(t&&!P.mv&&(night||foes(P.x,P.z,12))){t.op=P;P.mount=t;return}
  const c=nearest(blds,P,1.8,b=>b.con>0);if(c){face(cen(c),'hammer');raise(c,dt*2*(P.role=='builder'?2:1)*(foes(P.x,P.z,8)?.5:1));return}
  /* stand still and your bow finds the nearest enemy */
