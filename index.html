@@ -2983,7 +2983,7 @@ function ringSolo(b){const l=[],about={a:'about',i:'info',l:'About'},hp=stat('hp
  if(b.t=='cure')s+=stat('night',Math.floor((gs.w.cp||0)*100/CURE.nights)+'%','How much of the cure is done');
  if(m.i||m.p||m.burn||m.hold)s+=b.idle?`<em class="no">${b.idle}</em>`:m.burn&&!b.on?'<em>Nothing is using it</em>':m.range||m.mend?'<em>Ready</em>':rateOf(b)?`<em>${perS(rateOf(b))} ${m.near&&m.near.length>1?'':m.near?m.near[0]:m.o[0]} a second</em>`:'<em>Working</em>';
  l.push(about);rm();return{n:D.n,h:b.hp/maxHp(b),s,l}}
-const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]&&(MACH[t].mend||MACH[t].grab)||MACH[t]?MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:t=='fisher'?4.3:0):0;
+const reachOf=t=>SRC(t)?SRC(t)()[1]:MACH[t]?MACH[t].mend||MACH[t].grab||MACH[t].range||(MACH[t].near?4.3:t=='reaper'?2.8:t=='fisher'?4.3:0):0;
 /* screens of the ordinary game that mean something else here */
 const SWAP={dusk:'danger',tech:'ages',people:'you',squads:'you',trek:'danger'};
 Object.assign(TOPIC,{danger:'noise',ages:'tech',craft:'weapon'});
@@ -3210,7 +3210,7 @@ requestAnimationFrame(loop);
 /* ================= playing with friends =================
    The host runs the whole game. A guest sends where they walk and what they tap, and draws what the host sends back.
    PeerJS introduces the devices, then they talk directly. */
-const BUILD='f7603b06';
+const BUILD='a1f0981a';
 /* everything a player can change. A guest's go to the host, which checks them */
 /* only one at a time */
 function newMayor(p){gs.mh=0;for(const q of ppl)if(q!==p&&q.dj=='mayor'){q.dj='rest';look(q)}}

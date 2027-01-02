@@ -26,6 +26,8 @@ await yard();r=await ev(()=>{const a=addZ('plate',C+30,C),h=a.hp;hurtZ(a,17);con
 assert.deepEqual([r.small,r.big],[5,30]);assert(r.hit==4&&r.by%32==0,JSON.stringify(r));
 // a drone mends and reloads, from your stores
 await yard();r=await ev(()=>{const d=mk1('dynamo',5,8);d.inq.oil=9;mk1('drone',5,5);const w=mk1('wall',10,5),g=mk1('thrower',9,9),far=mk1('wall',5,-12);w.hp=20;far.hp=20;const s=res.stone;go(6);return[w.hp>60,g.inq.stone>=10,s-res.stone>=10,far.hp]});assert.deepEqual(r,[true,true,true,20]);
+// tapping a drone, a cage or a gun draws how far it reaches
+assert.deepEqual(await ev(()=>['drone','cage','tesla'].map((t,i)=>{openRing({b:mk1(t,-6,-6+i*3)});const r=rRing.visible&&rRing.scale.x;closeRing();return r})),[14,1.9,9]);
 // silencers, and turning noisy machines off leaves the power on
 assert.deepEqual(await ev(()=>{const a=tickMach();tech.add('quiet');const q=tickMach()/a;hush(1);const o=blds.filter(b=>b.off).map(b=>b.t);hush(0);return[+q.toFixed(2),o]}),[.6,['drone']]);
 // belts carry you along if you walk their way
